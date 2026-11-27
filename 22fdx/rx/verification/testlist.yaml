@@ -1,0 +1,485 @@
+# Tests of the D-PHY receiver (22fdx/rx), run by regress.py. The process and the rules are in README.md.
+#
+# One entry per test:
+#   id        L<level>-<name>, unique; the level is L0 static, L1 unit (Gate 5 of a flow unit), L2 receiver core
+#             at the PPI, L3 receiver macro from pads to pins, L4 system (TX model, controller, pixels)
+#   tiers     smoke (before a commit that touches RTL) and/or full (before a push or a hand-over)
+#   what      one line: what the test shows
+#   cwd       folder of the command, relative to 22fdx/rx
+#   cmd       run under a login shell (bash -lc); {baseline} becomes the name saved by `regress.py baseline`;
+#             $REGRESS_TMP is a scratch folder of this test inside the run folder
+#   minutes   expected run time; the test is killed after timeout_min (default 3 x minutes, at least 10)
+#   pass      exit (default 0), expect: patterns that must appear, reject: patterns that must not (multi-line)
+#   needs     tools (looked up on the login PATH), env (variables, also from .env), paths; missing means N/A
+#   stream    tests of one stream run one after the other (default main); `run --streams N` runs N streams at once
+#   after     earlier tests that must have passed, else this one is BLOCKED
+#   reqs      REQ-IDs of digital/req/rtm.json that this test verifies when it passes (for `regress.py rtm`)
+
+# Benches whose stored runs `regress.py baseline --save` copies aside (fpga/tools/compare_runs.py --copy).
+baselines:
+  - digital/fpga/work/exp1
+  - digital/fpga/work/exp2
+  - digital/fpga/work/exp2b
+
+tests:
+  # ------------------------------------------------------------------- L0: static checks
+  - id: L0-regress-selftest
+    level: L0
+    tiers: [smoke, full]
+    what: the runner itself and the token scanner, each with planted faults that must be caught
+    cwd: verification
+    cmd: python3 regress.py selftest
+    minutes: 0.5
+    pass: {expect: ['^SELFTEST: PASS']}
+
+  - id: L0-dash
+    level: L0
+    tiers: [smoke, full]
+    what: no em dash and no en dash in any file of 22fdx/rx
+    cwd: .
+    cmd: |
+      ! git grep --untracked -nP '[\x{2013}\x{2014}]' -- .
+    minutes: 0.1
+
+  - id: L0-tokens
+    level: L0
+    tiers: [smoke, full]
+    what: no private token (flow, reference IP, vendors, .env values) in any file of 22fdx/rx
+    cwd: verification
+    cmd: python3 token_scan.py
+    minutes: 0.2
+    needs: {env: [FTEL_PRIVATE_TOKENS]}
+    pass: {expect: ['^token_scan: .* 0 hit\(s\): PASS']}
+
+  - id: L0-rtl-rules
+    level: L0
+    tiers: [smoke, full]
+    what: machine-checked rules [M] of doc/rtl_rule.md on logical/
+    cwd: digital
+    cmd: python3 req_flow/check_rtl_rules.py logical
+    minutes: 0.1
+    pass: {expect: ['^check_rtl_rules \(ip\): \d+ file\(s\), 0 violation\(s\)']}
+
+  - id: L0-rtl-rules-selftest
+    level: L0
+    tiers: [full]
+    what: the rule checker against its planted violations
+    cwd: digital
+    cmd: python3 req_flow/check_rtl_rules.py --selftest-negative --workdir "$REGRESS_TMP"
+    minutes: 0.5
+
+  - id: L0-config
+    level: L0
+    tiers: [smoke, full]
+    what: configuration YAML valid and the generated configuration package up to date
+    cwd: digital
+    cmd: python3 config/validate_config.py config/ftel_dphy_rx.yaml --check-pkg logical/ftel_dphy_rx_config_pkg.sv
+    minutes: 0.1
+
+  - id: L0-config-selftest
+    level: L0
+    tiers: [smoke, full]
+    what: the configuration checker against its planted errors
+    cwd: digital
+    cmd: python3 config/validate_config.py config/ftel_dphy_rx.yaml --selftest-negative
+    minutes: 0.2
+
+  - id: L0-vcs-lint
+    level: L0
+    tiers: [smoke, full]
+    what: VCS lint of the wrapper at 1, 2 and 4 lanes and with PARA_STOP_DRAIN_EN 1, no error, warning or lint message
+    cwd: digital
+    cmd: bash sim/vcs_lint.sh
+    minutes: 3
+    needs: {tools: [vcs]}
+    pass: {expect: ['^=== VCS lint: PASS']}
+
+  - id: L0-spyglass-lint
+    level: L0
+    tiers: [smoke, full]
+    what: SpyGlass lint_rtl of the wrapper through the IP tool flow (judged by L0-req-P3a)
+    cwd: digital
+    cmd: |
+      source set_env.sh >/dev/null 2>&1 || true
+      python3 -B "$IP_DEV/hw/utils/tool_flow/bin/run_ip_tool.py" --ip dphy_rx --tool lint
+    minutes: 6
+    needs: {tools: [spyglass], env: [IP_DEV]}
+    pass: {expect: ['Total Number of Generated Messages']}
+
+  - id: L0-req-P1
+    level: L0
+    tiers: [smoke, full]
+    what: requirements of the HAS parsed, no conflict (req flow P1)
+    cwd: .
+    cmd: python3 digital/req_flow/flow_check.py --phase P1 --ip ftel_dphy_rx --mode review --no-state
+    minutes: 0.3
+    pass: {expect: ['^P1 \(review\): 0 conflict\(s\)']}
+
+  - id: L0-req-P2
+    level: L0
+    tiers: [smoke, full]
+    what: configuration against the HAS, no conflict (req flow P2)
+    cwd: .
+    cmd: python3 digital/req_flow/flow_check.py --phase P2 --ip ftel_dphy_rx --no-state
+    minutes: 0.3
+    pass: {expect: ['^P2 \(review\): 0 conflict\(s\)']}
+
+  - id: L0-req-P3a
+    level: L0
+    tiers: [smoke, full]
+    what: RTL against the requirements (tags of every in-scope REQ, rules, lint results current), no conflict
+    cwd: .
+    cmd: python3 digital/req_flow/flow_check.py --phase P3a --ip ftel_dphy_rx --no-state
+    minutes: 0.3
+    after: [L0-vcs-lint, L0-spyglass-lint]
+    pass: {expect: ['^P3a \(review\): 0 conflict\(s\)']}
+
+  - id: L0-req-selftest
+    level: L0
+    tiers: [full]
+    what: the conflict checker of the req flow against its planted conflicts
+    cwd: .
+    cmd: python3 digital/req_flow/flow_check.py --selftest-negative --ip ftel_dphy_rx --workdir "$REGRESS_TMP"
+    minutes: 1
+
+  - id: L0-spec-inventory
+    level: L0
+    tiers: [full]
+    what: inventory of the HAS tables against the answer key of the req flow
+    cwd: digital
+    cmd: python3 req_flow/spec_inventory.py doc/spec.md --selftest
+    minutes: 0.2
+
+  - id: L0-spec-digital
+    level: L0
+    tiers: [smoke, full]
+    what: writing rules of the HAS of the receiver core
+    cwd: digital/doc
+    cmd: python3 check_spec.py
+    minutes: 0.1
+    pass: {expect: ['^check_spec: 0 violation\(s\)']}
+
+  - id: L0-figures-digital
+    level: L0
+    tiers: [smoke, full]
+    what: figures of the HAS of the receiver core against their rules and the text
+    cwd: digital
+    cmd: python3 doc/figures/check_figures.py
+    minutes: 0.1
+    pass: {expect: ['^check_figures: 0 violation\(s\)']}
+
+  - id: L0-spec-top
+    level: L0
+    tiers: [smoke, full]
+    what: writing rules of the HAS of the receiver macro
+    cwd: top/doc
+    cmd: python3 check_spec.py
+    minutes: 0.1
+    pass: {expect: ['^check_spec: 0 violation\(s\)']}
+
+  - id: L0-figures-top
+    level: L0
+    tiers: [smoke, full]
+    what: figures of the HAS of the receiver macro against their rules and the text
+    cwd: top
+    cmd: python3 doc/figures/check_figures.py
+    minutes: 0.1
+    pass: {expect: ['^check_figures: 0 violation\(s\)']}
+
+  # ------------------------------------------------------------------- L2: receiver core at the PPI
+  - id: L2-checkers-selftest
+    level: L2
+    tiers: [smoke, full]
+    what: the PPI and CSI-2 checker and the TN2a/TN2b evidence tools on synthetic captures with planted faults
+    cwd: digital
+    cmd: |
+      python3 fpga/tools/csi2_dump.py selftest && python3 fpga/exp2/tn2a_evidence.py selftest && python3 fpga/exp2b/tn2b_evidence.py selftest
+    minutes: 1
+    pass: {expect: ['^selftest: PASS'], reject: ['^selftest: .*FAIL']}
+
+  - id: L2-B7
+    level: L2
+    tiers: [smoke, full]
+    what: directed testbench of the AFE adapter (Block No. 1), 80 to 1792 Mb/s
+    cwd: digital
+    cmd: bash sim/tb_afe_adapter/run.sh
+    minutes: 2
+    reqs: [REQ-319, REQ-343, REQ-344, REQ-346, REQ-347, REQ-364]
+    needs: {tools: [vcs]}
+    pass: {expect: ['TB RESULT: PASS'], reject: ['TB RESULT: (FAIL|none)']}
+
+  - id: L2-gate-sim
+    level: L2
+    tiers: [smoke, full]
+    what: unit testbench of the FPGA-only rxactivehs gate (fpga/rtl) at 1, 2 and 4 lanes
+    cwd: digital
+    cmd: bash fpga/rtl/run_rtl.sh sim
+    minutes: 1
+    needs: {tools: [vcs]}
+    pass: {reject: ['lane\(s\): (FAIL|compile FAILED)']}
+
+  - id: L2-gate-rest
+    level: L2
+    tiers: [full]
+    what: "the FPGA-only gate: VCS lint, rule check, Vivado out-of-context synthesis"
+    cwd: digital
+    cmd: bash fpga/rtl/run_rtl.sh lint && bash fpga/rtl/run_rtl.sh rules && bash fpga/rtl/run_rtl.sh synth
+    minutes: 5
+    needs: {tools: [vcs, vivado]}
+
+  # smoke: one scenario per bench, compared with the baseline (runs not made again are allowed)
+  - id: L2-TN1-E1-1
+    level: L2
+    tiers: [smoke]
+    what: TN1 E1-1, 1440 Mb/s 4 lanes, AMD's D-PHY RX and ftel_dphy_rx on one line
+    cwd: digital
+    cmd: bash fpga/exp1/run_exp1.sh E1-1
+    minutes: 8
+    reqs: [REQ-155, REQ-168, REQ-173, REQ-174, REQ-248, REQ-324]
+    stream: A
+    needs: {tools: [vivado, xsim]}
+    pass: {expect: ['^RESULT: PASS'], reject: ['^RESULT: FAIL', 'FAIL: see']}
+
+  - id: L2-TN2a-E2a-1
+    level: L2
+    tiers: [smoke]
+    what: TN2a E2a-1, 1440 Mb/s, AMD's D-PHY TX into AMD's D-PHY RX and ftel_dphy_rx
+    cwd: digital
+    cmd: bash fpga/exp2/run_exp2.sh E2a-1
+    minutes: 10
+    reqs: [REQ-155, REQ-168, REQ-173, REQ-174, REQ-248, REQ-324]
+    stream: B
+    needs: {tools: [vivado, xsim]}
+    pass: {expect: ['RESULT: PASS .*\| TBRESULT: PASS'], reject: ['RESULT: FAIL', 'TBRESULT: FAIL', 'FAIL: see']}
+
+  - id: L2-TN2b-SH-E2b-1
+    level: L2
+    tiers: [smoke]
+    what: TN2b E2b-1 through the gate, RAW10 frames from AMD's CSI-2 TX into both receive paths
+    cwd: digital
+    cmd: bash fpga/exp2b/run_exp2b.sh shim E2b-1
+    minutes: 15
+    stream: B
+    needs: {tools: [vivado, xsim]}
+    pass: {expect: ['RESULT: PASS .*\| TBRESULT: PASS'], reject: ['RESULT: FAIL', 'TBRESULT: FAIL', 'FAIL: see']}
+
+  - id: L2-compare-smoke
+    level: L2
+    tiers: [smoke]
+    what: the runs made again by the smoke tier equal the baseline byte for byte (sources line aside)
+    cwd: digital
+    cmd: |
+      for w in exp1 exp2 exp2b; do python3 fpga/tools/compare_runs.py fpga/work/$w --pre {baseline} --drop-lines '^sources ' --allow-stale || exit 1; done
+    minutes: 1
+    after: [L2-TN1-E1-1, L2-TN2a-E2a-1, L2-TN2b-SH-E2b-1]
+    pass: {reject: [' [1-9]\d* differences', ' [1-9]\d* missing']}
+
+  # full, stream A: every TN1 set (407 runs)
+  - id: L2-TN1-all
+    level: L2
+    tiers: [full]
+    what: TN1 E1-1 to E1-5, both receivers, eight rates, EoT stress
+    cwd: digital
+    cmd: bash fpga/exp1/run_exp1.sh all
+    minutes: 23
+    stream: A
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN1-model
+    level: L2
+    tiers: [full]
+    what: TN1 scenarios with ftel_dphy_rx behind afe_model
+    cwd: digital
+    cmd: bash fpga/exp1/run_exp1.sh model
+    minutes: 15
+    stream: A
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN1-skew
+    level: L2
+    tiers: [full]
+    what: TN1 lane 3 skewed by 2.5, 5.5 and 7.5 byte times (the last fails on purpose, judged by the evidence)
+    cwd: digital
+    cmd: bash fpga/exp1/run_exp1.sh skew
+    minutes: 3
+    stream: A
+    needs: {tools: [vivado, xsim]}
+    # the mode returns the status of its last scenario, NEG-skew, which fails on purpose: exit 1
+    pass: {exit: 1, expect: ['^NEG-skew \(\d+ s\): TB DONE +OK'], reject: ['FAIL: see']}
+
+  - id: L2-TN1-report
+    level: L2
+    tiers: [full]
+    what: TN1 at 80 Mb/s, outside the range of AMD's receiver
+    cwd: digital
+    cmd: bash fpga/exp1/run_exp1.sh report
+    minutes: 3
+    stream: A
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN1-window
+    level: L2
+    tiers: [full]
+    what: TN1 eot_skip_bytes window, LP-11 at every phase of core_clk (128 runs)
+    cwd: digital
+    cmd: bash fpga/exp1/run_exp1.sh window
+    minutes: 7
+    stream: A
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN1-lowgap
+    level: L2
+    tiers: [full]
+    what: TN1 bursts at the minimum gap, 80 to 1792 Mb/s
+    cwd: digital
+    cmd: bash fpga/exp1/run_exp1.sh lowgap
+    minutes: 2
+    stream: A
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN1-drain
+    level: L2
+    tiers: [full]
+    what: TN1 with PARA_STOP_DRAIN_EN 1 and its stopstate check, then NEG-drain (fails on purpose)
+    cwd: digital
+    cmd: bash fpga/exp1/run_exp1.sh drain
+    minutes: 2
+    stream: A
+    needs: {tools: [vivado, xsim]}
+    # the mode returns the status of its last scenario, NEG-drain, which fails on purpose: exit 1
+    pass: {exit: 1, expect: ['^NEG-drain \(\d+ s\): TB DONE +OK'], reject: ['FAIL: see']}
+
+  # full, stream B: TN2a (60 runs) then TN2b (40 runs)
+  - id: L2-TN2a-all
+    level: L2
+    tiers: [full]
+    what: TN2a E2a-0 to E2a-5, AMD's D-PHY TX into both receivers, 260 to 1500 Mb/s
+    cwd: digital
+    cmd: bash fpga/exp2/run_exp2.sh all
+    minutes: 45
+    stream: B
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN2a-model
+    level: L2
+    tiers: [full]
+    what: TN2a scenarios with ftel_dphy_rx behind afe_model
+    cwd: digital
+    cmd: bash fpga/exp2/run_exp2.sh model
+    minutes: 40
+    stream: B
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN2a-neg
+    level: L2
+    tiers: [full]
+    what: TN2a negative tests (an inverted byte, pull strength at the buffers), judged by the evidence
+    cwd: digital
+    cmd: bash fpga/exp2/run_exp2.sh neg
+    minutes: 10
+    stream: B
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN2b-shim
+    level: L2
+    tiers: [full]
+    what: TN2b all scenarios, model and negative tests with rxactivehs through the FPGA-only gate
+    cwd: digital
+    cmd: bash fpga/exp2b/run_exp2b.sh shim
+    minutes: 70
+    stream: B
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  - id: L2-TN2b-finding
+    level: L2
+    tiers: [full]
+    what: TN2b runs of the finding (not re-timed) and the diagnosis runs
+    cwd: digital
+    cmd: bash fpga/exp2b/run_exp2b.sh finding
+    minutes: 25
+    stream: B
+    needs: {tools: [vivado, xsim]}
+    pass: {reject: ['FAIL: see']}
+
+  # full: evidence over every run (expected results, planted faults) and the comparison with the baseline
+  - id: L2-TN1-evidence
+    level: L2
+    tiers: [full]
+    what: TN1 evidence over every run (checker, decode, expected verdicts, front end, AFE, configuration, sources, margin, lowgap)
+    cwd: digital
+    cmd: python3 fpga/exp1/tn1_evidence.py
+    minutes: 3
+    reqs: [REQ-155, REQ-168, REQ-173, REQ-174, REQ-248, REQ-324, REQ-369, REQ-371, REQ-372, REQ-373, REQ-374, REQ-375, REQ-376, REQ-377, REQ-378, REQ-381, REQ-383, REQ-385, REQ-392]
+    after: [L2-TN1-all, L2-TN1-model, L2-TN1-skew, L2-TN1-report, L2-TN1-window, L2-TN1-lowgap, L2-TN1-drain]
+    pass: {expect: ['^EVIDENCE: PASS \(9/9 checks\)']}
+
+  - id: L2-TN1-evselftest
+    level: L2
+    tiers: [full]
+    what: TN1 evidence with one planted fault at a time, each caught
+    cwd: digital
+    cmd: python3 fpga/exp1/tn1_evidence.py evselftest
+    minutes: 5
+    after: [L2-TN1-evidence]
+    pass: {expect: ['^evselftest: PASS']}
+
+  - id: L2-TN2a-evidence
+    level: L2
+    tiers: [full]
+    what: TN2a evidence over every run (checker, decode, TX bytes and truth at the pads, front end, AFE, configuration, sources, copy)
+    cwd: digital
+    cmd: bash fpga/exp2/run_exp2.sh evidence
+    minutes: 3
+    reqs: [REQ-155, REQ-168, REQ-173, REQ-174, REQ-248, REQ-324]
+    after: [L2-TN2a-all, L2-TN2a-model, L2-TN2a-neg]
+    pass: {expect: ['^EVIDENCE: PASS \(10/10 checks\)']}
+
+  - id: L2-TN2a-evselftest
+    level: L2
+    tiers: [full]
+    what: TN2a evidence with one planted fault at a time, each caught
+    cwd: digital
+    cmd: python3 fpga/exp2/tn2a_evidence.py evselftest
+    minutes: 5
+    after: [L2-TN2a-evidence]
+    pass: {expect: ['^evselftest: PASS']}
+
+  - id: L2-TN2b-evidence
+    level: L2
+    tiers: [full]
+    what: TN2b evidence over every run (checker, decode, registers, front end, AFE, configuration, copy, negative tests, finding, gate)
+    cwd: digital
+    cmd: bash fpga/exp2b/run_exp2b.sh evidence
+    minutes: 3
+    after: [L2-TN2b-shim, L2-TN2b-finding]
+    pass: {expect: ['^EVIDENCE: PASS \(12/12 checks\)']}
+
+  - id: L2-TN2b-evselftest
+    level: L2
+    tiers: [full]
+    what: TN2b evidence with one planted fault at a time, each caught
+    cwd: digital
+    cmd: bash fpga/exp2b/run_exp2b.sh evselftest
+    minutes: 5
+    after: [L2-TN2b-evidence]
+    pass: {expect: ['^evselftest: PASS']}
+
+  - id: L2-compare-full
+    level: L2
+    tiers: [full]
+    what: all 507 runs of TN1 and TN2 made again and equal to the baseline byte for byte (sources line aside)
+    cwd: digital
+    cmd: |
+      for w in exp1 exp2 exp2b; do python3 fpga/tools/compare_runs.py fpga/work/$w --pre {baseline} --drop-lines '^sources ' || exit 1; done
+    minutes: 3
+    after: [L2-TN1-evidence, L2-TN2a-evidence, L2-TN2b-evidence]
+    pass: {expect: [' 0 missing, 0 not made again, 0 differences'], reject: [' [1-9]\d* differences', ' [1-9]\d* missing', ' [1-9]\d* not made again']}

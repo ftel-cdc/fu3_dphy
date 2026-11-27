@@ -1,0 +1,5 @@
+# Outputs of regress.py (logs, summaries, requirement status of each run): local, never committed
+/work/
+# Local settings: private paths and the token list (see .env.example)
+.env
+__pycache__/
