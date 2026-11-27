@@ -46,7 +46,7 @@ lint() {
     log=$W/lint_$n.log
     rm -rf "$d"
     mkdir -p "$d"
-    (cd "$d" && vcs -full64 -sverilog -q +lint=all,noVCDE -top "$TOP" "-pvalue+$TOP.PARA_NUM_LANES=$n" "${SRC[@]}" \
+    (cd "$d" && vcs -full64 -sverilog -q -noIncrComp +lint=all,noVCDE -top "$TOP" "-pvalue+$TOP.PARA_NUM_LANES=$n" "${SRC[@]}" \
        -Mdir="$d/csrc" -o "$d/simv") > "$log" 2>&1
     rc=$?
     e=$(grep -c '^Error-\[' "$log"); w=$(grep -c '^Warning-\[' "$log"); l=$(grep -c '^Lint-\[' "$log")
@@ -66,7 +66,7 @@ sim() {
     d=$W/sim_$n
     rm -rf "$d"
     mkdir -p "$d"
-    if ! (cd "$d" && vcs -full64 -sverilog -q -timescale=1ns/1ps "+define+NL=$n" "${SRC[@]}" \
+    if ! (cd "$d" && vcs -full64 -sverilog -q -noIncrComp -timescale=1ns/1ps "+define+NL=$n" "${SRC[@]}" \
             "$HERE/tb_$TOP.sv" -top "tb_$TOP" -Mdir="$d/csrc" -o "$d/simv") > "$d/compile.log" 2>&1; then
       echo "sim $n lane(s): compile FAILED (see $d/compile.log)"
       status=1

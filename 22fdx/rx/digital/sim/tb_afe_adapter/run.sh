@@ -36,7 +36,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 # RTL files in compile order, as sim/vcs_lint.sh reads them
 mapfile -t FILES < <(grep -v '^\s*//' "$IP/logical/filelist_rtl.f" | grep '\.sv\s*$' \
                      | sed "s#\${DPHY_RX_PATH}#$IP#; s#\$DPHY_RX_PATH#$IP#" | tr -d ' ')
-( cd "$OUT" && vcs -full64 -sverilog -q -timescale=1ns/1ps +incdir+"$IP/logical" "${FILES[@]}" \
+( cd "$OUT" && vcs -full64 -sverilog -q -noIncrComp -timescale=1ns/1ps +incdir+"$IP/logical" "${FILES[@]}" \
     "$HERE/tb_afe_adapter.sv" -top tb_afe_adapter -Mdir="$OUT/csrc" -o "$OUT/simv" ) > "$OUT/compile.log" 2>&1 \
   || { echo "compile FAILED (see $OUT/compile.log)"; exit 1; }
 rc=0

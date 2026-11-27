@@ -54,7 +54,7 @@ run() {
   local dir="$OUT/$name" log="$OUT/$name.log"
   rm -rf "$dir"; mkdir -p "$dir"
   local topopt=(); [ "$top" != "-" ] && topopt=(-top "$top")
-  ( cd "$dir" && vcs -full64 -sverilog -q +lint=all,noVCDE "${topopt[@]}" "$@" "${SRC[@]}" \
+  ( cd "$dir" && vcs -full64 -sverilog -q -noIncrComp +lint=all,noVCDE "${topopt[@]}" "$@" "${SRC[@]}" \
       -Mdir="$dir/csrc" -o "$dir/simv" ) > "$log" 2>&1
   local rc=$?
   local e w l
