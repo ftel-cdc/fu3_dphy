@@ -1,12 +1,12 @@
 {
  "ip": "ftel_dphy_rx",
  "generated_by": "flow_check.py --phase P3a",
- "spec_sha256": "27256440269efa5dc71000e63c996695c9a73a081bf061f499f12dd21a130489",
- "structured_spec_sha256": "d6580aad9c7d9cdac97dde0811a004872be9750c2b2fcfe8a09a1b426f6bc961",
+ "spec_sha256": "9f7ba0cedd7facf465e81558c32345f4cb4f216843518cfd623e6e0df16df033",
+ "structured_spec_sha256": "c0e6642374a852370f734388403f71ae5db133ce02503b22813a0a4198545e3a",
  "rtl": {
-  "logical/ftel_dphy_rx_config_pkg.sv": "6bd5c09653685dce8ca6afe1a837c3867ad4e77fc66435bde1b1940a4343a428",
+  "logical/ftel_dphy_rx_config_pkg.sv": "39e2a43786d973e415cd83d153a8b4e4c319be3492c46bcd4310d8e08ec12295",
   "logical/ftel_dphy_rx_pkg.sv": "f728a8def80c92f27a5cfcd7b38ee2c0438f3b69f6d2de1c3f30fc1fe51599de",
-  "logical/m_fpt_dphy_rx.sv": "57924ce45bca911bc6b21d40d56f5c204c87c9f2a1d82040be2f940669411934",
+  "logical/m_fpt_dphy_rx.sv": "8654bd721dfc3271ac01130e7ceb30bfb7b98bc6f51e60686c0a00b5dda584e1",
   "logical/m_fpt_dphy_rx_afe_adapter.sv": "b31a87a74a5b52908928a81e96830da7d74bc99e6e9ccb68dbab8693da1c8d94",
   "logical/m_fpt_dphy_rx_byte_clk.sv": "9b3f5e09178794f4762c23efaa41b3147712c5e8e373c9a53b2fa6f4cb84c8d3",
   "logical/m_fpt_dphy_rx_cg.sv": "bf5764c34cee6f3d77299aacbb9fcba3d34472e3c005b225fc6c5a81f5dea4c2",
@@ -25,7 +25,7 @@
   "logical/m_fpt_dphy_rx_sync_search.sv": "190d4c8eefb54c693069adec6b3a6e87dce8d50db85844939f8f6e2c350ab0cc",
   "logical/m_fpt_dphy_rx_timing_init.sv": "774c8123855e2d44cb294768f3ce6018a9bb204184b5c6ddebcd6c60f0f6b6ba",
   "logical/m_fpt_dphy_rx_tsync.sv": "6e83b9a5a0ecf9f17a0c85a614efcdad71b69e85c1bd33c3374f4b8097e601b8",
-  "logical/m_fpt_dphy_rx_wrap.sv": "3dbe02c8a0262abe7efb6764500aa05753e1319c44548b27f767ec8ddfe32a03"
+  "logical/m_fpt_dphy_rx_wrap.sv": "af0c4849fd2ffd160adcb7c7081aa0695dee6c8b7f1dc10abb436a95fd49db84"
  },
  "requirements": [
   {
@@ -134,13 +134,9 @@
    "rtl_files": [
     "logical/m_fpt_dphy_rx.sv"
    ],
-   "provisional": true,
-   "open_item_ref": [
-    "K3"
-   ],
-   "open_tags": [
-    "logical/m_fpt_dphy_rx.sv:114"
-   ]
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
   },
   {
    "req_id": "REQ-009",
@@ -188,7 +184,7 @@
     "K1"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx.sv:383"
+    "logical/m_fpt_dphy_rx.sv:384"
    ]
   },
   {
@@ -449,17 +445,14 @@
   {
    "req_id": "REQ-029",
    "block": "No.8",
-   "category": "decision",
+   "category": "clocking",
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
    "rtl_traced": false,
    "rtl_files": [],
-   "provisional": true,
-   "open_item_ref": [
-    "ADR-005",
-    "K3"
-   ],
+   "provisional": false,
+   "open_item_ref": [],
    "open_tags": []
   },
   {
@@ -544,7 +537,7 @@
     "K2"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:47"
+    "logical/ftel_dphy_rx_config_pkg.sv:48"
    ]
   },
   {
@@ -580,7 +573,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:52"
+    "logical/ftel_dphy_rx_config_pkg.sv:53"
    ]
   },
   {
@@ -600,7 +593,7 @@
     "S5"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:55"
+    "logical/ftel_dphy_rx_config_pkg.sv:56"
    ]
   },
   {
@@ -635,7 +628,7 @@
     "ADR-004"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:60"
+    "logical/ftel_dphy_rx_config_pkg.sv:61"
    ]
   },
   {
@@ -654,7 +647,7 @@
     "ADR-007"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:68"
+    "logical/ftel_dphy_rx_config_pkg.sv:71"
    ]
   },
   {
@@ -673,7 +666,7 @@
     "ADR-007"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:68"
+    "logical/ftel_dphy_rx_config_pkg.sv:71"
    ]
   },
   {
@@ -722,7 +715,7 @@
     "K8"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:78"
+    "logical/ftel_dphy_rx_config_pkg.sv:81"
    ]
   },
   {
@@ -756,7 +749,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:85"
+    "logical/ftel_dphy_rx_config_pkg.sv:88"
    ]
   },
   {
@@ -788,22 +781,6 @@
    ],
    "provisional": false,
    "open_item_ref": [],
-   "open_tags": []
-  },
-  {
-   "req_id": "REQ-049",
-   "block": "No.8",
-   "category": "clocking",
-   "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
-   "provisional": true,
-   "open_item_ref": [
-    "ADR-005",
-    "K3"
-   ],
    "open_tags": []
   },
   {
@@ -842,7 +819,7 @@
    "category": "clocking",
    "release": "both",
    "in_rtl_scope": false,
-   "excluded_reason": "Status events cross into the configuration clock inside Block No. 8, absent until K3/ADR-005; this RTL exports the source toggles only",
+   "excluded_reason": "the toggle synchronizers and edge detectors of the status events are in Block No. 8; this RTL exports the source toggles only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)",
    "rtl_traced": false,
    "rtl_files": [],
    "provisional": false,
@@ -855,7 +832,7 @@
    "category": "clocking",
    "release": "both",
    "in_rtl_scope": false,
-   "excluded_reason": "FSM states cross into the configuration clock inside Block No. 8, absent until K3/ADR-005; this RTL exports the states only",
+   "excluded_reason": "Block No. 8 reads the lane FSM states; this RTL exports the states only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)",
    "rtl_traced": false,
    "rtl_files": [],
    "provisional": false,
@@ -879,11 +856,11 @@
   },
   {
    "req_id": "REQ-057",
-   "block": "all",
+   "block": "No.8",
    "category": "clocking",
    "release": "both",
-   "in_rtl_scope": true,
-   "excluded_reason": null,
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
    "rtl_traced": true,
    "rtl_files": [
     "logical/ftel_dphy_rx_pkg.sv",
@@ -3228,22 +3205,6 @@
    "open_tags": []
   },
   {
-   "req_id": "REQ-213",
-   "block": "No.8",
-   "category": "decision",
-   "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
-   "provisional": true,
-   "open_item_ref": [
-    "ADR-005",
-    "K3"
-   ],
-   "open_tags": []
-  },
-  {
    "req_id": "REQ-214",
    "block": "No.8",
    "category": "functional",
@@ -4028,38 +3989,6 @@
    ]
   },
   {
-   "req_id": "REQ-267",
-   "block": "No.8",
-   "category": "decision",
-   "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
-   "provisional": true,
-   "open_item_ref": [
-    "ADR-005",
-    "K3"
-   ],
-   "open_tags": []
-  },
-  {
-   "req_id": "REQ-268",
-   "block": "No.8",
-   "category": "decision",
-   "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
-   "provisional": true,
-   "open_item_ref": [
-    "ADR-005",
-    "K5"
-   ],
-   "open_tags": []
-  },
-  {
    "req_id": "REQ-269",
    "block": "No.1",
    "category": "decision",
@@ -4470,11 +4399,11 @@
   },
   {
    "req_id": "REQ-299",
-   "block": "all",
+   "block": "No.8",
    "category": "decision",
    "release": "both",
    "in_rtl_scope": false,
-   "excluded_reason": "category decision",
+   "excluded_reason": "block No.8 is not in this RTL",
    "rtl_traced": false,
    "rtl_files": [],
    "provisional": true,
@@ -5747,7 +5676,7 @@
     "S12"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:63"
+    "logical/ftel_dphy_rx_config_pkg.sv:64"
    ]
   },
   {
@@ -5926,14 +5855,356 @@
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
+  },
+  {
+   "req_id": "REQ-393",
+   "block": "No.8",
+   "category": "parameter",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/ftel_dphy_rx_config_pkg.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-394",
+   "block": "all",
+   "category": "clocking",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "the clear of the destination halves is in Block No. 8; this RTL exports phy_core_rst, cl_enable and dl_enable_x only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-395",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-396",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-397",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-398",
+   "block": "No.8",
+   "category": "reset",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-399",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-400",
+   "block": "No.8",
+   "category": "reset",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-401",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-402",
+   "block": "No.8",
+   "category": "reset",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-403",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-404",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-405",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-406",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-407",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-408",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-409",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-410",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-411",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-412",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-413",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-414",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-415",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-416",
+   "block": "No.8",
+   "category": "decision",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-417",
+   "block": "top",
+   "category": "decision",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "category decision",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-418",
+   "block": "top",
+   "category": "decision",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "category decision",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": true,
+   "open_item_ref": [
+    "ADR-001"
+   ],
+   "open_tags": []
   }
  ],
  "summary": {
   "rtl_files": 22,
-  "in_scope": 304,
-  "in_scope_traced": 304,
-  "provisional_in_scope": 46,
-  "traced_total": 307,
-  "open_tags": 30
+  "in_scope": 303,
+  "in_scope_traced": 303,
+  "provisional_in_scope": 45,
+  "traced_total": 308,
+  "open_tags": 29
  }
 }

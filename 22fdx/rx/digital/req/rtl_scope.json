@@ -1,46 +1,52 @@
 {
- "ip": "ftel_dphy_rx",
- "purpose": "REQs that must carry a tag in logical/*.sv (rtl_rule.md T2); checked by flow_check.py --phase P3a (CF-COVER, CF-TAG)",
- "registered": "2026-10-07",
- "registered_before_rtl": true,
- "structured_spec_sha256": "d6580aad9c7d9cdac97dde0811a004872be9750c2b2fcfe8a09a1b426f6bc961",
- "rule": {
-  "blocks": [
-   "No.1",
-   "No.2",
-   "No.3",
-   "No.4",
-   "No.6",
-   "No.7",
-   "top",
-   "all"
-  ],
-  "exclude_categories": [
-   "decision",
-   "verification"
-  ],
-  "exclude_releases": [
-   "R2"
-  ],
-  "why": "blocks of release R1 that this draft implements; No.5 (R2, ADR-004) and No.8 (K3, ADR-005) are not in this RTL; decision and verification REQs have no RTL construct"
- },
- "exclusions": [
-  {
-   "req_id": "REQ-054",
-   "reason": "Status events cross into the configuration clock inside Block No. 8, absent until K3/ADR-005; this RTL exports the source toggles only"
+  "ip": "ftel_dphy_rx",
+  "purpose": "REQs that must carry a tag in logical/*.sv (rtl_rule.md T2); checked by flow_check.py --phase P3a (CF-COVER, CF-TAG)",
+  "registered": "2026-10-07",
+  "registered_before_rtl": true,
+  "structured_spec_sha256": "c0e6642374a852370f734388403f71ae5db133ce02503b22813a0a4198545e3a",
+  "rule": {
+    "blocks": [
+      "No.1",
+      "No.2",
+      "No.3",
+      "No.4",
+      "No.6",
+      "No.7",
+      "top",
+      "all"
+    ],
+    "exclude_categories": [
+      "decision",
+      "verification"
+    ],
+    "exclude_releases": [
+      "R2"
+    ],
+    "why": "blocks of release R1 that this draft implements; No.5 (R2, ADR-004) is not in this RTL; No.8 (ADR-005 decided B) is pending: its RTL comes from the in-house flow and is imported with a signed Gate 5 (22fdx/rx/verification/PLAN_VERIF_FLOW.md P4), so its REQs are traced by that unit until then; decision and verification REQs have no RTL construct"
   },
-  {
-   "req_id": "REQ-055",
-   "reason": "FSM states cross into the configuration clock inside Block No. 8, absent until K3/ADR-005; this RTL exports the states only"
-  }
- ],
- "history": [
-  "2026-10-03: registered before the draft RTL (HAS v0.11); exclusions REQ-054, REQ-055, REQ-183, REQ-266",
-  "2026-10-07: re-registered for HAS v0.14 before the RTL of Block No. 1 (ADR-001 option A); REQ-183 and REQ-266 (word latency) leave the exclusions: the two-stage HS path of Block No. 1 now sets it",
-  "2026-10-07: structured_spec sha updated after the HAS v0.14 wording fix of the loss-of-clock timing found by the simulation of Block No. 1 (REQ-103, REQ-255, REQ-319, REQ-346 reworded); rule and exclusions unchanged",
-  "2026-10-19: re-registered for HAS v0.16 before the RTL fix of Block No. 4 (hold of the EoT request, valid only while the search has started; fpga/PLAN_TN1_FIX.md); rule and exclusions unchanged: the new REQ-366 to REQ-379 are in scope, REQ-380 (verification) is not",
-  "2026-10-20: structured_spec sha updated for the amended HAS v0.16 (eot_skip_bytes constant 24 ns and Table 4-7 re-measured with LP-11 at every phase of the byte clock and of core_clk; REQ-046, REQ-186, REQ-311, REQ-318, REQ-369 to REQ-378 and REQ-380 reworded, same ids); rule and exclusions unchanged",
-  "2026-11-03: structured_spec sha updated for HAS v0.17 (the lane no longer waits for EoT done; PARA_STOP_DRAIN_EN; fpga/PLAN_EOT_NOWAIT.md). Unlike the earlier entries, the RTL change came first: the no-wait lane was measured on the RTL (fpga/work/exp1/NW-*) before the HAS was revised, and the parameter was added to the RTL in the same plan; the tags were placed after the P1 resync. Rule and exclusions unchanged: the new REQ-381 to REQ-391 are in scope and traced, REQ-392 (verification) is not; REQ-053, REQ-146, REQ-149, REQ-179 and REQ-275 retired",
-  "2026-11-04: structured_spec sha updated for HAS v0.18 (module prefix m_fpt_ after the naming rules of the PD team of fu3; fpga/PLAN_RENAME_FPT.md). No technical change: REQ-302 (K6) reworded for the wrapper name, every id kept; rule and exclusions unchanged"
- ]
+  "exclusions": [
+    {
+      "req_id": "REQ-054",
+      "reason": "the toggle synchronizers and edge detectors of the status events are in Block No. 8; this RTL exports the source toggles only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)"
+    },
+    {
+      "req_id": "REQ-055",
+      "reason": "Block No. 8 reads the lane FSM states; this RTL exports the states only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)"
+    },
+    {
+      "req_id": "REQ-394",
+      "reason": "the clear of the destination halves is in Block No. 8; this RTL exports phy_core_rst, cl_enable and dl_enable_x only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)"
+    }
+  ],
+  "history": [
+    "2026-10-03: registered before the draft RTL (HAS v0.11); exclusions REQ-054, REQ-055, REQ-183, REQ-266",
+    "2026-10-07: re-registered for HAS v0.14 before the RTL of Block No. 1 (ADR-001 option A); REQ-183 and REQ-266 (word latency) leave the exclusions: the two-stage HS path of Block No. 1 now sets it",
+    "2026-10-07: structured_spec sha updated after the HAS v0.14 wording fix of the loss-of-clock timing found by the simulation of Block No. 1 (REQ-103, REQ-255, REQ-319, REQ-346 reworded); rule and exclusions unchanged",
+    "2026-10-19: re-registered for HAS v0.16 before the RTL fix of Block No. 4 (hold of the EoT request, valid only while the search has started; fpga/PLAN_TN1_FIX.md); rule and exclusions unchanged: the new REQ-366 to REQ-379 are in scope, REQ-380 (verification) is not",
+    "2026-10-20: structured_spec sha updated for the amended HAS v0.16 (eot_skip_bytes constant 24 ns and Table 4-7 re-measured with LP-11 at every phase of the byte clock and of core_clk; REQ-046, REQ-186, REQ-311, REQ-318, REQ-369 to REQ-378 and REQ-380 reworded, same ids); rule and exclusions unchanged",
+    "2026-11-03: structured_spec sha updated for HAS v0.17 (the lane no longer waits for EoT done; PARA_STOP_DRAIN_EN; fpga/PLAN_EOT_NOWAIT.md). Unlike the earlier entries, the RTL change came first: the no-wait lane was measured on the RTL (fpga/work/exp1/NW-*) before the HAS was revised, and the parameter was added to the RTL in the same plan; the tags were placed after the P1 resync. Rule and exclusions unchanged: the new REQ-381 to REQ-391 are in scope and traced, REQ-392 (verification) is not; REQ-053, REQ-146, REQ-149, REQ-179 and REQ-275 retired",
+    "2026-11-04: structured_spec sha updated for HAS v0.18 (module prefix m_fpt_ after the naming rules of the PD team of fu3; fpga/PLAN_RENAME_FPT.md). No technical change: REQ-302 (K6) reworded for the wrapper name, every id kept; rule and exclusions unchanged",
+    "2026-11-26: re-registered for HAS v0.19 before the RTL of Block No. 8 (22fdx/rx/top/PLAN_RX_TOP.md S2): No.8 joins the rule; the exclusions REQ-054 and REQ-055 are dropped, Block No. 8 now holds the destination halves of the status crossings; REQ-049, REQ-213, REQ-267 and REQ-268 retired (configuration clock, open bus and register map); REQ-211 (deskew bypass) stays out by its release R2",
+    "2026-11-27: No.8 leaves the rule until the flow import of Block No. 8 (22fdx/rx/verification/PLAN_VERIF_FLOW.md P0): the hand-written RTL of 2026-11-26 is withdrawn; REQs of the core that need Block No. 8 are excluded with that reason"
+  ]
 }

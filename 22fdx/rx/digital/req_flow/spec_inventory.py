@@ -178,6 +178,10 @@ EXPECTED = {
                   timing=11, c_ids=16),
     "v0.18": dict(_V03, param=11, runtime=6, clock=4, cdc=11, fsm_cl=11, fsm_dl=17, afe=7, open=16,
                   timing=11, c_ids=16),
+    # v0.19: + PARA_CNT_WIDTH; - configuration clock; crossings -2 (configuration clock) +3 (events,
+    # toggle clear, Block No. 8 -> core); Tables 5-3, 6-1 to 6-3 and 7-7 are not graded kinds
+    "v0.19": dict(_V03, param=12, runtime=6, clock=3, cdc=12, fsm_cl=11, fsm_dl=17, afe=7, open=16,
+                  timing=11, c_ids=16),
 }
 REVISION_RE = re.compile(r"\*\*DRAFT (v[0-9]+\.[0-9]+)\*\*")
 

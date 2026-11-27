@@ -70,7 +70,7 @@
         <mxCell id="n7_cl" value="clock-lane&lt;br&gt;outputs" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
           <mxGeometry x="903" y="645" width="122" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="n8" value="&lt;b&gt;No.8 Configuration &amp;amp; Status&lt;/b&gt;&lt;br&gt;timer values (to No.6),&lt;br&gt;polarity, lane map (No.1),&lt;br&gt;deskew_bypass (No.5);&lt;br&gt;status flags, counters" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#D5E8D4;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
+        <mxCell id="n8" value="&lt;b&gt;No.8 Configuration &amp;amp; Status&lt;/b&gt;&lt;br&gt;timer values (to No.6),&lt;br&gt;polarity, lane map (No.1),&lt;br&gt;deskew_bypass (No.5);&lt;br&gt;status flags, counters" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
           <mxGeometry x="235" y="875" width="290" height="145" as="geometry" />
         </mxCell>
         <mxCell id="n6" value="&lt;b&gt;No.6 Timing &amp;amp; Init Control&lt;/b&gt;&lt;br&gt;timers, TINIT, init_done,&lt;br&gt;HS RX and escape watchdogs,&lt;br&gt;reset and enable sync" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
@@ -267,7 +267,7 @@
         <mxCell id="e_n8_n6" value="timer&lt;br&gt;values" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;dashed=1;dashPattern=2 4;strokeColor=#2D7600;fontColor=#2D7600;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="n8" target="n6">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="t_cfgbus" value="configuration bus (OPEN K3)" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
+        <mxCell id="t_cfgbus" value="APB (Block No. 8)" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
           <mxGeometry x="390" y="1055" width="330" height="30" as="geometry" />
         </mxCell>
         <mxCell id="e_cfgbus" value="" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;dashed=1;dashPattern=2 4;strokeColor=#2D7600;fontColor=#2D7600;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" target="n8">
@@ -307,17 +307,11 @@
         <mxCell id="leg_ft_byte" value="rxbyteclkhs domain" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
           <mxGeometry x="375" y="1140" width="267" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="leg_f_cfg" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#D5E8D4;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
+        <mxCell id="leg_f_white" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
           <mxGeometry x="644" y="1146" width="40" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="leg_ft_cfg" value="configuration clock (OPEN K3)" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
-          <mxGeometry x="692" y="1140" width="267" height="36" as="geometry" />
-        </mxCell>
-        <mxCell id="leg_f_white" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
-          <mxGeometry x="961" y="1146" width="40" height="24" as="geometry" />
-        </mxCell>
         <mxCell id="leg_ft_white" value="asynchronous / container" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
-          <mxGeometry x="1009" y="1140" width="267" height="36" as="geometry" />
+          <mxGeometry x="692" y="1140" width="267" height="36" as="geometry" />
         </mxCell>
         <mxCell id="leg_k_data" value="" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=4;edgeStyle=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">

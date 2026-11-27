@@ -1,29 +1,29 @@
 {
  "phase": "P3a",
  "mode": "review",
- "at": "2026-11-04T18:57:52+07:00",
+ "at": "2026-11-27T11:50:44+07:00",
  "inputs": {
-  "spec": "27256440269efa5dc71000e63c996695c9a73a081bf061f499f12dd21a130489",
-  "structured_spec": "d6580aad9c7d9cdac97dde0811a004872be9750c2b2fcfe8a09a1b426f6bc961",
-  "config_pkg": "6bd5c09653685dce8ca6afe1a837c3867ad4e77fc66435bde1b1940a4343a428",
-  "rtl_rule": "5fe28664d36113a179405deb886cb294e0ada57762bba145b3ce1fac4ee5a844",
-  "rtl_scope": "3d19856f5e79f99fab1f7f1ae0d8a24db78c520aada324d53b19db8afe815249",
-  "vcs_manifest": "0b1ffc23e2fda4549c9cfe71e943d76ce1101716e31aa7135c95113902583d07",
-  "spyglass_report": "10934d71d1e5e76f524e2bc27da7f218ff88155a6f7fdfb279a039bbf0e0869b"
+  "spec": "9f7ba0cedd7facf465e81558c32345f4cb4f216843518cfd623e6e0df16df033",
+  "structured_spec": "c0e6642374a852370f734388403f71ae5db133ce02503b22813a0a4198545e3a",
+  "config_pkg": "39e2a43786d973e415cd83d153a8b4e4c319be3492c46bcd4310d8e08ec12295",
+  "rtl_rule": "0918d4807cf84525ce5368e4403fbd3343ca832d55bad328595b7dcea08fbb69",
+  "rtl_scope": "348a766c4951545d6f03d863edd9e8b0e083ad3a536889305be575b3a2409d45",
+  "vcs_manifest": "02c8c765ba17a358de845d1249eccc71e473f4c2e00ffc0c8f737659f66b8e00",
+  "spyglass_report": "713e7c90ddbafe1b9159425690aa5a5773a8d06416fd87aa4aa09699e1f47a8a"
  },
  "outputs": {
-  "rtl": "5f7fd560ee0bd9494eb6a414e6dfb8d03d78e65921ce5faefe52cd71c0c931f5",
-  "rtm": "8112fcb158ea60d6b4fd3a35450bcb01fc320aa38ae98cfa5698c07cbd36d1ca"
+  "rtl": "a483c660f0bdc93ec191d78b0b2b223ea6b17ff88ee6d8f6efb2b17e5fb736fb",
+  "rtm": "151cf5a4fc0b5ef8519d41bd497b9003646f9c25f5ef898a6c594695e6d2642f"
  },
  "conflicts": [],
  "waived": [],
  "rejected_waivers": [],
  "info": {
   "rtl_files": 22,
-  "in_scope": 304,
-  "in_scope_traced": 304,
-  "provisional_in_scope": 46,
-  "traced_total": 307,
-  "open_tags": 30
+  "in_scope": 303,
+  "in_scope_traced": 303,
+  "provisional_in_scope": 45,
+  "traced_total": 308,
+  "open_tags": 29
  }
 }

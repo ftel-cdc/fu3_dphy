@@ -1,0 +1,20 @@
+{ signal: [
+  ['write',
+    { name: 'spi_cs_n',    wave: '10...|....|...1....' },
+    { name: 'spi_sck',     wave: '0.101|0101|010.....' },
+    { name: 'spi_mosi',    wave: 'x=.=.|=.=.|=.x.....', data: ['0', 'A6', 'A0', 'D31', 'D0'] },
+    { name: 'spi_miso',    wave: '0....|....|........' },
+    { name: 'spi_miso_oe', wave: '0.1..|....|....0...' }
+  ],
+  ['read',
+    { name: 'spi_cs_n',    wave: '10...|..|....|...1.' },
+    { name: 'spi_sck',     wave: '0.101|01|0101|010..' },
+    { name: 'spi_mosi',    wave: 'x=.=.|=.|=.x.|.....', data: ['1', 'A6', 'A0', 'turnaround'] },
+    { name: 'spi_miso',    wave: '0....|..|..=.|=.0..', data: ['D31', 'D0'] },
+    { name: 'spi_miso_oe', wave: '0.1..|..|....|....0' }
+  ],
+  {                        node: '.......A...B.......' }
+  ],
+  edge: ['A->B APB read'],
+  foot: { text: 'Not to scale: one column is half an SCK cycle or one event; breaks hide bits; hatched: ignored' }
+}

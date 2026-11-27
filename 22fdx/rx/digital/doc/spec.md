@@ -1,6 +1,6 @@
 # ftel_dphy_rx - MIPI D-PHY Receiver High-Level Architecture Specification
 
-**DRAFT v0.18** - architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.19** - architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -25,6 +25,7 @@ default assumption used by this draft; they are tracked in chapter 9.
 | v0.16 (draft) | 2026-10-19 | Ho Khanh Linh | EoT corrected after the first simulation of the whole receiver, pads to PPI: the synchronized fall of the sync-search start reached Block No. 4 before the bytes of the same moment, so below about 800 Mb/s the last bytes of a burst were lost. Block No. 4 now holds that fall for three byte clocks; EoT done still leaves at the synchronized fall (§4.1, §4.5, §4.6). `eot_skip_bytes` lacked the latency of the data path: new formula from the value that cuts into the payload, with one byte of margin, fitted with LP-11 at every phase of the byte clock and of `core_clk` (Table 3-2, Appendix B). Range of the trailer removal measured and stated: no payload byte lost from 260 Mb/s; no trailer byte from 600 Mb/s without transition junk; otherwise some bursts keep trailer bytes, at most 4 at 260 Mb/s and 12 at 1500 Mb/s (Table 4-7, ADR-006). `rxvalidhs_x`, `rxsynchs_x` and `errsoths_x` only while the search has started, so `rxvalidhs_x` no longer pulses after `rxactivehs_x` falls (§4.6) |
 | v0.17 (draft) | 2026-11-03 | Ho Khanh Linh | Return to Stop after EoT decided (ADR-006). DL_HS_EOT lasts one cycle and no longer waits for EoT done, which is removed: at the minimum THS-EXIT + TLPX the lane missed bursts below about 170 Mb/s, one in two at 80 Mb/s, and now receives every burst at all rates of Table 1-3 (§4.1, §4.5, §4.6, §5.2). New synthesis parameter `PARA_STOP_DRAIN_EN` (Table 3-1): with 0, the default, `stopstate_x` is the Stop state of the lane; with 1 it also waits, through the new HS busy crossing, until the burst has left the PPI (Table 4-2, §4.5, §4.6, §5.1). The hold of the EoT request always ends before the next burst with the Appendix B values (§4.6). ADR-006 decided with a weighted matrix and the measured results (Table 7-4; the ADR-007 tables become Tables 7-5 and 7-6); verification (chapter 8), open items (chapter 9) and TCLK-POST (Appendix B) updated. Figures 2-4, 4-5, 4-6, 4-8, 4-9, 5-1, 5-2, 5-3 and 5-9 follow; Figure 4-9 also loses an output register stage that neither §4.6 nor the design has: the PPI outputs come from the oldest entry |
 | v0.18 (draft) | 2026-11-04 | Ho Khanh Linh | Module names take the prefix of the naming rules of the SoC physical-design flow: wrapper `m_fpt_dphy_rx_wrap` (K6 in Table 9-1); no technical change |
+| v0.19 (draft) | 2026-11-26 | Ho Khanh Linh | Configuration path decided (ADR-005, option B): Block No. 8 is an APB subordinate on `core_clk`, outside the wrapper, reset by the APB reset so that a reset of the receiver keeps the configuration, and a clear of a status toggle by a reset or a disabled lane is not counted (§4.10, §5.3, Table 4-2); register map (chapter 6); the configuration clock is `core_clk` (Table 2-2, §4.1, §4.7); new parameter `PARA_CNT_WIDTH` (Table 3-1). New ADR-008: the AFE pad pairs and this IP are placed and routed in one physical block, decided A. K3 is closed pending the confirmation of the CSI team (Table 9-1). Figure 4-13 updated and the event list corrected to seven events; Figures 1-3, 2-4 and 4-10 no longer show K3, and Figure 4-10 drops the reset synchronizer of the configuration clock |
 
 ## Conventions
 
@@ -126,7 +127,7 @@ make the controller look as if it were "in front of" the D-PHY. The data path ru
 | Link control | CSI-2 Rx controller → `ftel_dphy_rx` | `cl_enable`, `dl_enable_x`, `forcerxmode_x`, `phy_core_rst` | Outputs of the controller, driven from its registers **[CSI]** |
 | AFE control | `ftel_dphy_rx` → AFE | HS-RX enable, termination enable, delay taps | §5.2 |
 | Reference clock | System → `ftel_dphy_rx` | `core_clk` (200 MHz) | System clock **[CSI]** |
-| Timer configuration | Configuration bus → `ftel_dphy_rx` | Timer values, lane map, polarity | §4.10, OPEN K3 |
+| Timer configuration | APB subordinate, Block No. 8 → `ftel_dphy_rx` | Timer values, lane map, polarity | §4.10, §5.3, chapter 6 |
 
 ### 1.4 Baselines, release plan and features
 
@@ -251,7 +252,7 @@ Figure 2-2. Output groups in the figure, by the Source column of §5.1:
 | No.5 | Deskew Controller | per data lane | `rxbyteclkhs` | R2 |
 | No.6 | Timing & Init Control | 1 | `core_clk` | R1 |
 | No.7 | PPI Output Stage | 1 | `rxbyteclkhs` (HS signals), asynchronous (LP signals) | R1 |
-| No.8 | Configuration & Status | 1 | configuration clock (OPEN K3) | R1 |
+| No.8 | Configuration & Status | 1 | `core_clk` (APB `pclk`) | R1 |
 
 ---
 
@@ -274,8 +275,9 @@ Synthesis-time parameters. Values that depend on an open item show the default u
 | 9 | `PARA_SYNC_SEARCH_BYTES` | 16 ⚠️ | Configurable | Byte clocks searched for the sync sequence before `errsotsynchs_x` is raised, counted from the first non-zero word after the sync-search start ⚠️ (§4.6); a burst that ends earlier without a lock raises it at its end |
 | 10 | `PARA_DLY_TAP_WIDTH` | To be determined | Configurable | Width of the delay-tap control of a delay line in front of the samplers (R2, ADR-004; the AFE has none) |
 | 11 | `PARA_STOP_DRAIN_EN` | 0 | Configurable | Meaning of `stopstate_x` (§4.5). 0: the Stop state of the lane, as D-PHY [1] ✅ defines it. 1: Stop state, and no HS output of the burst left in Block No. 4, so `stopstate_x` rises after the last HS output of the burst at the PPI; it then gives no pulse between two bursts closer than the drain of the delay line and, like the tail of the burst, needs `rxbyteclkhs` after the last burst (S12). The lane FSM is the same with both values. Which one the CSI-2 Rx controller needs is OPEN ADR-006 |
+| 12 | `PARA_CNT_WIDTH` | 8 ⚠️ | Configurable | Width of each event counter of Block No. 8; the counters saturate (§4.10) |
 
-Run-time programmable timing values (reset defaults; the configuration path is OPEN K3):
+Run-time programmable timing values (reset defaults; software programs them through Block No. 8, chapter 6):
 
 **Table 3-2: Run-time timing fields**
 
@@ -298,10 +300,9 @@ Run-time programmable timing values (reset defaults; the configuration path is O
 
 | Clock | Source | Frequency | Used by | Notes |
 |---|---|---|---|---|
-| `core_clk` | System, free-running **[CSI]** | 200 MHz | Blocks No. 1 (LP path, clock activity), 2, 3, 6 | All LP-state, escape and timer logic. Escape reception is by oversampling (ADR-002) |
+| `core_clk` | System, free-running **[CSI]** | 200 MHz | Blocks No. 1 (LP path, clock activity), 2, 3, 6, 8 | All LP-state, escape and timer logic. Escape reception is by oversampling (ADR-002). Block No. 8 uses it as its APB clock `pclk` (§4.10) |
 | DDR clock `afe_cl_hs_clk` | AFE: HS-RX output of the clock lane | Line rate / 2; 750 MHz at 1500 Mb/s, 896 MHz at 1792 Mb/s | Block No. 1: samplers (both edges), deserializer, byte-clock divider, clock-activity toggles | Runs only while the clock lane is in HS; its pulses during TCLK-SETTLE are ignored (§4.3) |
 | `rxbyteclkhs` | Block No. 1: DDR clock / 4 through a clock gate | Line rate / 8; 187.5 MHz at 1500 Mb/s, 224 MHz at 1792 Mb/s | Blocks No. 1 (HS path), 4, 5, 7 | Runs only while the clock lane is in CL_HS_CLK (§4.3). Forwarded to the PPI as `rxbyteclkhs` **[CSI]** C3 |
-| configuration clock | System | To be determined | Block No. 8 | Depends on ADR-005 (OPEN K3) |
 
 Clock-domain crossings:
 
@@ -316,9 +317,10 @@ Clock-domain crossings:
 | `core_clk` → DDR clock | Byte-clock enable (Block No. 2, High in CL_HS_CLK) | Reset synchronizer in the DDR clock: cleared at once when the enable falls, set on the second DDR clock edge after it rises; it enables the clock gate of `rxbyteclkhs` and releases the byte-clock divider (§4.3) ⚠️ |
 | `core_clk` → `rxbyteclkhs` | Sync-search start (Block No. 3 → No. 4) | Level, 2-flop synchronizer. Block No. 4 starts the sync search on its rise; it holds the fall for three byte clocks and takes the held fall as the EoT request, so the start, the active flag and the EoT request cannot arrive out of order ⚠️ (§4.6) |
 | `rxbyteclkhs` → `core_clk` | HS busy (Block No. 4 → No. 3) | Level, 2-flop synchronizer of a register in `rxbyteclkhs`, High while the held sync-search start is High or an entry with the active or the skew-calibration flag is in the delay line (§4.6). Used only with `PARA_STOP_DRAIN_EN` = 1, to hold `stopstate_x` Low (§4.5) ⚠️ |
-| `core_clk`, `rxbyteclkhs` → configuration clock | Status events of Blocks No. 2, 3 and 4; lane FSM states | Events: toggle synchronizers into the flags and counters of Block No. 8 ⚠️. FSM states: 2-flop synchronizers; a read during a state change may be incoherent (debug use) ⚠️ |
+| `rxbyteclkhs`, `core_clk` → Block No. 8 (`core_clk`) | Status events of Blocks No. 2, 3, 4 and 6 | Each event toggles a signal in its own domain; a 2-flop toggle synchronizer and an edge detector in Block No. 8 turn each toggle into one event, also for the events of the `core_clk` blocks ⚠️. The lane FSM states are `core_clk` signals that Block No. 8 reads without a synchronizer |
+| `phy_core_rst`, `cl_enable`, `dl_enable_x` → Block No. 8 (`core_clk`) | Clear of the destination halves of the status toggle synchronizers | `phy_core_rst` through a reset synchronizer; the enables through 2-flop synchronizers and a register, as in Block No. 6, then a reset synchronizer (§4.10) ⚠️ |
 | Enables (`lite_aclk`) → `core_clk` | `cl_enable`, `dl_enable_x`, `forcerxmode_x` | Level, 2-flop synchronizers; `lite_aclk` is the register clock of the CSI-2 Rx controller, and the PPI defines the enables as level sensitive **[CSI]** C14 |
-| Configuration clock → `core_clk` / `rxbyteclkhs` | Timer values, lane map, polarity | Quasi-static: software changes them only while the affected lanes are disabled |
+| Block No. 8 (`core_clk`) → `core_clk` / `rxbyteclkhs` | Timer values, lane map, polarity | Quasi-static: software changes them only while the affected lanes are disabled |
 | `core_clk` → PPI outputs and Block No. 4 of the `rxbyteclkhs` domain | Synchronized lane enables | Combinational gating at the output stage (§4.9), and an asynchronous clear of Block No. 4 of the lane, released through a reset synchronizer in `rxbyteclkhs` (§4.2) ⚠️. An enable may change at any time |
 
 The crossings use three cells (Figure 4-1):
@@ -810,8 +812,8 @@ about 18 byte clocks after LP-11 at 1500 Mb/s and 7 at 80 Mb/s, while Bn reaches
 ### 4.7 Timing & Init Control (Block No. 6)
 
 - Holds the programmable timer values and distributes them to Blocks No. 2 and 3.
-- Hosts the reset synchronizers of the four clock domains (`core_clk`, the DDR clock, `rxbyteclkhs`,
-  the configuration clock) and of Block No. 4 of each data lane (§4.2), and the level synchronizers
+- Hosts the reset synchronizers of the three clock domains (`core_clk`, the DDR clock, `rxbyteclkhs`) and of Block
+  No. 4 of each data lane (§4.2), and the level synchronizers
   of `cl_enable`, `dl_enable_x` and `forcerxmode_x` (§4.1). The synchronized enables go to Block No. 7.
   A lane whose enable is Low is held in its INIT state; a data lane returns to DL_INIT when its
   synchronized `forcerxmode_x` rises ⚠️.
@@ -865,24 +867,49 @@ about 18 byte clocks after LP-11 at 1500 Mb/s and 7 at 80 Mb/s, while Bn reaches
 
 ### 4.10 Configuration & Status (Block No. 8)
 
-Configuration fields: the timer values of §3, lane polarity inversion and lane mapping, and a
-run-time deskew bypass `deskew_bypass` (R2, present only when `PARA_DESKEW_EN` = 1; holds the taps
-at their reset value) ⚠️.
+Block No. 8 is the module `m_fpt_dphy_rx_cfg_status`, an APB subordinate (§5.3) clocked by `core_clk`
+(ADR-005). It sits outside the wrapper `m_fpt_dphy_rx_wrap`: the wrapper keeps the configuration
+ports `cfg_*` and the status ports `sts_*`, and the integration connects them to Block No. 8 one to
+one. The receiver core is therefore independent of the bus.
 
-Status: the lane FSM states, and a sticky flag with a counter for each of: SoT errors (`errsoths_x`),
-SoT sync errors (`errsotsynchs_x`), EoT sync errors, HS RX timeouts, escape errors, escape timeouts
-and aborted clock-lane requests ⚠️.
+Configuration fields: the timer values of Table 3-2, lane polarity inversion and lane mapping (§4.3),
+and a run-time deskew bypass `deskew_bypass` (R2, present only when `PARA_DESKEW_EN` = 1; holds the
+taps at their reset value) ⚠️. Addresses, fields and reset values are in chapter 6.
 
-The bus and register map are OPEN (K3, ADR-005); chapter 6.
+Status: the lane FSM states, and a sticky flag with a counter for each of seven events ⚠️:
+- per data lane: SoT errors (`errsoths_x`), SoT sync errors (`errsotsynchs_x`), EoT sync errors, HS RX
+  timeouts, escape errors and escape timeouts;
+- for the clock lane: aborted clock-lane requests.
 
-Figure 4-13 shows the block, with the bus interface drawn at its boundary.
-- The configuration fields are registers of the configuration clock, used quasi-statically by the
-  other blocks (§4.1).
-- Each status event arrives through a toggle synchronizer (§4.1), sets its sticky flag and increments
-  its counter; software clears both ⚠️ (access method with the register map, chapter 6).
-- The lane FSM states arrive through 2-flop synchronizers (§4.1).
+Figure 4-13 shows the block.
+- The configuration fields are registers of `core_clk`, used quasi-statically by the other blocks
+  (§4.1).
+- Each status event arrives as a toggle through a toggle synchronizer (§4.1). It sets its sticky flag
+  and adds one to its counter, which is `PARA_CNT_WIDTH` bits wide and saturates.
+- The source halves of the toggle synchronizers are in the receiver core, the destination halves in
+  Block No. 8. The core clears some source toggles to 0, which a destination half alone would take for
+  one more event:
+  - `phy_core_rst` clears all of them;
+  - a disabled lane (`dl_enable_x` or `cl_enable` Low) clears the three of its Block No. 4: SoT error,
+    SoT sync error and EoT sync error (§4.2).
+- Block No. 8 therefore holds each destination half in reset while its source is cleared, so a clear
+  is never counted. It takes `phy_core_rst`, `cl_enable` and `dl_enable_x` for this:
+  - the destination halves of the three Block No. 4 events of lane x: while `phy_core_rst` is High or the
+    lane is disabled. The enables pass 2-flop synchronizers and a register of their AND, as in Block
+    No. 6, so the destination clear starts in the same `core_clk` cycle as the clear of Block No. 4 ⚠️;
+  - the other destination halves: while `phy_core_rst` is High.
 
-![Figure 4-13: Block No. 8, Configuration & Status (bus OPEN K3)](figures/ftel_dphy_rx_cfg_status.svg)
+  Each clear is asserted at once and released through a reset synchronizer of `core_clk`. The source
+  stays 0 after its own release until the next event, which comes at the earliest with the next HS
+  burst or LP sequence, so no event is lost. The sticky flags and the counters keep their values.
+- Writing 1 to a sticky flag clears the flag and its counter. An event in the same cycle as the clear
+  wins: the flag stays set and the counter becomes 1 ⚠️.
+- The lane FSM states are `core_clk` signals; Block No. 8 reads them without a synchronizer, so a read
+  during a state change returns the old or the new state.
+- Block No. 8 is reset by the APB reset `presetn`, not by `phy_core_rst`: the configuration, the flags
+  and the counters survive a reset of the receiver and a disabled lane ⚠️.
+
+![Figure 4-13: Block No. 8, Configuration & Status](figures/ftel_dphy_rx_cfg_status.svg)
 
 ---
 
@@ -1021,14 +1048,101 @@ byte boundary (§4.6).
 
 ### 5.3 Configuration and status interface
 
-OPEN K3 / ADR-005. Draft assumption: a dedicated APB subordinate in Block No. 8.
+Block No. 8 is an APB subordinate with the signals of AMBA APB version 3, without wait states ⚠️. Its
+address space is 128 bytes of 32-bit registers (chapter 6).
+
+**Table 5-3: APB subordinate of Block No. 8**
+
+| Signal | Dir | Width | Description |
+|---|---|---|---|
+| `pclk` | In | 1 | `core_clk` |
+| `presetn` | In | 1 | APB reset, active Low: asynchronous assertion, release synchronized to `pclk` by the integration |
+| `psel`, `penable`, `pwrite` | In | 1 each | APB control |
+| `paddr` | In | 7 | Byte address within the block; bits 1:0 are ignored |
+| `pwdata` | In | 32 | Write data |
+| `prdata` | Out | 32 | Read data |
+| `pready` | Out | 1 | High: every access takes two `pclk` cycles |
+| `pslverr` | Out | 1 | Low |
+
+- A write takes effect at the end of its access phase. A read returns the register value of the cycle
+  of its access phase.
+- A read of an address without a register returns 0; a write to it is ignored ⚠️.
+- Besides the APB, Block No. 8 has the `cfg_*` outputs and the `sts_*` inputs, connected one to one to
+  the ports of the wrapper of the same names, and the inputs `phy_core_rst`, `cl_enable` and
+  `dl_enable_x`, the same signals as the PPI inputs of the receiver core (§4.10).
 
 ---
 
 ## 6. Registers
 
-Deferred until ADR-005 is agreed and the register map of the CSI-2 Rx controller (OPEN K5) is
-available. The fields to be exposed are listed in §3 and §4.10.
+All registers are 32 bits wide, at offsets from the base address of Block No. 8 that the integration
+assigns. Access: RO read only, RW read and write, RW1C read and write 1 to clear. A bit not listed reads
+0 and ignores writes. Lane fields of lanes at or above `PARA_NUM_LANES` read 0.
+
+**Table 6-1: Register map of Block No. 8**
+
+| Offset | Name | Access | Reset | Description |
+|---|---|---|---|---|
+| 0x00 | `CFG_HS_SETTLE` | RW | 0x0000_0013 | `hs_settle_cyc` |
+| 0x04 | `CFG_CLK_SETTLE` | RW | 0x0000_0021 | `clk_settle_cyc` |
+| 0x08 | `CFG_TINIT` | RW | 0x0000_4E20 | `tinit_cyc` |
+| 0x0C | `CFG_HS_RX_TIMEOUT` | RW | 0x0004_0000 | `hs_rx_timeout_cyc` |
+| 0x10 | `CFG_ESC_TIMEOUT` | RW | 0x0004_0000 | `esc_timeout_cyc` |
+| 0x14 | `CFG_EOT_SKIP` | RW | 0x0000_000E | `eot_skip_bytes` |
+| 0x18 | `CFG_LANE` | RW | 0x0000_00E4 | Lane map and lane polarity (§4.3) |
+| 0x1C | `STS_STATE` | RO | - | States of the clock-lane and data-lane FSMs |
+| 0x20 | `STS_STICKY` | RW1C | 0x0000_0000 | Sticky event flags |
+| 0x24 | `CNT_ERRSOTHS` | RO | 0x0000_0000 | SoT error counters, `PARA_CNT_WIDTH` bits per lane at bits 8x+7 to 8x |
+| 0x28 | `CNT_ERRSOTSYNCHS` | RO | 0x0000_0000 | SoT sync error counters, as above |
+| 0x2C | `CNT_ERREOTSYNC` | RO | 0x0000_0000 | EoT sync error counters, as above |
+| 0x30 | `CNT_HS_RX_TIMEOUT` | RO | 0x0000_0000 | HS receive timeout counters, as above |
+| 0x34 | `CNT_ERRESC` | RO | 0x0000_0000 | Escape error counters, as above |
+| 0x38 | `CNT_ESC_TIMEOUT` | RO | 0x0000_0000 | Escape timeout counters, as above |
+| 0x3C | `CNT_CL_ABORT` | RO | 0x0000_0000 | Aborted clock-lane request counter, bits 7:0 |
+
+**Table 6-2: Fields of the registers of Block No. 8**
+
+| Register | Bits | Field | Description |
+|---|---|---|---|
+| `CFG_HS_SETTLE` | 7:0 | `hs_settle_cyc` | `core_clk` cycles of DL_HS_TERM (Table 3-2) |
+| `CFG_CLK_SETTLE` | 7:0 | `clk_settle_cyc` | `core_clk` cycles of CL_HS_TERM |
+| `CFG_TINIT` | 15:0 | `tinit_cyc` | LP-11 time that ends initialization, `core_clk` cycles |
+| `CFG_HS_RX_TIMEOUT` | 19:0 | `hs_rx_timeout_cyc` | HS receive timeout, `core_clk` cycles |
+| `CFG_ESC_TIMEOUT` | 19:0 | `esc_timeout_cyc` | Escape mode timeout, `core_clk` cycles |
+| `CFG_EOT_SKIP` | 5:0 | `eot_skip_bytes` | Newest delay-line entries discarded before the last-transition search |
+| `CFG_LANE` | 7:0 | `lane_map` | Bits 2x+1 to 2x: physical lane of logical lane x; reset: each logical lane on the physical lane of the same number |
+| `CFG_LANE` | 11:8 | `lane_pol` | Bit x: P/N polarity of physical lane x inverted |
+| `STS_STATE` | 3:0 | `cl_state` | State of the clock-lane FSM (Table 6-3) |
+| `STS_STATE` | 5x+12 to 5x+8 | `dl_state_x` | State of the FSM of data lane x (Table 6-3) |
+| `STS_STICKY` | 3:0 | `errsoths` | Bit x: SoT error on lane x |
+| `STS_STICKY` | 7:4 | `errsotsynchs` | Bit x: SoT sync error |
+| `STS_STICKY` | 11:8 | `erreotsync` | Bit x: EoT sync error |
+| `STS_STICKY` | 15:12 | `hs_rx_timeout` | Bit x: HS receive timeout |
+| `STS_STICKY` | 19:16 | `erresc` | Bit x: escape error |
+| `STS_STICKY` | 23:20 | `esc_timeout` | Bit x: escape timeout |
+| `STS_STICKY` | 24 | `cl_abort` | Aborted clock-lane request |
+
+**Table 6-3: Codes of the lane FSM states in `STS_STATE`**
+
+| Code | Clock lane (Table 4-4) | Data lane (Table 4-5) |
+|---|---|---|
+| 0 | CL_INIT | DL_INIT |
+| 1 | CL_STOP | DL_STOP |
+| 2 | CL_HS_RQST | DL_HS_RQST |
+| 3 | CL_HS_PRPR | DL_HS_PRPR |
+| 4 | CL_HS_TERM | DL_HS_TERM |
+| 5 | CL_HS_CLK | DL_HS_RX |
+| 6 | CL_HS_END | DL_HS_EOT |
+| 7 | CL_ULPS_RQST | DL_HS_WAIT |
+| 8 | CL_ULPS | DL_LP_RQST |
+| 9 | CL_ULPS_EXIT | DL_LP_YIELD |
+| 10 | CL_WAIT | DL_ESC_RQST |
+| 11 | - | DL_ESC_GO |
+| 12 | - | DL_ESC_CMD |
+| 13 | - | DL_ULPS |
+| 14 | - | DL_ULPS_EXIT |
+| 15 | - | DL_ESC_WAIT |
+| 16 | - | DL_ERR |
 
 ---
 
@@ -1101,7 +1215,11 @@ Deferred: depends on a delay line in front of the samplers, which the AFE does n
 §4.8), and on the Tx deskew behaviour (S4). Constraint
 fixed now: the R1 datapath already detects deskew bursts, so R2 only adds Block No. 5.
 
-### ADR-005: Configuration path (proposed: B, OPEN K3)
+### ADR-005: Configuration path (decided: B)
+
+Context: the timer values depend on the line rate (Table 3-2), so software must program them. Option A
+adds the fields to the register block of the CSI-2 Rx controller, B gives this IP its own APB
+subordinate, C fixes them at synthesis.
 
 **Table 7-3: ADR-005: configuration path options**
 
@@ -1112,6 +1230,15 @@ fixed now: the R1 datapath already detects deskew bursts, so R2 only adds Block 
 | Independence and reuse of the PHY (3) | 2 | 5 | 3 |
 | Area (1) | 5 | 3 | 5 |
 | **Total** | 42 | **55** | 34 |
+
+Decision: **B**, 2026-11-26.
+- The first chip that integrates this IP has no CSI-2 Rx controller: the PPI leaves the chip for an
+  FPGA, and the configuration reaches the IP through a serial-to-APB bridge of the integration.
+- The register block of the CSI-2 Rx controller holds the PHY enables, the lane count and a PHY reset
+  request, and no timer field.
+- Block No. 8 sits outside the wrapper. Option A therefore stays possible later: another register
+  block connects to the `cfg_*` and `sts_*` ports without a change of the receiver core.
+- The CSI team is asked to confirm that its controller needs no timer field (K3, chapter 9).
 
 ### ADR-006: Trailer removal and return to Stop (decided: delay line + last transition, hold of the EoT request, no wait for the EoT, `PARA_STOP_DRAIN_EN`; OPEN: meaning of `stopstate_x`)
 
@@ -1264,6 +1391,44 @@ the CSI-2 controller needs
 `errsotsynchs_x` after a corrupted leader that matches inside the payload, and whether it accepts the
 `errsotsynchs_x` at the end of a burst that ends before a lock (§4.6, CSI team).
 
+### ADR-008: Physical partition of the AFE and the samplers (decided: A)
+
+Context: the samplers of Block No. 1 take the unsampled HS bits of the AFE on both edges of the DDR
+clock. D-PHY [1] ✅ gives a setup and hold window of 0.4 UI above 1 Gb/s. The trial synthesis of §4.3
+leaves about ±115 ps at 1500 Mb/s and ±95 ps at 1792 Mb/s in the slow corner for the clock-to-data delay
+differences of the AFE and of this IP together. It holds only with samplers placed by hand next to the
+AFE, with the clock and data paths built from the same cells (§4.3). The AFE team builds the AFE of a
+lane as a pad-pair cell: two bond pads with their ESD and the line receivers ⚠️. The physical design
+of the integrating chip places and routes each D-PHY macro with its own IO and then places the other IO
+at the top.
+
+Options:
+- A: the AFE pad pairs and this IP in one physical block (the receiver macro); GPIO and clock pads
+  outside;
+- B: every pad outside, the macro holds this IP only;
+- C: every pad of the receiver, GPIO included, inside the macro.
+
+**Table 7-7: ADR-008: physical partition options (scores 1 to 5)**
+
+| Criterion | Weight | A | B | C |
+|---|---|---|---|---|
+| HS path from the AFE to the samplers in one physical database | 5 | 5 | 1 | 5 |
+| Macro boundary at a synchronous interface that STA can budget (PPI side, at most 224 MHz) | 4 | 5 | 1 | 5 |
+| AFE supplies and ESD kept with the AFE | 3 | 5 | 2 | 5 |
+| Fit with the flow of the integrating chip (macros use their IO, the top places the other IO) | 3 | 5 | 2 | 2 |
+| Freedom of placement of the macro | 1 | 2 | 5 | 1 |
+| Weighted score | | 77 | 26 | 67 |
+
+Notes on the scores:
+- B cuts across the HS path: five nets of up to 896 MHz cross from the pads into the macro, and their
+  skew would have to stay inside the window above across two physical databases.
+- C gains nothing for low-speed pins, whose timing crosses a macro boundary easily, and lengthens the
+  edge of the macro.
+
+Decision: **A**, by the owner of this IP, 2026-11-26. The constraints of this IP keep assuming no skew
+between `afe_cl_hs_clk` and `afe_hs_bit_x` at its ports; the macro places the samplers next to the AFE
+pair of their lane (OPEN ADR-001 for the hand placement).
+
 ---
 
 ## 8. Verification Requirement
@@ -1336,7 +1501,7 @@ the CSI-2 controller needs
 |---|---|---|---|
 | K1 | Target line rate (1500 or 1792 Mb/s) and the release of 4K staggered HDR | R1 ≤ 1500 Mb/s | CSI team |
 | K2 | LPDT ports: tie-off and clock domain | Tied 0 | CSI team |
-| K3 / ADR-005 | Configuration path of the timers | Own APB subordinate | CSI team |
+| K3 / ADR-005 | Configuration path of the timers: decided B (ADR-005); confirmation that the CSI-2 Rx controller needs no timer field | Own APB subordinate, Block No. 8, outside the wrapper | CSI team (confirmation) |
 | K4 | Inter-lane byte divergence budget at the PPI | ≤ 6 byte cycles | CSI team |
 | K5 | Register map of the CSI-2 Rx controller (PHY_CONFIG, PHY_STATUS, LANE_STATUS) | - | CSI team |
 | K6 | `phy_core_rst` polarity and synchronicity; whether it is a reset-type port under the wrapper convention of the SoC (active-low `_n` at the wrapper); exact `init_done` and `forcerxmode_x` semantics | Active High, asynchronous; wrapper port active-low with the inverter inside `m_fpt_dphy_rx_wrap`; `forcerxmode_x` restarts initialization on its rising edge (§4.2) | CSI team |

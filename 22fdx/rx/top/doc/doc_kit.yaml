@@ -1,0 +1,19 @@
+# Settings of this document folder for the ftel_doc_kit scripts (md2docx.py, check_spec.py,
+# figures/check_figures.py). The project keeps this file; "kit.py vendor" never changes it.
+ip: ftel_dphy_rx_top
+kind: HAS                  # HAS: architecture draft (v0.x); HDS: design release (v1.0, template order)
+doc_id: FTEL_IP_MIPI_D-PHY_RX_TOP_HAS              # name of the .docx and running header: <doc_id>_v<x.y>
+cover_name: MIPI D-PHY RECEIVER MACRO      # first line of the cover, in capitals
+title: ftel_dphy_rx_top - MIPI D-PHY Receiver Macro High-Level Architecture Specification
+spec: spec.md
+commit_docx: false    # whether the built .docx is committed (the .gitignore of this folder follows it)
+template_env: [FTEL_DPHY_RX_HAS_TEMPLATE]   # the same template variable as the receiver core
+
+# check_spec.py
+standalone: true                # the spec names no file and no internal document (rule S1)
+forbidden: ['HAS-CSI', '[Rr]esearch plan', '\bref/', 'D-PHY §']   # as the receiver core
+ids: ['\bADR-\d{3}\b', '\b[TPGV]\d+\b', '\bR\d\b']   # decisions, open items T, requirements P/G, verification V, releases R
+open_items: Open Items          # title of the chapter that lists every OPEN item
+
+# figures/check_figures.py: names in figures that must occur in spec.md (rule B6)
+figure_names: '^(PARA_\w+|[a-z][a-z0-9]*(?:_[a-z0-9]+)+)$'

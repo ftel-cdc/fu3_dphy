@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Vendored from ftel_doc_kit 1.0.1 (skills/ftel-spec/scripts/md2docx.py); edit the kit, then run kit.py vendor.
+# Vendored from ftel_doc_kit 1.0.2 (skills/ftel-spec/scripts/md2docx.py); edit the kit, then run kit.py vendor.
 #-------------------------------------------------------------------------------
 # Copyright (c) 2026 FPT Telecom. All rights reserved.
 #
@@ -77,6 +77,7 @@ import re
 import struct
 import subprocess
 import sys
+import zipfile
 from copy import deepcopy
 
 try:
@@ -96,6 +97,14 @@ A_BLIP = "{http://schemas.openxmlformats.org/drawingml/2006/main}blip"
 R_EMBED = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed"
 WP_DOCPR = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}docPr"
 RT_IMAGE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
+PIC_CNVPR = "{http://schemas.openxmlformats.org/drawingml/2006/picture}cNvPr"
+W_ATTACHED_TEMPLATE = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}attachedTemplate"
+R_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+RT_SETTINGS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings"
+# Paths of a machine that must not reach the reader of the docx: the build folder, a home folder, a
+# macOS or Windows user profile, a link to a local file (the home folder is written split, so that the
+# kit files themselves stay free of it: hygiene step of kit.py selftest)
+MACHINE_PATHS = ("_docx_build", "/ho" "me/", "/Users/", "\\Users\\", "file:///")
 
 DEFAULT_TEMPLATE = "~/Documents/FX1_ips/Common_Info/FTEL_CDC_IP_Hardware_Design_Specification.docx"
 COVER_KINDS = {"HAS": "HIGH-LEVEL ARCHITECTURE SPECIFICATION", "HDS": "HARDWARE DESIGN SPECIFICATION"}
@@ -538,6 +547,14 @@ def set_picture_size(img_p, fig):
             ext.set("cy", str(cy))
 
 
+def set_picture_descr(img_p, fig):
+    """pandoc writes the path of the picture file into the description of the picture (pic:cNvPr) and the
+    empty alternative text into the one of the drawing (wp:docPr); both become the caption, which is what
+    a reader of the description needs, and holds no path of the build machine."""
+    for el in list(img_p.iter(WP_DOCPR)) + list(img_p.iter(PIC_CNVPR)):
+        el.set("descr", fig["caption"])
+
+
 _docpr_id = 9000
 
 
@@ -809,6 +826,28 @@ def set_properties(base):
     cp.created = cp.modified = when
 
 
+def drop_attached_template(base):
+    """The settings of the template link the file it was made from, a path on the machine of its maker;
+    drop the link (Word then attaches its default template)."""
+    settings = base.part.part_related_by(RT_SETTINGS)
+    for el in settings.element.findall(W_ATTACHED_TEMPLATE):
+        rid = el.get(R_ID)
+        settings.element.remove(el)
+        if rid in settings.rels:
+            settings.drop_rel(rid)
+
+
+def machine_paths(path):
+    """Paths of a machine (MACHINE_PATHS) in the XML parts of a docx package, as 'part: text' strings."""
+    pat = re.compile("|".join(map(re.escape, MACHINE_PATHS)).encode())
+    hits = []
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            if name.endswith((".xml", ".rels")):
+                hits += [f"{name}: {m.group(0).decode()}" for m in pat.finditer(z.read(name))]
+    return hits
+
+
 # ---------------------------------------------------------------- assemble
 def assemble(body_docx):
     base = Document(TEMPLATE)
@@ -864,6 +903,7 @@ def assemble(body_docx):
                 while img is not None and img.find(".//" + qn("w:drawing")) is None:
                     img = img.getprevious()
                 set_picture_size(img, FIGS[fig_i])
+                set_picture_descr(img, FIGS[fig_i])
                 fig_paras.append((img, p, FIGS[fig_i]))
                 fig_i += 1
             elif text.startswith(TBLCAP):
@@ -913,6 +953,7 @@ def assemble(body_docx):
     set_footers(base)
     fill_revision_history(base)
     set_properties(base)
+    drop_attached_template(base)
     drop_orphan_images(base)
     base.save(OUT)
     print(f"[md2docx] saved  : {OUT}")
@@ -1148,11 +1189,20 @@ def verify_output(n_land, date_text):
     n_warn, n_tbc = len(WARN_RE.findall(src)), text.count("(TBC)")
     if n_warn != n_tbc:
         errors.append(f"{n_warn} warning signs in the spec but {n_tbc} '(TBC)' in the docx")
+    caps = [f["caption"] for f in FIGS]
+    for tag in (WP_DOCPR, PIC_CNVPR):
+        got = [e.get("descr") for e in body_el.iter(tag) if (e.get("descr") or "").startswith("Figure ")]
+        if got != caps:
+            errors.append(f"{len(got)} figure descriptions equal to their caption in {tag.split('}')[1]}, "
+                          f"expected {len(caps)}")
+    leaks = machine_paths(OUT)
+    if leaks:
+        errors.append(f"{len(leaks)} machine path(s) in the package: {leaks[:3]}")
     if errors:
         sys.exit("[md2docx] ERROR: " + "; ".join(errors))
     print(f"[md2docx] verify : {len(FIGS)} figures + logo, {len(TABLES)} table captions, "
           f"{n_toc} list entries, {land} landscape sections, {n_tbc} (TBC), header/footer/cover set, "
-          f"no template text left")
+          f"no template text left, descriptions = captions, no machine path")
 
 
 def find_validator():

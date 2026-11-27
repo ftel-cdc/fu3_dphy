@@ -25,6 +25,7 @@ Every error starts with its constraint id:
   CFG-15  assumptions: word latency >= 1, rate_ref inside the release, rate points positive
   CFG-16  unknown or missing keys
   CFG-17  STOP_DRAIN_EN in {0, 1}
+  CFG-18  CNT_WIDTH in 1..8 (a counter has 8 bits per lane in the CNT_* registers, chapter 6)
   CFG-90  formula self-check: the formulas reproduce the values printed in the HAS (answer key)
 
 Usage:
@@ -56,7 +57,8 @@ PKG_NAME = "ftel_dphy_rx_config_pkg"
 
 RELEASES = {"R1": (80, 1500), "R2": (80, 1792)}  # Table 1-3
 SYN_KEYS = ["NUM_LANES", "DESER_RATIO", "CORE_CLK_MHZ", "DESKEW_EN", "LPDT_EN", "LP_SYNC_STAGES",
-            "LP_FILTER_CYC", "EOT_DELAY_BYTES", "SYNC_SEARCH_BYTES", "DLY_TAP_WIDTH", "STOP_DRAIN_EN"]
+            "LP_FILTER_CYC", "EOT_DELAY_BYTES", "SYNC_SEARCH_BYTES", "DLY_TAP_WIDTH", "STOP_DRAIN_EN",
+            "CNT_WIDTH"]
 RT_KEYS = ["hs_settle_cyc", "clk_settle_cyc", "tinit_cyc", "hs_rx_timeout_cyc", "esc_timeout_cyc",
            "eot_skip_bytes"]
 ASSUMPTION_KEYS = ["afe_word_latency", "rate_ref_mbps", "rate_points_mbps", "longest_burst_bytes",
@@ -265,6 +267,10 @@ def validate(cfg):
     # ---- CFG-17 stopstate_x after the drain of the delay line
     if s["STOP_DRAIN_EN"] not in (0, 1):
         err(errs, "CFG-17", f"STOP_DRAIN_EN {s['STOP_DRAIN_EN']} not in 0, 1 (Table 3-1 #11)")
+
+    # ---- CFG-18 event counters of Block No. 8
+    if not 1 <= s["CNT_WIDTH"] <= 8:
+        err(errs, "CFG-18", f"CNT_WIDTH {s['CNT_WIDTH']} not in 1..8 (Table 3-1 #12, chapter 6)")
 
     # ---- CFG-08 run-time fields
     ok_fields = True
@@ -538,6 +544,7 @@ NEGATIVE = [  # pre-registered: (name, mutation, expected constraint id)
     ("typo synthesis.NUM_LANE", lambda c: c["synthesis"].update(NUM_LANE=4), "CFG-16"),
     ("unknown section", lambda c: c.update(extra={}), "CFG-16"),
     ("STOP_DRAIN_EN 2", lambda c: c["synthesis"].update(STOP_DRAIN_EN=2), "CFG-17"),
+    ("CNT_WIDTH 9", lambda c: c["synthesis"].update(CNT_WIDTH=9), "CFG-18"),
 ]
 
 

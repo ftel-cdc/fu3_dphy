@@ -1,0 +1,19 @@
+{ signal: [
+  { name: 'rxbyteclkhs',   wave: 'p.|.|.........|.|.' },
+  ['PPI',
+    { name: 'stopstate_x',  wave: '10|.|.........|1|.' },
+    { name: 'rxactivehs_x', wave: '0.|.|1.....0..|.|.' },
+    { name: 'rxvalidhs_x',  wave: '0.|.|.1.01.0..|.|.' },
+    { name: 'rxsynchs_x',   wave: '0.|.|.10......|.|.' },
+    { name: 'rxdatahs_x',   wave: 'x.|.|.==x==x..|.|.', data: ['B0', 'B1', 'B2', 'B3'] }
+  ],
+  ['pins',
+    { name: 'lane_code',    wave: '=.|.|..=====.=|.|.', data: ['000', '001', '101', '100', '001', '100', '000'] },
+    { name: 'lane_data',    wave: '=.|.|...======|.|.', data: ['LP', 'B0', 'B1', 'LP', 'B2', 'B3', 'LP'] },
+    { name: 'lane_stop',    wave: '1.|0|.........|.|1' }
+  ],
+  {                         node: '......A.B.........' }
+  ],
+  edge: ['A->B 2 cycles'],
+  foot: { text: 'Not to scale: one column is one rxbyteclkhs cycle; breaks hide waits; LP: the LP flags; hatched: no byte' }
+}

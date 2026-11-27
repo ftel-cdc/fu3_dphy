@@ -11,9 +11,9 @@
 // Module          : m_fpt_dphy_rx
 // Description     : Core of the D-PHY receiver controller: between the AFE and the PPI of the
 //                   CSI-2 Rx controller, one clock lane and PARA_NUM_LANES data lanes. Blocks
-//                   No. 1, 2, 3, 4, 6 and 7 of release R1; Block No. 5 (R2) and Block No. 8
-//                   (configuration path, K3) are absent: the configuration fields are inputs
-//                   and the status is exported (rtl_notes D-2).
+//                   No. 1, 2, 3, 4, 6 and 7 of release R1; Block No. 5 (R2) is absent, and
+//                   Block No. 8 sits beside the wrapper: the configuration fields are inputs
+//                   and the status is exported (rtl_notes D-2, D-31).
 // Parent          : m_fpt_dphy_rx_wrap
 // HAS             : draft v0.17, §1.4, §2.2, §3, §5, Tables 2-2, 3-1, 5-1 and 5-2
 // Clock domains   : core, byte, ddr, ddrn
@@ -21,7 +21,7 @@
 //                   REQ-011, REQ-013, REQ-014, REQ-030, REQ-031, REQ-032, REQ-033, REQ-034,
 //                   REQ-035, REQ-036, REQ-038, REQ-057, REQ-218, REQ-219, REQ-220, REQ-221,
 //                   REQ-222, REQ-331, REQ-381
-// OPEN            : K1, K3
+// OPEN            : K1
 //
 // Evolution History:
 // -----------------------------------------------------------------------------
@@ -111,7 +111,8 @@ module m_fpt_dphy_rx
   output logic                                             o_afe_cl_term_en,
   output logic [PARA_NUM_LANES-1:0][PARA_DLY_TAP_WIDTH-1:0] o_afe_dly_tap,
   // ---- configuration ----
-  // OPEN K3 REQ-008: the configuration fields are inputs of the core until the configuration path is defined
+  // The configuration fields are inputs, driven by Block No. 8 beside the wrapper (rtl_notes D-31).
+  // REQ-008
   // CDC_QUASI_STATIC: timing fields of Table 3-2 (HAS §4.1)
   // REQ-057
   input  cfg_timing_t                                      i_cfg_timing,

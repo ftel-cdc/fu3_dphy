@@ -1,0 +1,56 @@
+{
+ "kit": "ftel_doc_kit",
+ "version": "1.0.2",
+ "files": {
+  "md2docx.py": {
+   "source": "skills/ftel-spec/scripts/md2docx.py",
+   "source_sha256": "753cdd6af4223fa949edeca3e3d5d566935966d55889004575bcd797aa499816",
+   "sha256": "d5f1300c74edd96db0326f4e77cab8a86e9a067588e3bb7be0d292f2c9e390cd"
+  },
+  "check_spec.py": {
+   "source": "skills/ftel-spec/scripts/check_spec.py",
+   "source_sha256": "7245db2364adc52676b75860f4b2def46280c63e241e7c7670ca5da87bef82af",
+   "sha256": "264c0d5f21f62901e71010c85594fcd4574c12f168830e90bd7228a44b4ecab8"
+  },
+  "figures/render_drawio.py": {
+   "source": "skills/ftel-block-diagram/scripts/render_drawio.py",
+   "source_sha256": "3d67e521e9c62868307d4addbaff33ce9048a8eada7c19f0f5211d32d84b4b40",
+   "sha256": "6c59aae66d210af35ee538c45a495a0d16e6ae83df7b963dde64f12d4ce5ca9b"
+  },
+  "figures/drawio_lock.json": {
+   "source": "skills/ftel-block-diagram/scripts/drawio_lock.json",
+   "source_sha256": "f35e70d207821a8a441d62e8c5462416408a17bd318f4b1db1412637089527f5",
+   "sha256": "f35e70d207821a8a441d62e8c5462416408a17bd318f4b1db1412637089527f5"
+  },
+  "figures/check_figures.py": {
+   "source": "skills/ftel-block-diagram/scripts/check_figures.py",
+   "source_sha256": "c2ed9aa344ea8711fe15bf05875a495c48a55228d5ed079debb80611ac3c9098",
+   "sha256": "c56d5a9a0ef222243679f52d1f99f4148080119be3ceac2c1b4fed32b0b44b99"
+  },
+  "figures/drawio_fig.py": {
+   "source": "skills/ftel-block-diagram/scripts/drawio_fig.py",
+   "source_sha256": "0cffc4e674c093a93be970e5632a444cc9d9ecf8f1096748e9201462824a8a1b",
+   "sha256": "ad5e11ce7f58c692ec488cbe652dbfbbe86f9d821f13e58020a35bc323684a2b"
+  },
+  "figures/selftest/build_glyph_sheet.py": {
+   "source": "skills/ftel-block-diagram/scripts/selftest/build_glyph_sheet.py",
+   "source_sha256": "3f26fa5c0445fd7ae68f51db6bc8ef420a7d6a81ec0c74f702d0f9e0bcf448ad",
+   "sha256": "d2a36e5565a81d4c2ed4c4ee694efaba6acf906fd25a403aadf20b9335bc0c35"
+  },
+  "figures/selftest/ftel_lib_glyphs.drawio": {
+   "source": "skills/ftel-block-diagram/scripts/selftest/ftel_lib_glyphs.drawio",
+   "source_sha256": "1adb36edc4114e8e1221addecaa59272cacef6906f7f4167cd921113ed5c5b2c",
+   "sha256": "1adb36edc4114e8e1221addecaa59272cacef6906f7f4167cd921113ed5c5b2c"
+  },
+  "figures/selftest/ftel_lib_glyphs.png": {
+   "source": "skills/ftel-block-diagram/scripts/selftest/ftel_lib_glyphs.png",
+   "source_sha256": "11347ac694832e495a4d22980f39449eabf022b666450d58c5c7fa7b0797a712",
+   "sha256": "11347ac694832e495a4d22980f39449eabf022b666450d58c5c7fa7b0797a712"
+  },
+  "figures/render_wave.py": {
+   "source": "skills/ftel-waveform/scripts/render_wave.py",
+   "source_sha256": "4a8c4ba96a782087480536df2cbf73248228a6a29abb1886686cb469f2cb9d93",
+   "sha256": "dd6fd620c493cd3dfd03b76a0dc69741710c8332c9c58b5b2116b1465d98ab68"
+  }
+ }
+}

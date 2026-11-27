@@ -3,8 +3,8 @@
 | Mục | Giá trị |
 |---|---|
 | Ngôn ngữ | SystemVerilog-2012, synthesizable subset |
-| Áp dụng cho | Mọi file trong `logical/` (RTL của IP) |
-| Phiên bản | 1.4 (2026-11-04), filelist và hai cell clock theo flow sign-off của team PD. Lịch sử ở cuối tài liệu |
+| Áp dụng cho | Mọi file trong `logical/` (RTL của IP), trừ khối sinh bằng flow nội bộ: khối đó theo rule của flow và `22fdx/rx/verification/flow/RULE_DELTA.md` (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`) |
+| Phiên bản | 1.5 (2026-11-27), Block No. 8 cạnh wrapper theo HAS v0.19, sinh bằng flow nội bộ. Lịch sử ở cuối tài liệu |
 | Kiểm bằng máy | Luật có nhãn **[M]** được `req_flow/check_rtl_rules.py` kiểm |
 
 Tài liệu này quy định **hình thức** của RTL. **Hành vi** do HAS (`doc/spec.md`) quy định. Khi RTL
@@ -61,9 +61,9 @@ Khi hai nguồn mâu thuẫn, nguồn có ưu tiên cao hơn thắng.
 | RESET | `i_dphy_rx_<name>_n`, active-low | `i_dphy_rx_phy_core_rst_n`. Core nhận `phy_core_rst` active-high (HAS §4.2, OPEN K6), nên inverter nằm trong wrapper |
 | Others: PPI | `<dir>_dphy_rx_<tên PPI>` | `i_dphy_rx_cl_enable`, `i_dphy_rx_dl_enable`, `o_dphy_rx_rxbyteclkhs`, `o_dphy_rx_rxdatahs`, … |
 | Others: AFE | `<dir>_dphy_rx_afe_<tên>` | `i_dphy_rx_afe_lp_dp`, `i_dphy_rx_afe_cl_hs_clk`, `i_dphy_rx_afe_hs_bit`, `o_dphy_rx_afe_hs_en`, … |
-| Others: cấu hình (placeholder, OPEN K3) | `i_dphy_rx_cfg_<field>` | `i_dphy_rx_cfg_hs_settle_cyc`, … |
-| Others: trạng thái (placeholder, OPEN K3) | `o_dphy_rx_sts_<name>` | `o_dphy_rx_sts_dl_state`, … |
-| BUS, INT, PAD, CSR | - | Không có trong bản này: không bus (K3), không interrupt, không pad |
+| Others: cấu hình (nối 1-1 với Block No. 8, rtl_notes D-31) | `i_dphy_rx_cfg_<field>` | `i_dphy_rx_cfg_hs_settle_cyc`, … |
+| Others: trạng thái (nối 1-1 với Block No. 8, rtl_notes D-31) | `o_dphy_rx_sts_<name>` | `o_dphy_rx_sts_dl_state`, … |
+| BUS, INT, PAD, CSR | - | Wrapper không có: không bus, không interrupt, không pad. Bus APB nằm ở Block No. 8, cạnh wrapper (HAS v0.19, ADR-005) |
 
 - Tín hiệu có một bản cho mỗi lane (hậu tố `_x` trong HAS) là packed array theo lane: `[PARA_NUM_LANES-1:0]`,
   và `[PARA_NUM_LANES-1:0][PARA_DESER_RATIO-1:0]` cho dữ liệu. Port PPI đánh chỉ số theo lane logic,
@@ -164,7 +164,7 @@ Theo header của các cell `m_fpt_lib_*` (FX1 lib), thêm các trường truy v
 
 | ID | Quy tắc |
 |---|---|
-| K1 | Năm domain: `core` (`core_clk`, 200 MHz), `byte` (`rxbyteclkhs`, line rate / 8), `cfg` (clock cấu hình, chưa có cho tới khi đóng K3), `ddr` (DDR clock `afe_cl_hs_clk`, line rate / 2, chỉ trong Block No. 1) và `ddrn` (DDR clock đảo, ra từ cell clock inverter; các flop cạnh xuống của Block No. 1, HAS §4.3). Mỗi flip-flop thuộc đúng một domain; header ghi các domain của module |
+| K1 | Năm domain: `core` (`core_clk`, 200 MHz), `byte` (`rxbyteclkhs`, line rate / 8), `cfg` (clock cấu hình: không dùng từ HAS v0.19, Block No. 8 chạy bằng `core_clk`), `ddr` (DDR clock `afe_cl_hs_clk`, line rate / 2, chỉ trong Block No. 1) và `ddrn` (DDR clock đảo, ra từ cell clock inverter; các flop cạnh xuống của Block No. 1, HAS §4.3). Mỗi flip-flop thuộc đúng một domain; header ghi các domain của module |
 | K2 | Không clock theo cạnh xuống, không gate clock, không logic trên đường clock. Ngoại lệ duy nhất là cấu trúc clock của Block No. 1 (HAS §4.3). Nó chỉ được nằm trong `m_fpt_dphy_rx_byte_clk`, và mỗi chỗ mang tag `// CLK_STRUCT (HAS §4.3)`: (1) DDR clock đảo `ddrn`, sinh bằng cell `m_fpt_dphy_rx_clk_inv`: cạnh xuống của DDR clock thành cạnh lên của `ddrn`, nên vẫn không dùng `negedge` (P12); (2) flop của bộ chia 4 dùng làm clock; (3) ICG `m_fpt_dphy_rx_cg` sinh `rxbyteclkhs`; (4) output của reset synchronizer byte-clock enable làm enable của ICG (đồng thời là reset của bộ chia và pha load, K3). `rxclkesc_x` là XOR của LP line đã sync, chỉ xuất ra PPI; bên trong IP không có gì chạy bằng nó (HAS §4.9, ADR-002) |
 | K3 | Reset nội bộ active-low: assert bất đồng bộ, release đồng bộ. Mỗi domain có một `m_fpt_dphy_rx_rst_sync` trong No.6; Block No. 4 của mỗi lane có thêm một bộ trong domain `byte`, bị clear khi lane bị tắt (HAS §4.2). Bộ chia và pha load của Block No. 1 dùng reset synchronizer của byte-clock enable trong `m_fpt_dphy_rx_byte_clk`, nên bị giữ reset khi gate đóng (HAS §4.1, §4.3). Flop của domain `ddrn` dùng reset của domain `ddr`: reset release ở cạnh lên, flop `ddrn` nhận ở cạnh xuống sau đó nửa chu kỳ (K11) |
 | K4 | Flip-flop điều khiển (FSM, cờ valid/active, counter, enable, output) bắt buộc có reset. Flip-flop dữ liệu (word, byte, byte trong delay line; sampler, shift register và parallel register của deserializer) được bỏ reset vì luôn đi kèm cờ valid đã reset |
@@ -231,3 +231,4 @@ giải thích trong `rtl_notes.md`; header đủ trường.
 | 1.2 | 2026-10-07 | Duyệt cùng plan RTL theo HAS v0.13/v0.14 (ADR-001 phương án A): Block No. 1 có sampler, deserializer, byte clock và clock activity. K1 và N11 thêm domain `ddr`, `ddrn`; K2 cho phép đúng bốn cấu trúc clock trong `m_ftel_dphy_rx_byte_clk`, tag `CLK_STRUCT`; K3 thêm reset của bộ chia và pha load; K4 thêm flop dữ liệu của deserializer; K8 bỏ `afe_cl_clk_active`, thêm `afe_hs_bit_x`; K10 thêm hai cell clock; K11 mới (họ clock đồng bộ, tag `SYNC_DDR`); K12 [M] mới (cell clock chỉ trong `byte_clk`); N4, P6, P7 cho phép latch của ICG; N15 thêm `ddr div deser act`; §2.3 ví dụ port AFE. Checker sửa theo |
 | 1.3 | 2026-11-04 | Tiền tố module `m_ftel` thành `m_fpt` theo quy tắc của team PD (nguồn 2 mới, `fpga/PLAN_RENAME_FPT.md`): N1, mọi tên và ví dụ trong tài liệu, `MODULE_RE` của checker. Không đổi luật nào khác. Tên IP, package và tên file tài liệu giữ `ftel_dphy_rx` |
 | 1.4 | 2026-11-04 | Filelist và hai cell clock theo flow sign-off của team PD (`fpga/PLAN_PD_SIGNOFF.md`): F9 mới (`filelist_rtl.f` giữ thứ tự compile, `filelist.f` cho flow PD, biến `DPHY_RX_PATH` không có ngoặc nhọn); nguồn 2 ghi `<ip_name>` = `dphy_rx`; K10 thêm nhánh `FPT_SIGNOFF` của hai cell clock. Checker không đổi |
+| 1.5 | 2026-11-27 | Block No. 8 cạnh wrapper (HAS v0.19, ADR-005 B): §2.3 port cấu hình và trạng thái nối 1-1 với Block No. 8, bus APB ở Block No. 8; K1 domain `cfg` không dùng. Phạm vi: khối sinh bằng flow nội bộ (Block No. 8 trước tiên) theo rule của flow, không theo tài liệu này (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`). Checker không đổi |

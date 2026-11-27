@@ -11,13 +11,13 @@
 // Module          : m_fpt_dphy_rx_wrap
 // Description     : IP wrapper of ftel_dphy_rx under the FX1 IP Wrapper Guideline: ports
 //                   <dir>_dphy_rx_<name>, active-low reset with its inverter inside. No logic
-//                   other than the inverter. The configuration and status ports stand in for
-//                   Block No. 8 until the configuration path is defined (K3).
+//                   other than the inverter. The configuration and status ports connect one
+//                   to one to Block No. 8, m_fpt_dphy_rx_cfg_status (rtl_notes D-31).
 // Parent          : SoC
-// HAS             : draft v0.17, §1.3, §3, §4.2, §5, Table 9-1 (K3, K6)
+// HAS             : draft v0.19, §1.3, §3, §4.2, §4.10, §5, Table 9-1 (K6)
 // Clock domains   : core, byte, ddr, ddrn
 // REQ-IDs         : REQ-001, REQ-004, REQ-005, REQ-006, REQ-007, REQ-221, REQ-302
-// OPEN            : K3, K6
+// OPEN            : K6
 //
 // Evolution History:
 // -----------------------------------------------------------------------------
@@ -82,7 +82,7 @@ module m_fpt_dphy_rx_wrap
   output logic [PARA_NUM_LANES-1:0]                        o_dphy_rx_erresc,
   output logic [PARA_NUM_LANES-1:0]                        o_dphy_rx_errsyncesc,
   output logic [PARA_NUM_LANES-1:0]                        o_dphy_rx_errcontrol,
-  // ---- status, placeholder of Block No. 8 (K3) ----
+  // ---- status, to Block No. 8 ----
   output logic [$bits(cl_state_t)-1:0]                     o_dphy_rx_sts_cl_state,
   output logic [PARA_NUM_LANES-1:0][$bits(dl_state_t)-1:0] o_dphy_rx_sts_dl_state,
   output logic                                             o_dphy_rx_sts_cl_abort_tgl,
@@ -105,7 +105,7 @@ module m_fpt_dphy_rx_wrap
   output logic                                             o_dphy_rx_afe_cl_hs_en,
   output logic                                             o_dphy_rx_afe_cl_term_en,
   output logic [PARA_NUM_LANES-1:0][PARA_DLY_TAP_WIDTH-1:0] o_dphy_rx_afe_dly_tap,
-  // ---- configuration, placeholder of Block No. 8 (K3) ----
+  // ---- configuration, from Block No. 8 ----
   // CDC_QUASI_STATIC: timing fields of Table 3-2, lane map and polarity (HAS §4.1)
   input  logic [C_HS_SETTLE_CYC_W-1:0]                     i_dphy_rx_cfg_hs_settle_cyc,
   input  logic [C_CLK_SETTLE_CYC_W-1:0]                    i_dphy_rx_cfg_clk_settle_cyc,

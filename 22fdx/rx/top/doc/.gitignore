@@ -1,0 +1,6 @@
+# Build outputs of the ftel_doc_kit scripts, rebuilt from the sources
+/_docx_build/
+/figures/*.png
+/figures/.drawio_cache/
+__pycache__/
+/*.docx

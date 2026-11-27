@@ -72,7 +72,7 @@
             <mxPoint x="-70" y="-15" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="k_cfg" value="timer values, lane map,&lt;br&gt;polarity (OPEN K3)" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;dashed=1;dashPattern=2 4;strokeColor=#2D7600;fontColor=#2D7600;edgeStyle=none;" edge="1" parent="1">
+        <mxCell id="k_cfg" value="timer values, lane map,&lt;br&gt;polarity (APB, Block No. 8)" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;dashed=1;dashPattern=2 4;strokeColor=#2D7600;fontColor=#2D7600;edgeStyle=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="550" y="90" as="sourcePoint" />
             <mxPoint x="550" y="200" as="targetPoint" />

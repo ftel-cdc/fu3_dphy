@@ -1,15 +1,15 @@
 {
  "phase": "P2",
  "mode": "review",
- "at": "2026-11-04T18:57:52+07:00",
+ "at": "2026-11-27T11:50:44+07:00",
  "inputs": {
-  "spec": "27256440269efa5dc71000e63c996695c9a73a081bf061f499f12dd21a130489",
-  "structured_spec": "d6580aad9c7d9cdac97dde0811a004872be9750c2b2fcfe8a09a1b426f6bc961",
-  "config": "666837756d3d2ed4c3984c33506c9a85a60bb678dfbef427445281c805dd9302",
-  "validator": "ed1c597545791525223b1f1b995a3a6f2109c494a4e8447a4ea548e7860dc782"
+  "spec": "9f7ba0cedd7facf465e81558c32345f4cb4f216843518cfd623e6e0df16df033",
+  "structured_spec": "c0e6642374a852370f734388403f71ae5db133ce02503b22813a0a4198545e3a",
+  "config": "b489d88dff7a7f20ca5bed40463c507b540eb4d4e99d12acafe92d883d316f44",
+  "validator": "ab03bfbb3dbb09f45911bcdfd6facd5747a4b8973e63f8ab58f47616ee47b035"
  },
  "outputs": {
-  "config_pkg": "6bd5c09653685dce8ca6afe1a837c3867ad4e77fc66435bde1b1940a4343a428"
+  "config_pkg": "39e2a43786d973e415cd83d153a8b4e4c319be3492c46bcd4310d8e08ec12295"
  },
  "conflicts": [],
  "waived": [],

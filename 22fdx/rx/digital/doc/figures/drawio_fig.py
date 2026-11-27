@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Vendored from ftel_doc_kit 1.0.1 (skills/ftel-block-diagram/scripts/drawio_fig.py); edit the kit, then run kit.py vendor.
+# Vendored from ftel_doc_kit 1.0.2 (skills/ftel-block-diagram/scripts/drawio_fig.py); edit the kit, then run kit.py vendor.
 #-------------------------------------------------------------------------------
 # Copyright (c) 2026 FPT Telecom. All rights reserved.
 #

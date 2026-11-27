@@ -80,6 +80,16 @@
   flow, the folder variable is `DPHY_RX_PATH`, and the two clock cells gain a branch for the define
   `FPT_SIGNOFF` (D-30). Simulation and lint read the behavioural branch, whose code is unchanged. No
   HAS change.
+- **HAS v0.19, 2026-11-26** (`22fdx/rx/top/PLAN_RX_TOP.md`, approved the same day). Block No. 8 is
+  decided (ADR-005 B): an APB subordinate on `core_clk` in `logical/`, outside the wrapper,
+  instantiated by the receiver macro of `22fdx/rx/top` (D-31). The wrapper and the blocks keep their
+  ports and code. `PARA_CNT_WIDTH` comes from the config YAML (`C_CNT_WIDTH`, CFG-18). The req flow
+  was resynced to v0.19: answer key, delta chunk `40_v19_delta` (15 ids kept, 26 new,
+  REQ-049/213/267/268 retired). An RTL of Block No. 8 written by hand the same day was withdrawn on
+  2026-11-27: Block No. 8 comes from the in-house flow and enters `logical/` only through its import
+  with a signed Gate 5 (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`, P4). Until then `rtl_scope`
+  leaves No.8 out and excludes REQ-054, REQ-055 and REQ-394, the Block No. 8 side of the core's
+  status and clear signals.
 - **Checked:** VCS `+lint=all`, SpyGlass `lint_rtl` (one waiver, D-19), `check_rtl_rules.py`,
   `flow_check.py --phase P1|P2|P3a` (§7). **Simulated:** Block No. 1 with a directed TB at five line
   rates (§8), and the whole receiver behind an AFE model in XSIM by TN1 (§9): dummy bursts, not
@@ -136,7 +146,7 @@ packages: ftel_dphy_rx_config_pkg (generated from config/ftel_dphy_rx.yaml), fte
 | §4.6 Block No. 4 | `_hs_datapath`, `_sync_search`, `_eot` | D-12, D-13, D-15, D-26, D-27, D-28 |
 | §4.7 Block No. 6 | `_timing_init` | D-10, D-11 |
 | §4.9 Block No. 7 | `_ppi_out` | - |
-| §4.10 Block No. 8 | absent | D-2 |
+| §4.10, §5.3, ch. 6 Block No. 8 | pending: from the in-house flow, outside the wrapper (`22fdx/rx/verification/PLAN_VERIF_FLOW.md` P4) | D-2, D-31 |
 | §5.1, §5.2 | ports of `m_fpt_dphy_rx` (HAS names) and `m_fpt_dphy_rx_wrap` (`dphy_rx` token) | Per-lane signals are packed arrays: PPI ports by logical lane, AFE ports by physical lane |
 
 The REQ-level trace is generated: `req/rtm.json` (`flow_check.py --phase P3a`) lists, for every REQ,
@@ -150,7 +160,8 @@ whether it is in the RTL scope (`req/rtl_scope.json`), the files that tag it and
 (80 Mb/s needs `hs_settle_cyc` = 70); the timeouts reach 5.2 ms, four times the default, for K8.
 `validate_config.py` (CFG-08, CFG-09, CFG-14) rejects a width that is too small.
 
-**D-2 Block No. 8 absent** (HIGH). The configuration path is open (K3, ADR-005), so the core takes the
+**D-2 Block No. 8 absent** (HIGH; since HAS v0.19 Block No. 8 sits beside the wrapper, D-31, its RTL
+comes from the in-house flow, and the ports below are its connection). The configuration path is open (K3, ADR-005), so the core takes the
 fields as inputs (`i_cfg_timing`, `i_cfg_lane_map`, `i_cfg_lane_pol`, quasi-static) and exports the
 status: the FSM states and, per event, the source half of a toggle synchronizer (a level that inverts
 on each event). Block No. 8 will add the configuration registers (reset values: config package and
@@ -435,6 +446,48 @@ REQ-147, REQ-381 to REQ-391).
 - Open with the PD team: how the IP folder enters fu3 (each IP is a submodule whose root is the IP
   folder; here it is `22fdx/rx/digital` of this repository); dont-touch for the hand-placed samplers
   (HAS §4.3).
+
+**D-31 Block No. 8 outside the wrapper, APB on `core_clk`** (HIGH, HAS v0.19 §4.10, §5.3, ch. 6,
+ADR-005, ADR-008; `22fdx/rx/top/PLAN_RX_TOP.md`).
+- Why: the chip has no CSI-2 controller, and the CSR of the CSI-2 controller we checked has no D-PHY
+  timer field, so the registers stay with the receiver (ADR-005 B). The receiver macro of
+  `22fdx/rx/top` reaches them over SPI and APB.
+- Where: a module of its own in `logical/`, beside `m_fpt_dphy_rx_wrap`, not inside it. The
+  wrapper keeps the ports `i_dphy_rx_cfg_*` and `o_dphy_rx_sts_*` of D-2, so the core, the TN1/TN2
+  benches and the PD view of D-30 stay as they are. A later change of K3 touches only this module.
+- Clock and reset: `pclk` is `core_clk`, `presetn` the synchronized reset of `core_clk`. The
+  configuration clock of HAS v0.18 and before is gone, and with it the reset synchronizer that D-3
+  deferred.
+- Status crossings: the source half of each toggle synchronizer is already in the core (D-2), so
+  Block No. 8 holds the destination halves only. `m_fpt_dphy_rx_tsync`, which holds both halves, does
+  not fit there.
+- Clear of the toggles (HAS v0.19 §4.10, user decision of 2026-11-26, option A of four): the core
+  clears its source toggles on `phy_core_rst`, and the three of Block No. 4 of a lane also while the
+  lane is disabled (`w_hs_arst_n = w_byte_rst_n & reg_hs_lane_en`, Block No. 6). A toggle at 1 would
+  then reach this module as one more event. The destination halves are held in reset over the same
+  time:
+  - Block No. 4 events of lane x: `presetn & ~phy_core_rst & reg_lane_en[x]`, where `reg_lane_en` is
+    the registered AND of 2-flop synchronized enables, the same depth as `reg_hs_lane_en` of Block
+    No. 6, so both clears start in the same `core_clk` cycle when the enables come from `core_clk`
+    registers (the macro);
+  - the other events (`cl_abort`, `erresc`, `hs_rx_timeout`, `esc_timeout`): `presetn &
+    ~phy_core_rst`;
+  - each through a `m_fpt_dphy_rx_rst_sync`: asserted at once, released two `core_clk` edges later.
+    With enables from another clock the two clears may start one cycle apart; the release two edges
+    later still covers it ⚠️. An enable pulse shorter than one `core_clk` cycle could clear one side
+    only; enables are levels.
+- The options not taken (put to the user on 2026-11-26): B, the core exports its clear (changes the
+  wrapper ports and the PD view); C, a note only (counters wrong after each reset or lane disable);
+  D, flags and counters reset by `phy_core_rst` (loses the counts and misses the lane disable).
+- A soft PHY reset of the macro resets the core, not this module, so the configuration, the flags and
+  the counters survive it.
+- Withdrawn hand-written RTL of 2026-11-26 (kept outside the repository for a comparison after Gate 5):
+  its choices are input for the block file of the flow unit, not binding. They were: destination half
+  as `m_fpt_dphy_rx_sync` plus an edge register per event; lane fields padded to `C_MAX_LANES` in the
+  order of Table 6-2; `prdata` 0 outside `psel`.
+- When the unit is imported: the `sources` line of the evidence hashes `logical/`, so the 507 runs of
+  TN1 and TN2 are made again through the regression runner and compared with
+  `--drop-lines '^sources '`.
 
 ## 5. Notes for the HAS (no RTL question pending)
 
