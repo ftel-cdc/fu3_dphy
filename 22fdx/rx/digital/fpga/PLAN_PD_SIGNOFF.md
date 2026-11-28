@@ -14,9 +14,9 @@ Tôi đã chạy flow DC của PD (chép từ fu3, chỉ thêm một dòng cho I
    - `analyze -vcs "-f"` của DC không thay biến viết dạng `${VAR}`, chỉ thay `$VAR`, nên `analyze` không
      đọc được file nào.
 2. **Hai cell clock.**
-   - Khi có `FPT_SIGNOFF`, flow PD nhận bản hành vi của hai cell, rồi đặt dont-touch lên chúng, nên còn
+   - Khi có `FTEL_SIGNOFF`, flow PD nhận bản hành vi của hai cell, rồi đặt dont-touch lên chúng, nên còn
      8 cell chưa map (LINT-61).
-   - Lần chạy thử, có nhánh `ifdef FPT_SIGNOFF` gọi `m_fpt_lib_cg` / `m_fpt_lib_clk_inv` của lib fu3 và thêm
+   - Lần chạy thử, có nhánh `ifdef FTEL_SIGNOFF` gọi `m_ftel_lib_cg` / `m_ftel_lib_clk_inv` của lib fu3 và thêm
      `-y $LIB_PATH/gate`, cho kết quả:
      - 0 cell chưa map;
      - setup dư 248 / 940 / 2852 ps (`ddr_clk` / `byte_clk` / `core_clk`), diện tích 6021 µm²;
@@ -33,12 +33,12 @@ Tôi đã chạy flow DC của PD (chép từ fu3, chỉ thêm một dòng cho I
 |---|---|
 | Biến | `FTEL_DPHY_RX_PATH` thành `DPHY_RX_PATH` ở mọi file (`git grep -l`, 48 chỗ). Riêng `fpga/PLAN_RENAME_FPT.md` là bản ghi plan nên giữ nguyên. Trong `logical/filelist.f` và `filelist_sim.f`, viết `$DPHY_RX_PATH`, không có ngoặc nhọn |
 | Chỗ tự đọc filelist (12) | Cùng một mẫu, chỉ lấy dòng `.sv` bắt đầu bằng `$DPHY_RX_PATH`: `fpga/exp{1,2,2b}/exp*.tcl` (`string map` và bỏ mọi dòng không kết thúc bằng `.sv`); `run_exp{1,2,2b}.sh` (`sed 's#^\$DPHY_RX_PATH#...'`); `tn1/tn2a/tn2b_evidence.py` (`startswith('$DPHY_RX_PATH')`). `sim/vcs_lint.sh`, `sim/tb_afe_adapter/run.sh` và `syn/run_syn.sh` đã nhận cả hai dạng nên chỉ đổi tên biến |
-| `logical/filelist.f` | Thêm `+libext+.v+.sv` và `-y $LIB_PATH/gate` (như filelist của IP adc trong fu3), kèm comment: dùng cho flow PD, `LIB_PATH` là lib của SoC; khi không có `FPT_SIGNOFF` thì không module nào được tìm ở đó |
-| `logical/m_fpt_dphy_rx_cg.sv` | `` `ifdef FPT_SIGNOFF `` gọi `m_fpt_lib_cg u_lib_cg_0 (.i_clk, .i_en, .o_clk)`, có tag `REQ-343, REQ-344` (rule N6, T2). `` `else `` là bản hành vi hiện tại, giữ nguyên từng chữ. `i_scan_en` không dùng trong nhánh này, vì cell fu3 tự buộc test enable về Low; mình cũng buộc về 0 ✅ |
-| `logical/m_fpt_dphy_rx_clk_inv.sv` | Như trên: `m_fpt_lib_clk_inv u_lib_clk_inv_0 (.i_in, .o_out)`, tag `REQ-339`. Port trùng hẳn ✅ |
-| Không đổi | `syn/cells/` và cách `syn/run_syn.sh` thay file (flow riêng của mình, cell lấy tên từ `.env`); bench và mô phỏng không định nghĩa `FPT_SIGNOFF`, nên vẫn dùng bản hành vi |
+| `logical/filelist.f` | Thêm `+libext+.v+.sv` và `-y $LIB_PATH/gate` (như filelist của IP adc trong fu3), kèm comment: dùng cho flow PD, `LIB_PATH` là lib của SoC; khi không có `FTEL_SIGNOFF` thì không module nào được tìm ở đó |
+| `logical/m_ftel_dphy_rx_cg.sv` | `` `ifdef FTEL_SIGNOFF `` gọi `m_ftel_lib_cg u_lib_cg_0 (.i_clk, .i_en, .o_clk)`, có tag `REQ-343, REQ-344` (rule N6, T2). `` `else `` là bản hành vi hiện tại, giữ nguyên từng chữ. `i_scan_en` không dùng trong nhánh này, vì cell fu3 tự buộc test enable về Low; mình cũng buộc về 0 ✅ |
+| `logical/m_ftel_dphy_rx_clk_inv.sv` | Như trên: `m_ftel_lib_clk_inv u_lib_clk_inv_0 (.i_in, .o_out)`, tag `REQ-339`. Port trùng hẳn ✅ |
+| Không đổi | `syn/cells/` và cách `syn/run_syn.sh` thay file (flow riêng của mình, cell lấy tên từ `.env`); bench và mô phỏng không định nghĩa `FTEL_SIGNOFF`, nên vẫn dùng bản hành vi |
 
-Rule checker đọc cả hai nhánh `ifdef`. Hai instance mới đặt tên và tag đúng N6, T2, F6. Module `m_fpt_lib_*`
+Rule checker đọc cả hai nhánh `ifdef`. Hai instance mới đặt tên và tag đúng N6, T2, F6. Module `m_ftel_lib_*`
 không nằm trong `CELL_PORTS` hay `CLK_CELLS`, nên K10 và K12 không bắt ✅ (`req_flow/check_rtl_rules.py:84-103`).
 
 ## 2. Bước, cổng, ước lượng ⚠️
@@ -52,9 +52,9 @@ không nằm trong `CELL_PORTS` hay `CLK_CELLS`, nên K10 và K12 không bắt �
 | 3a | **Thử `-y $LIB_PATH/gate` khi không có `LIB_PATH`** (máy public): SpyGlass `lint_rtl` và VCS qua tool_flow, chạy hai lần, có và không có `LIB_PATH` | 0/0/0 cả hai lần. Nếu không sạch thì dừng và báo kèm phương án, chưa tự chọn 🔍 | 0,05 ngày |
 | 3b | `check_rtl_rules` (selftest + 22 file); VCS lint 1, 2, 4 lane và chế độ 1; `flow_check` P2, P3a (sinh lại `rtm.json`, cập nhật manifest lint); `validate_config` | 0 vi phạm, 0 xung đột | 0,05 ngày |
 | 3c | DC của mình (`syn/run_syn.sh`) | 72/72 report trùng lần 04/11, sau khi bỏ khoảng trắng và ngày chạy | 10 phút máy |
-| 3d | **Flow PD từ repo:** runner trong scratchpad trỏ `DPHY_RX_PATH` vào `22fdx/rx/digital`, có `LIB_PATH` của fu3, không có `FTEL_DPHY_RX_PATH`. Sau đó LEC của PD (`fm/scripts/run_lec_rtl_w_preDFT.tcl`: RTL có `FPT_SIGNOFF` so với netlist của lần DC đó, có SVF) | DC: 0 LINT-61, QoR bằng lần C. Formality: `Verification SUCCEEDED`, 0 failing, 0 aborted | 20 phút máy |
+| 3d | **Flow PD từ repo:** runner trong scratchpad trỏ `DPHY_RX_PATH` vào `22fdx/rx/digital`, có `LIB_PATH` của fu3, không có `FTEL_DPHY_RX_PATH`. Sau đó LEC của PD (`fm/scripts/run_lec_rtl_w_preDFT.tcl`: RTL có `FTEL_SIGNOFF` so với netlist của lần DC đó, có SVF) | DC: 0 LINT-61, QoR bằng lần C. Formality: `Verification SUCCEEDED`, 0 failing, 0 aborted | 20 phút máy |
 | 4 | Chạy lại ở nền, 2 luồng như trước. Bắt buộc, vì phép kiểm `sources` của evidence băm `logical/*.sv` và hai cell đã đổi | `compare_runs.py --pre _pre_signoff --drop-lines '^sources '`: 0 khác, 0 run chưa chạy lại (507 run); evidence TN1 9/9, TN2a 10/10, TN2b 12/12; các evselftest PASS | khoảng 3,5 giờ máy, chạy qua đêm |
-| 5 | Tài liệu: `doc/rtl_rule.md` 1.4 (K10: nhánh `FPT_SIGNOFF`); `doc/rtl_notes.md` (D-23, D-29: biến và `<ip_name>`; D-30 mới với bốn lần chạy, kết quả 3d, các điểm báo PD); `README.md` (biến, đoạn tích hợp: `DPHY_RX_PATH`, `LIB_PATH`, `FPT_SIGNOFF`); `TN1_DESCRIPTION` 1.4 (dòng 45); `TN1_REPORT` và `TN2_REPORT` thêm lần chạy lại 04/11 (đổi tên và sign-off); `fpga/README`; memory | Quét token 0 (kể cả object sẽ push); không em/en dash; không tên cell PDK trong repo | 0,15 ngày |
+| 5 | Tài liệu: `doc/rtl_rule.md` 1.4 (K10: nhánh `FTEL_SIGNOFF`); `doc/rtl_notes.md` (D-23, D-29: biến và `<ip_name>`; D-30 mới với bốn lần chạy, kết quả 3d, các điểm báo PD); `README.md` (biến, đoạn tích hợp: `DPHY_RX_PATH`, `LIB_PATH`, `FTEL_SIGNOFF`); `TN1_DESCRIPTION` 1.4 (dòng 45); `TN1_REPORT` và `TN2_REPORT` thêm lần chạy lại 04/11 (đổi tên và sign-off); `fpga/README`; memory | Quét token 0 (kể cả object sẽ push); không em/en dash; không tên cell PDK trong repo | 0,15 ngày |
 
 - **Tổng:** khoảng 0,5 ngày công + 4 giờ máy ⚠️. Bước 5 làm trong lúc bước 4 chạy.
 - **Commit, chỉ khi bạn bảo:**
@@ -64,16 +64,16 @@ không nằm trong `CELL_PORTS` hay `CLK_CELLS`, nên K10 và K12 không bắt �
 ## 3. Rủi ro
 
 1. **`-y` trỏ vào thư mục không có** làm lint public báo lỗi (bước 3a). Dừng và báo, không tự chọn cách lách.
-2. **Cell fu3 đổi port** trong tương lai: nhánh `FPT_SIGNOFF` hỏng mà mô phỏng không thấy. Lần 3d bắt được
+2. **Cell fu3 đổi port** trong tương lai: nhánh `FTEL_SIGNOFF` hỏng mà mô phỏng không thấy. Lần 3d bắt được
    lỗi này; D-30 ghi rõ phụ thuộc.
 3. **Mô phỏng khác** ở bước 4: không được xảy ra, vì nhánh `else` giữ nguyên từng chữ. Nếu có khác thì dừng và
    phân tích.
-4. **Repo public:** không chép code lib hay flow của fu3 vào repo; trong repo chỉ có tên module `m_fpt_lib_*`
+4. **Repo public:** không chép code lib hay flow của fu3 vào repo; trong repo chỉ có tên module `m_ftel_lib_*`
    và tên biến. Các runner PD nằm trong scratchpad.
 
 ## 4. Báo team PD (bạn gửi; sau bước 3d)
 
-- IP folder: `<ip_name>` = `dphy_rx`, biến `DPHY_RX_PATH`; dòng bảng `DPHY_RX(module_name) "m_fpt_dphy_rx_wrap"`.
+- IP folder: `<ip_name>` = `dphy_rx`, biến `DPHY_RX_PATH`; dòng bảng `DPHY_RX(module_name) "m_ftel_dphy_rx_wrap"`.
 - Filelist cần `LIB_PATH` của fu3 (`-y $LIB_PATH/gate`).
 - Bổ sung 2026-11-06: `22fdx/rx/digital/set_env.sh` đặt `DPHY_RX_PATH` theo chỗ của chính nó, nên đúng
   trên mọi máy. Trong bash, `source` env của workspace SoC trước (để có `LIB_PATH`), rồi tới file này. File
@@ -109,7 +109,7 @@ không nằm trong `CELL_PORTS` hay `CLK_CELLS`, nên K10 và K12 không bắt �
    - `filelist_sim.f` gọi `filelist_rtl.f`.
    - 12 chỗ tự đọc filelist của mình đọc `filelist_rtl.f`.
 2. **Đã thử trên bản sao với cấu trúc tách** ✅:
-   - DC của PD đọc được `-f` lồng nhau có biến: elaborate xong, tìm thấy `m_fpt_lib_cg` và `m_fpt_lib_clk_inv`;
+   - DC của PD đọc được `-f` lồng nhau có biến: elaborate xong, tìm thấy `m_ftel_lib_cg` và `m_ftel_lib_clk_inv`;
    - SpyGlass không có `LIB_PATH`: trùng mốc;
    - VCS qua tool_flow (`--tool vcs`): 0 Error/Warning/Lint, 21 file;
    - `check_rtl_rules`: 22 file, 0 vi phạm.

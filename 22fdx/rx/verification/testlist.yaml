@@ -51,6 +51,24 @@ tests:
     needs: {env: [FTEL_PRIVATE_TOKENS]}
     pass: {expect: ['^token_scan: .* 0 hit\(s\): PASS']}
 
+  - id: L0-names
+    level: L0
+    tiers: [smoke, full]
+    what: no superseded name (m_fpt_, FPT_SIGNOFF) outside the allowlist of history lines and fu2 cells
+    cwd: verification
+    cmd: python3 name_scan.py
+    minutes: 0.2
+    pass: {expect: ['^name_scan: \d+ files, 0 hit\(s\), \d+ kept by the allowlist: PASS']}
+
+  - id: L0-names-selftest
+    level: L0
+    tiers: [smoke, full]
+    what: the name scanner and its rename against planted cases
+    cwd: verification
+    cmd: python3 name_scan.py selftest
+    minutes: 0.2
+    pass: {expect: ['^SELFTEST: PASS'], reject: ['^FAIL ']}
+
   - id: L0-rtl-rules
     level: L0
     tiers: [smoke, full]
@@ -67,6 +85,7 @@ tests:
     cwd: digital
     cmd: python3 req_flow/check_rtl_rules.py --selftest-negative --workdir "$REGRESS_TMP"
     minutes: 0.5
+    pass: {expect: ['^RESULT: (\d+)/\1 PASS']}
 
   - id: L0-config
     level: L0
@@ -75,6 +94,7 @@ tests:
     cwd: digital
     cmd: python3 config/validate_config.py config/ftel_dphy_rx.yaml --check-pkg logical/ftel_dphy_rx_config_pkg.sv
     minutes: 0.1
+    pass: {expect: ['^VALID config', 'ftel_dphy_rx_config_pkg\.sv is up to date']}
 
   - id: L0-config-selftest
     level: L0
@@ -83,6 +103,7 @@ tests:
     cwd: digital
     cmd: python3 config/validate_config.py config/ftel_dphy_rx.yaml --selftest-negative
     minutes: 0.2
+    pass: {expect: ['^RESULT: (\d+)/\1 PASS']}
 
   - id: L0-vcs-lint
     level: L0
@@ -104,7 +125,7 @@ tests:
       python3 -B "$IP_DEV/hw/utils/tool_flow/bin/run_ip_tool.py" --ip dphy_rx --tool lint
     minutes: 6
     needs: {tools: [spyglass], env: [IP_DEV]}
-    pass: {expect: ['Total Number of Generated Messages']}
+    pass: {expect: ['Reported Messages: +0 Fatals, +0 Errors, +0 Warnings']}
 
   - id: L0-req-P1
     level: L0
@@ -141,6 +162,7 @@ tests:
     cwd: .
     cmd: python3 digital/req_flow/flow_check.py --selftest-negative --ip ftel_dphy_rx --workdir "$REGRESS_TMP"
     minutes: 1
+    pass: {expect: ['^RESULT: (\d+)/\1 PASS']}
 
   - id: L0-spec-inventory
     level: L0
@@ -149,6 +171,7 @@ tests:
     cwd: digital
     cmd: python3 req_flow/spec_inventory.py doc/spec.md --selftest
     minutes: 0.2
+    pass: {expect: ['^SELFTEST PASS']}
 
   - id: L0-spec-digital
     level: L0
@@ -216,7 +239,7 @@ tests:
     cmd: bash fpga/rtl/run_rtl.sh sim
     minutes: 1
     needs: {tools: [vcs]}
-    pass: {reject: ['lane\(s\): (FAIL|compile FAILED)']}
+    pass: {expect: ['^sim 4 lane\(s\): PASS'], reject: ['lane\(s\): (FAIL|compile FAILED)']}
 
   - id: L2-gate-rest
     level: L2
@@ -226,6 +249,9 @@ tests:
     cmd: bash fpga/rtl/run_rtl.sh lint && bash fpga/rtl/run_rtl.sh rules && bash fpga/rtl/run_rtl.sh synth
     minutes: 5
     needs: {tools: [vcs, vivado]}
+    pass: {expect: ['^lint 1 lane\(s\): rc=0 errors=0 warnings=0 lint=0', '^lint 2 lane\(s\): rc=0 errors=0 warnings=0 lint=0',
+                    '^lint 4 lane\(s\): rc=0 errors=0 warnings=0 lint=0', '^check_rtl_rules \(construct\): \d+ file\(s\), 0 violation\(s\)',
+                    '^RTL synth: .*WNS [0-9.]+ ns, WHS [0-9.]+ ns', '^RTL methodology: \d+ violations, 0 critical warnings']}
 
   # smoke: one scenario per bench, compared with the baseline (runs not made again are allowed)
   - id: L2-TN1-E1-1
@@ -269,7 +295,9 @@ tests:
     what: the runs made again by the smoke tier equal the baseline byte for byte (sources line aside)
     cwd: digital
     cmd: |
-      for w in exp1 exp2 exp2b; do python3 fpga/tools/compare_runs.py fpga/work/$w --pre {baseline} --drop-lines '^sources ' --allow-stale || exit 1; done
+      # --subst: the baseline _base_p1 was made before the rename m_fpt_ to m_ftel_ (PLAN_RENAME_FTEL.md); only the
+      # tb.txt of TN2b holds module names. Drop it when the baseline moves.
+      for w in exp1 exp2 exp2b; do python3 fpga/tools/compare_runs.py fpga/work/$w --pre {baseline} --drop-lines '^sources ' --subst m_fpt_=m_ftel_ --allow-stale || exit 1; done
     minutes: 1
     after: [L2-TN1-E1-1, L2-TN2a-E2a-1, L2-TN2b-SH-E2b-1]
     pass: {reject: [' [1-9]\d* differences', ' [1-9]\d* missing']}
@@ -479,7 +507,8 @@ tests:
     what: all 507 runs of TN1 and TN2 made again and equal to the baseline byte for byte (sources line aside)
     cwd: digital
     cmd: |
-      for w in exp1 exp2 exp2b; do python3 fpga/tools/compare_runs.py fpga/work/$w --pre {baseline} --drop-lines '^sources ' || exit 1; done
+      # --subst: see L2-compare-smoke
+      for w in exp1 exp2 exp2b; do python3 fpga/tools/compare_runs.py fpga/work/$w --pre {baseline} --drop-lines '^sources ' --subst m_fpt_=m_ftel_ || exit 1; done
     minutes: 3
     after: [L2-TN1-evidence, L2-TN2a-evidence, L2-TN2b-evidence]
     pass: {expect: [' 0 missing, 0 not made again, 0 differences'], reject: [' [1-9]\d* differences', ' [1-9]\d* missing', ' [1-9]\d* not made again']}

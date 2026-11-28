@@ -1,6 +1,6 @@
 # ftel_dphy_rx_top - MIPI D-PHY Receiver Macro High-Level Architecture Specification
 
-**DRAFT v0.1**: architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.2**: architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -8,6 +8,7 @@ default assumption used by this draft; they are tracked in chapter 9.
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | v0.1 (draft) | 2026-11-26 | Ho Khanh Linh | First draft: the receiver macro with its high-speed pads, the receiver core, the configuration and status registers behind an SPI subordinate, and the debug output of the PPI on GPIO pins; macro pins, register map, decisions and open items |
+| v0.2 (draft) | 2026-11-27 | Ho Khanh Linh | Module names take the FX1 prefix of the SoC physical-design flow (`m_ftel_dphy_rx_top_wrap` and its blocks) and the sign-off define is `FTEL_SIGNOFF`; no technical change |
 
 ## Conventions
 
@@ -103,14 +104,14 @@ MIPI-TOP leave on the right and at the bottom (Figure 2-1).
 
 | No. | Block | Module | Release | Function |
 |---|---|---|---|---|
-| 1 | AFE Pair (×5) | `m_fpt_dphy_rx_top_afe_pair` | R1 mockup, R2 AFE cell | Two bond pads of one lane, their ESD, the LP-RX of each line, the HS-RX and the switched termination |
-| 2 | Receiver Core | `m_fpt_dphy_rx_wrap` (`ftel_dphy_rx`) | R1 | D-PHY lane control, sampling, deserialization, byte alignment; PPI |
-| 3 | Configuration & Status | `m_fpt_dphy_rx_cfg_status` | R1 | APB subordinate: timing fields, lane map and polarity of the receiver core; lane states, sticky error flags and counters |
-| 4 | SPI Subordinate | `m_fpt_dphy_rx_top_spi` | R1 | SPI subordinate sampled by `core_clk`, APB manager of Blocks No. 3 and 5 |
-| 5 | Top Registers | `m_fpt_dphy_rx_top_regs` | R1 | APB subordinate: PPI enables, PHY reset request, GPIO output enable, PPI status |
-| 6 | GPIO Output | `m_fpt_dphy_rx_top_gpio_out` | R1 | Per lane: code of the HS flags, multiplexer of the data pins, Stop pin; output registers and the forwarded byte clock |
+| 1 | AFE Pair (×5) | `m_ftel_dphy_rx_top_afe_pair` | R1 mockup, R2 AFE cell | Two bond pads of one lane, their ESD, the LP-RX of each line, the HS-RX and the switched termination |
+| 2 | Receiver Core | `m_ftel_dphy_rx_wrap` (`ftel_dphy_rx`) | R1 | D-PHY lane control, sampling, deserialization, byte alignment; PPI |
+| 3 | Configuration & Status | `m_ftel_dphy_rx_cfg_status` | R1 | APB subordinate: timing fields, lane map and polarity of the receiver core; lane states, sticky error flags and counters |
+| 4 | SPI Subordinate | `m_ftel_dphy_rx_top_spi` | R1 | SPI subordinate sampled by `core_clk`, APB manager of Blocks No. 3 and 5 |
+| 5 | Top Registers | `m_ftel_dphy_rx_top_regs` | R1 | APB subordinate: PPI enables, PHY reset request, GPIO output enable, PPI status |
+| 6 | GPIO Output | `m_ftel_dphy_rx_top_gpio_out` | R1 | Per lane: code of the HS flags, multiplexer of the data pins, Stop pin; output registers and the forwarded byte clock |
 
-The wrapper `m_fpt_dphy_rx_top_wrap` instantiates the six blocks, the reset synchronizers of section 4.2
+The wrapper `m_ftel_dphy_rx_top_wrap` instantiates the six blocks, the reset synchronizers of section 4.2
 and nothing else **P1**.
 
 ---
@@ -176,14 +177,14 @@ pads `pad_p` and `pad_n`, and the AFE signals of Table 5-2.
 
 - **R2, the AFE cell:** the pad-pair cell of the AFE team, two bond pads with their ESD, the LP-RX of
   each line, the HS-RX with its termination, and the level shifters to the core supply (OPEN T2).
-- **R1, the mockup (sign-off view, define `FPT_SIGNOFF`):**
+- **R1, the mockup (sign-off view, define `FTEL_SIGNOFF`):**
   - two analog IO pads of the SoC IO library carry the lines to two analog nets;
-  - an AFE placeholder module `m_fpt_dphy_rx_top_afe_core` takes the two analog nets and drives the AFE
+  - an AFE placeholder module `m_ftel_dphy_rx_top_afe_core` takes the two analog nets and drives the AFE
     signals;
   - the placeholder has no logic: it is a black box in synthesis, and PD gives it an area of the size of
     the AFE cell (OPEN T2).
 - **Simulation and lint view (no define):** the pads connect straight to the analog nets. A behavioural
-  model of `m_fpt_dphy_rx_top_afe_core`, outside the design sources, reads the line levels and drives the
+  model of `m_ftel_dphy_rx_top_afe_core`, outside the design sources, reads the line levels and drives the
   AFE signals.
 - The names of the IO library and of its cells never appear in the design sources: the sign-off view
   takes them from the local environment of the user ⚠️.
@@ -194,7 +195,7 @@ pads `pad_p` and `pad_n`, and the AFE signals of Table 5-2.
 
 ### 4.4 Receiver Core (Block No. 2)
 
-`ftel_dphy_rx`, wrapper `m_fpt_dphy_rx_wrap`, used without change. Its ports connect as follows:
+`ftel_dphy_rx`, wrapper `m_ftel_dphy_rx_wrap`, used without change. Its ports connect as follows:
 
 - AFE ports to the five AFE pairs (Table 5-2).
 - Configuration ports `cfg_*` from Block No. 3; status ports `sts_*` to Block No. 3.
@@ -308,7 +309,7 @@ One slice per data lane x, clocked by `rxbyteclkhs`, and the forwarded byte cloc
 
 ### 5.1 Pins of the macro
 
-**Table 5-1: Pins of `m_fpt_dphy_rx_top_wrap`**
+**Table 5-1: Pins of `m_ftel_dphy_rx_top_wrap`**
 
 | Port | Dir | Width | Domain | Connects to |
 |---|---|---|---|---|
@@ -626,10 +627,10 @@ Bring-up sequence that V4 follows:
 
 | Id | Requirement | Met by |
 |---|---|---|
-| P1 | The macro wrapper is named `m_fpt_<ip>_wrap`, here `m_fpt_dphy_rx_top_wrap` | Chapter 2 |
+| P1 | The macro wrapper is named `m_ftel_<ip>_wrap`, here `m_ftel_dphy_rx_top_wrap` | Chapter 2 |
 | P2 | The sources of the macro are listed in its filelist for synthesis and equivalence checking, under a folder variable of the IP | Release package ⚠️ |
 | P3 | The timing constraints of the macro are one constraint file of the IP | Release package ⚠️ |
-| P4 | Synthesis and equivalence checking define `FPT_SIGNOFF`; the sign-off view instantiates library cells | Section 4.3; the clock cells of the receiver core |
+| P4 | Synthesis and equivalence checking define `FTEL_SIGNOFF`; the sign-off view instantiates library cells | Section 4.3; the clock cells of the receiver core |
 | P5 | Cells that synthesis must not touch are named `u_dont_touch_*` | Receiver core; samplers (OPEN T4) |
 | P6 | Each D-PHY macro is placed and routed with its own IO; MIPI-TOP places the other IO | ADR-001 |
 | G1 | No CSI-2 controller on the chip: the PPI goes out for an FPGA | Sections 1, 4.7 |

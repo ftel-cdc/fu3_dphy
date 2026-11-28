@@ -1,6 +1,6 @@
 # ftel_dphy_rx - MIPI D-PHY Receiver High-Level Architecture Specification
 
-**DRAFT v0.19** - architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.20** - architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -26,6 +26,7 @@ default assumption used by this draft; they are tracked in chapter 9.
 | v0.17 (draft) | 2026-11-03 | Ho Khanh Linh | Return to Stop after EoT decided (ADR-006). DL_HS_EOT lasts one cycle and no longer waits for EoT done, which is removed: at the minimum THS-EXIT + TLPX the lane missed bursts below about 170 Mb/s, one in two at 80 Mb/s, and now receives every burst at all rates of Table 1-3 (§4.1, §4.5, §4.6, §5.2). New synthesis parameter `PARA_STOP_DRAIN_EN` (Table 3-1): with 0, the default, `stopstate_x` is the Stop state of the lane; with 1 it also waits, through the new HS busy crossing, until the burst has left the PPI (Table 4-2, §4.5, §4.6, §5.1). The hold of the EoT request always ends before the next burst with the Appendix B values (§4.6). ADR-006 decided with a weighted matrix and the measured results (Table 7-4; the ADR-007 tables become Tables 7-5 and 7-6); verification (chapter 8), open items (chapter 9) and TCLK-POST (Appendix B) updated. Figures 2-4, 4-5, 4-6, 4-8, 4-9, 5-1, 5-2, 5-3 and 5-9 follow; Figure 4-9 also loses an output register stage that neither §4.6 nor the design has: the PPI outputs come from the oldest entry |
 | v0.18 (draft) | 2026-11-04 | Ho Khanh Linh | Module names take the prefix of the naming rules of the SoC physical-design flow: wrapper `m_fpt_dphy_rx_wrap` (K6 in Table 9-1); no technical change |
 | v0.19 (draft) | 2026-11-26 | Ho Khanh Linh | Configuration path decided (ADR-005, option B): Block No. 8 is an APB subordinate on `core_clk`, outside the wrapper, reset by the APB reset so that a reset of the receiver keeps the configuration, and a clear of a status toggle by a reset or a disabled lane is not counted (§4.10, §5.3, Table 4-2); register map (chapter 6); the configuration clock is `core_clk` (Table 2-2, §4.1, §4.7); new parameter `PARA_CNT_WIDTH` (Table 3-1). New ADR-008: the AFE pad pairs and this IP are placed and routed in one physical block, decided A. K3 is closed pending the confirmation of the CSI team (Table 9-1). Figure 4-13 updated and the event list corrected to seven events; Figures 1-3, 2-4 and 4-10 no longer show K3, and Figure 4-10 drops the reset synchronizer of the configuration clock |
+| v0.20 (draft) | 2026-11-27 | Ho Khanh Linh | Module names take the FX1 prefix again, which the SoC physical-design flow now also uses: wrapper `m_ftel_dphy_rx_wrap` (K6 in Table 9-1), Block No. 8 `m_ftel_dphy_rx_cfg_status` (section 4.10); no technical change |
 
 ## Conventions
 
@@ -867,8 +868,8 @@ about 18 byte clocks after LP-11 at 1500 Mb/s and 7 at 80 Mb/s, while Bn reaches
 
 ### 4.10 Configuration & Status (Block No. 8)
 
-Block No. 8 is the module `m_fpt_dphy_rx_cfg_status`, an APB subordinate (§5.3) clocked by `core_clk`
-(ADR-005). It sits outside the wrapper `m_fpt_dphy_rx_wrap`: the wrapper keeps the configuration
+Block No. 8 is the module `m_ftel_dphy_rx_cfg_status`, an APB subordinate (§5.3) clocked by `core_clk`
+(ADR-005). It sits outside the wrapper `m_ftel_dphy_rx_wrap`: the wrapper keeps the configuration
 ports `cfg_*` and the status ports `sts_*`, and the integration connects them to Block No. 8 one to
 one. The receiver core is therefore independent of the bus.
 
@@ -1504,7 +1505,7 @@ pair of their lane (OPEN ADR-001 for the hand placement).
 | K3 / ADR-005 | Configuration path of the timers: decided B (ADR-005); confirmation that the CSI-2 Rx controller needs no timer field | Own APB subordinate, Block No. 8, outside the wrapper | CSI team (confirmation) |
 | K4 | Inter-lane byte divergence budget at the PPI | ≤ 6 byte cycles | CSI team |
 | K5 | Register map of the CSI-2 Rx controller (PHY_CONFIG, PHY_STATUS, LANE_STATUS) | - | CSI team |
-| K6 | `phy_core_rst` polarity and synchronicity; whether it is a reset-type port under the wrapper convention of the SoC (active-low `_n` at the wrapper); exact `init_done` and `forcerxmode_x` semantics | Active High, asynchronous; wrapper port active-low with the inverter inside `m_fpt_dphy_rx_wrap`; `forcerxmode_x` restarts initialization on its rising edge (§4.2) | CSI team |
+| K6 | `phy_core_rst` polarity and synchronicity; whether it is a reset-type port under the wrapper convention of the SoC (active-low `_n` at the wrapper); exact `init_done` and `forcerxmode_x` semantics | Active High, asynchronous; wrapper port active-low with the inverter inside `m_ftel_dphy_rx_wrap`; `forcerxmode_x` restarts initialization on its rising edge (§4.2) | CSI team |
 | K8 | Longest HS burst per lane over all sensor modes and lane/rate combinations (sizes `hs_rx_timeout_cyc`) | 5802-byte line at 80 Mb/s on one lane | CSI team |
 | ADR-001 | AFE interface details: maximum line rate of the HS-RX, clock-to-data delay difference and duty cycle of the DDR clock at the AFE outputs, HS-RX outputs while disabled or starting, one or two enables per lane, termination timing, maximum LP glitch width, delay line (R2); the cell library and its body bias, the sign-off corners, and the hand placement of the samplers and of the half-period path of the deserializer | Boundary: option A, announced by the AFE team (the AFE has the line receivers and the termination only; this IP samples, deserializes and aligns); details as assumed in §4.3 and §5.2 | AFE team; physical design |
 | ADR-004 | Deskew algorithm, tap resolution and periodic calibration (R2) | Centre of the passing window; initial calibration only; needs a delay line, which the AFE does not have (§4.8) | This IP, after ADR-001 and S4 |

@@ -7,21 +7,23 @@
 //------------------------------------------------------------------------------
 // Author          : Ho Khanh Linh
 // Email           : linhhk26@fpt.com
-// Created Date    : 2026-10-03
-// Module          : m_fpt_dphy_rx_rst_sync
-// Description     : Reset synchronizer: asynchronous assertion, release on the second clock
-//                   edge. Port-compatible with m_fpt_lib_reset_sync_rising_edge_async_reset_n
-//                   (rtl_rule K10).
-// Parent          : m_fpt_dphy_rx_timing_init
-// HAS             : draft v0.14, §4.2, Figure 4-1
+// Created Date    : 2026-10-10
+// Module          : m_ftel_dphy_rx_cg
+// Description     : Library mapping of the integrated clock gate for synthesis (rtl_rule K10):
+//                   syn/run_syn.sh uses it in place of logical/m_ftel_dphy_rx_cg.sv. Same
+//                   ports; one clock-gating cell of the library (latch_posedge_precontrol: the
+//                   enable is latched while the clock is Low, scan enable on the test-enable
+//                   pin). Cell and pin names: FTEL_LIB_CG_* of .env, defines from syn/tech.tcl.
+// Parent          : m_ftel_dphy_rx_byte_clk
+// HAS             : draft v0.14, §4.3
 // Clock domains   : clock of the instance
-// REQ-IDs         : REQ-066
+// REQ-IDs         : REQ-343, REQ-344
 // OPEN            : none
 //
 // Evolution History:
 // -----------------------------------------------------------------------------
 // Date         Version    Author        Description
-// 2026-10-03   0.1        Ho Khanh Linh Draft against HAS v0.11; open items at their defaults.
+// 2026-10-10   0.1        Ho Khanh Linh Synthesis mapping onto the clock-gating cell of the library.
 //
 // This section is not intended for routine updates or minor design changes.
 // A new version is strictly reserved for major architectural shifts
@@ -29,27 +31,19 @@
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
 `default_nettype none
-module m_fpt_dphy_rx_rst_sync (
+module m_ftel_dphy_rx_cg (
   input  logic i_clk,
-  input  logic i_async_reset_n,
-  output logic o_sync_reset_n
+  input  logic i_en,
+  input  logic i_scan_en,
+  output logic o_clk
 );
 
-  localparam int C_STAGES = 2;
-
-  logic [C_STAGES-1:0] reg_sync;
-
-  // The asynchronous reset clears both flip-flops; the second one is the reset of the domain.
-  // REQ-066
-  always_ff @(posedge i_clk or negedge i_async_reset_n) begin : p_sync
-    if (!i_async_reset_n) begin
-      reg_sync <= '0;
-    end else begin
-      reg_sync <= {reg_sync[C_STAGES-2:0], 1'b1};
-    end
-  end
-
-  // REQ-066
-  assign o_sync_reset_n = reg_sync[C_STAGES-1];
+  // REQ-343, REQ-344
+  `FTEL_LIB_CG_CELL u_icg (
+    .`FTEL_LIB_CG_PIN_CLK  (i_clk),
+    .`FTEL_LIB_CG_PIN_EN   (i_en),
+    .`FTEL_LIB_CG_PIN_TE   (i_scan_en),
+    .`FTEL_LIB_CG_PIN_GCLK (o_clk)
+  );
 endmodule
 `default_nettype wire

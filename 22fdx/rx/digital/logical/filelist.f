@@ -8,7 +8,7 @@
 // Author          : Ho Khanh Linh
 // Email           : linhhk26@fpt.com
 // Created Date    : 2026-11-04
-// Description     : Filelist of the PD flow for synthesis and LEC (define FPT_SIGNOFF): the
+// Description     : Filelist of the PD flow for synthesis and LEC (define FTEL_SIGNOFF): the
 //                   compile order of filelist_rtl.f and the library of the SoC.
 //
 // Evolution History:
@@ -21,7 +21,7 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 // Filelist of the PD flow (naming rules of the PD team): synthesis and LEC read this file with the
-// define FPT_SIGNOFF, under which the two clock cells instantiate m_fpt_lib_cg and m_fpt_lib_clk_inv
+// define FTEL_SIGNOFF, under which the two clock cells instantiate m_ftel_lib_cg and m_ftel_lib_clk_inv
 // of the SoC library, found in $LIB_PATH/gate (rtl_notes D-30). The compile order is in
 // filelist_rtl.f, which every other flow reads, so that they need no $LIB_PATH.
 +libext+.v+.sv

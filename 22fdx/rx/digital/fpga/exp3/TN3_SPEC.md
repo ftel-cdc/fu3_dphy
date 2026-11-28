@@ -23,7 +23,7 @@
 
 Nhóm D-PHY sẽ build trước thiết kế FPGA cho cả hai đầu (mục 5-6), kèm script. Team FPGA cũng có thể build lại từ đặc tả.
 
-Design R-F có thêm một khối nhỏ do nhóm D-PHY giao: `fpga/rtl/m_fpt_ppi_act_gate.sv`, 6 flip-flop với 4 lane. Khối nằm giữa RX của nhóm và CSI-2 RX Subsystem (§2):
+Design R-F có thêm một khối nhỏ do nhóm D-PHY giao: `fpga/rtl/m_ftel_ppi_act_gate.sv`, 6 flip-flop với 4 lane. Khối nằm giữa RX của nhóm và CSI-2 RX Subsystem (§2):
 - Ở mỗi lane, khối giữ `rxactivehs` ở mức thấp cho tới `rxsynchs`. Lý do: mô phỏng TN2b cho thấy controller CSI-2 của AMD cần hai tín hiệu này lên cùng lúc, như D-PHY của AMD.
 - Mọi tín hiệu PPI khác đi thẳng, không qua khối.
 - Khối chạy bằng byte clock của RX và dùng chung reset với RX.

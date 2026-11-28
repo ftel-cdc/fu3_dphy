@@ -8,12 +8,12 @@
 // Author          : Ho Khanh Linh
 // Email           : linhhk26@fpt.com
 // Created Date    : 2026-10-07
-// Module          : m_fpt_dphy_rx_cg
+// Module          : m_ftel_dphy_rx_cg
 // Description     : Integrated clock gate: the enable is latched while the clock is Low, so
 //                   the gated clock carries whole pulses only. Port-compatible with
 //                   m_fpt_lib_cg; behavioural model (rtl_rule K10, rtl_notes D-23). With the
-//                   define FPT_SIGNOFF (PD flow) it instantiates m_fpt_lib_cg (rtl_notes D-30).
-// Parent          : m_fpt_dphy_rx_byte_clk
+//                   define FTEL_SIGNOFF (PD flow) it instantiates m_ftel_lib_cg (rtl_notes D-30).
+// Parent          : m_ftel_dphy_rx_byte_clk
 // HAS             : draft v0.14, §4.3
 // Clock domains   : clock of the instance
 // REQ-IDs         : REQ-343, REQ-344
@@ -30,19 +30,19 @@
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
 `default_nettype none
-module m_fpt_dphy_rx_cg (
+module m_ftel_dphy_rx_cg (
   input  logic i_clk,
   input  logic i_en,
   input  logic i_scan_en,
   output logic o_clk
 );
 
-`ifdef FPT_SIGNOFF
-  // Sign-off view, read by the PD flow with the define FPT_SIGNOFF: the clock-gating cell of the
+`ifdef FTEL_SIGNOFF
+  // Sign-off view, read by the PD flow with the define FTEL_SIGNOFF: the clock-gating cell of the
   // SoC library, whose test enable is tied Low inside; i_scan_en, tied Low by the only instance,
   // is not used here (rtl_notes D-30).
   // REQ-343, REQ-344
-  m_fpt_lib_cg u_lib_cg_0 (
+  m_ftel_lib_cg u_lib_cg_0 (
     .i_clk (i_clk),
     .i_en  (i_en),
     .o_clk (o_clk)

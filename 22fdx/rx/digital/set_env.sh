@@ -16,7 +16,7 @@
 #                   SoC workspace:
 #                     source <path of 22fdx/rx/digital>/set_env.sh
 #                   LIB_PATH is the SoC library: logical/filelist.f reads -y $LIB_PATH/gate under
-#                   the define FPT_SIGNOFF. It comes from the environment of the SoC workspace; this
+#                   the define FTEL_SIGNOFF. It comes from the environment of the SoC workspace; this
 #                   script checks it and never sets it. sim/, syn/ and fpga/ of this folder find
 #                   the folder on their own and do not need this script.
 #
@@ -43,7 +43,7 @@ fi
 # The folder of this script, whatever the working directory and wherever the repository is.
 _dphy_rx_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || return 1
 _dphy_rx_rc=0
-for _dphy_rx_f in logical/filelist.f logical/filelist_rtl.f logical/m_fpt_dphy_rx_wrap.sv \
+for _dphy_rx_f in logical/filelist.f logical/filelist_rtl.f logical/m_ftel_dphy_rx_wrap.sv \
                   sdc/constraint.sdc; do
   if [[ ! -e "$_dphy_rx_dir/$_dphy_rx_f" ]]; then
     echo "set_env.sh: $_dphy_rx_dir/$_dphy_rx_f not found, so this is not the ftel_dphy_rx folder" >&2
@@ -60,13 +60,13 @@ export DPHY_RX_PATH="$_dphy_rx_dir"
 if [[ -z "${LIB_PATH:-}" ]]; then
   _dphy_rx_lib="not set"
   echo "set_env.sh: WARNING: LIB_PATH is not set. logical/filelist.f reads -y \$LIB_PATH/gate" \
-       "under FPT_SIGNOFF; source the set_env.sh of the SoC workspace first." >&2
+       "under FTEL_SIGNOFF; source the set_env.sh of the SoC workspace first." >&2
 else
   _dphy_rx_lib="ok"
-  for _dphy_rx_f in m_fpt_lib_cg m_fpt_lib_clk_inv; do
+  for _dphy_rx_f in m_ftel_lib_cg m_ftel_lib_clk_inv; do
     if [[ ! -e "$LIB_PATH/gate/$_dphy_rx_f.sv" && ! -e "$LIB_PATH/gate/$_dphy_rx_f.v" ]]; then
       _dphy_rx_lib="incomplete"
-      echo "set_env.sh: WARNING: $_dphy_rx_f not found in $LIB_PATH/gate; FPT_SIGNOFF needs it." >&2
+      echo "set_env.sh: WARNING: $_dphy_rx_f not found in $LIB_PATH/gate; FTEL_SIGNOFF needs it." >&2
     fi
   done
 fi

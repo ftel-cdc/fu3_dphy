@@ -8,22 +8,21 @@
 // Author          : Ho Khanh Linh
 // Email           : linhhk26@fpt.com
 // Created Date    : 2026-10-10
-// Module          : m_fpt_dphy_rx_cg
-// Description     : Library mapping of the integrated clock gate for synthesis (rtl_rule K10):
-//                   syn/run_syn.sh uses it in place of logical/m_fpt_dphy_rx_cg.sv. Same
-//                   ports; one clock-gating cell of the library (latch_posedge_precontrol: the
-//                   enable is latched while the clock is Low, scan enable on the test-enable
-//                   pin). Cell and pin names: FTEL_LIB_CG_* of .env, defines from syn/tech.tcl.
-// Parent          : m_fpt_dphy_rx_byte_clk
+// Module          : m_ftel_dphy_rx_clk_inv
+// Description     : Library mapping of the clock inverter for synthesis (rtl_rule K10):
+//                   syn/run_syn.sh uses it in place of logical/m_ftel_dphy_rx_clk_inv.sv. Same
+//                   ports; one clock inverter cell of the library. Cell and pin names:
+//                   FTEL_LIB_CKINV_* of .env, defines from syn/tech.tcl.
+// Parent          : m_ftel_dphy_rx_byte_clk
 // HAS             : draft v0.14, §4.3
-// Clock domains   : clock of the instance
-// REQ-IDs         : REQ-343, REQ-344
+// Clock domains   : none (clock path)
+// REQ-IDs         : REQ-339
 // OPEN            : none
 //
 // Evolution History:
 // -----------------------------------------------------------------------------
 // Date         Version    Author        Description
-// 2026-10-10   0.1        Ho Khanh Linh Synthesis mapping onto the clock-gating cell of the library.
+// 2026-10-10   0.1        Ho Khanh Linh Synthesis mapping onto the clock inverter of the library.
 //
 // This section is not intended for routine updates or minor design changes.
 // A new version is strictly reserved for major architectural shifts
@@ -31,19 +30,15 @@
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
 `default_nettype none
-module m_fpt_dphy_rx_cg (
-  input  logic i_clk,
-  input  logic i_en,
-  input  logic i_scan_en,
-  output logic o_clk
+module m_ftel_dphy_rx_clk_inv (
+  input  logic i_in,
+  output logic o_out
 );
 
-  // REQ-343, REQ-344
-  `FTEL_LIB_CG_CELL u_icg (
-    .`FTEL_LIB_CG_PIN_CLK  (i_clk),
-    .`FTEL_LIB_CG_PIN_EN   (i_en),
-    .`FTEL_LIB_CG_PIN_TE   (i_scan_en),
-    .`FTEL_LIB_CG_PIN_GCLK (o_clk)
+  // REQ-339
+  `FTEL_LIB_CKINV_CELL u_ckinv (
+    .`FTEL_LIB_CKINV_PIN_IN  (i_in),
+    .`FTEL_LIB_CKINV_PIN_OUT (o_out)
   );
 endmodule
 `default_nettype wire

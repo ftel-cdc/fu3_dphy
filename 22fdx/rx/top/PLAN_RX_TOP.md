@@ -8,7 +8,7 @@
 ## 0. Context
 
 - Team PD làm PnR cho MIPI-TOP, gồm hai macro DPHY-TX và DPHY-RX "có dùng IO", rồi đặt các IO còn lại ở
-  top. PD cần netlist + sdc của macro RX có IO. Netlist hiện tại là `m_fpt_dphy_rx_wrap`: 325 bit port, 0 pad ✅.
+  top. PD cần netlist + sdc của macro RX có IO. Netlist hiện tại là `m_ftel_dphy_rx_wrap`: 325 bit port, 0 pad ✅.
 - **Bạn quyết ngày 26/11:**
   - **A:** pad HS (AFE) nằm trong macro RX. Căn cứ:
     - HAS §4.3: sampler đặt tay cạnh AFE, cửa sổ ±95 ps ở 1792 Mb/s;
@@ -28,16 +28,16 @@
 ## 1. Kiến trúc macro RX (đề xuất, chốt ở bước S1)
 
 ```
-m_fpt_dphy_rx_top_wrap                      (22fdx/rx/top, <ip_name> = dphy_rx_top, DPHY_RX_TOP_PATH)
- ├─ 5 × m_fpt_dphy_rx_top_afe_pair          clock lane, D0..D3: 10 chân HS
- │    `ifdef FPT_SIGNOFF: 2 cell pad analog (tên lấy từ .env) ; else: dây thẳng
- │    + m_fpt_dphy_rx_top_afe_core          hộp đen (PD làm placeholder); model mô phỏng ở verification/top
- ├─ m_fpt_dphy_rx_wrap                      IP, KHÔNG ĐỔI
- ├─ m_fpt_dphy_rx_cfg_status                Block No. 8, APB subordinate (đặt ở digital/logical)
- ├─ m_fpt_dphy_rx_top_spi                   SPI slave → APB master, lấy mẫu bằng core_clk
- ├─ m_fpt_dphy_rx_top_regs                  APB: enable PPI, forcerxmode, reset PHY mềm, cờ clock lane,
+m_ftel_dphy_rx_top_wrap                      (22fdx/rx/top, <ip_name> = dphy_rx_top, DPHY_RX_TOP_PATH)
+ ├─ 5 × m_ftel_dphy_rx_top_afe_pair          clock lane, D0..D3: 10 chân HS
+ │    `ifdef FTEL_SIGNOFF: 2 cell pad analog (tên lấy từ .env) ; else: dây thẳng
+ │    + m_ftel_dphy_rx_top_afe_core          hộp đen (PD làm placeholder); model mô phỏng ở verification/top
+ ├─ m_ftel_dphy_rx_wrap                      IP, KHÔNG ĐỔI
+ ├─ m_ftel_dphy_rx_cfg_status                Block No. 8, APB subordinate (đặt ở digital/logical)
+ ├─ m_ftel_dphy_rx_top_spi                   SPI slave → APB master, lấy mẫu bằng core_clk
+ ├─ m_ftel_dphy_rx_top_regs                  APB: enable PPI, forcerxmode, reset PHY mềm, cờ clock lane,
  │                                          init_done, gpio_out_en, ID/version
- └─ m_fpt_dphy_rx_top_gpio_out              mỗi lane: code 3 bit, mux 8 chân, stopstate; ra chân theo rxbyteclkhs
+ └─ m_ftel_dphy_rx_top_gpio_out              mỗi lane: code 3 bit, mux 8 chân, stopstate; ra chân theo rxbyteclkhs
 ```
 
 **Chân của macro (mục tiêu):**
@@ -51,7 +51,7 @@ m_fpt_dphy_rx_top_wrap                      (22fdx/rx/top, <ip_name> = dphy_rx_t
 | Điều khiển pad | output enable của MISO (CS_N cao thì thả nổi) 🔍 | 1 |
 
 **Nguyên tắc:**
-- **Lõi IP không đổi.** `m_fpt_dphy_rx_wrap` giữ port cfg/sts, nên mọi bench TN1/TN2 vẫn chạy y nguyên.
+- **Lõi IP không đổi.** `m_ftel_dphy_rx_wrap` giữ port cfg/sts, nên mọi bench TN1/TN2 vẫn chạy y nguyên.
   - Block No. 8 nằm ngoài wrap, nên lõi không phụ thuộc bus. Nếu K3 sau này đổi hướng (thanh ghi về CSR của
     CSI), chỉ phải sửa Block No. 8.
 - **Một clock cho thanh ghi.** Mọi thanh ghi và APB chạy trên `core_clk`. SPI được lấy mẫu bằng `core_clk`
@@ -93,12 +93,12 @@ m_fpt_dphy_rx_top_wrap                      (22fdx/rx/top, <ip_name> = dphy_rx_t
 | P0 | Chép plan vào `22fdx/rx/top/PLAN_RX_TOP.md` | - | 0,02 ngày |
 | S1 | **Spec RX top** `22fdx/rx/top/doc/spec.md`, viết bằng skill ftel-spec. Gồm: tổng quan, bảng chân, sơ đồ khối (ftel-block-diagram), cặp AFE (mockup và bản cuối), GPIO out với bảng code và waveform (ftel-waveform), giao thức và timing SPI, register map (Block No. 8 + thanh ghi top), clock/reset, ngân sách sdc, yêu cầu kiểm thử, REQ-ID, việc mở. HAS digital lên **v0.19**: §4.10, §5.3, ch.6, ADR-005, ADR-008. Thêm `rtl_notes` D-31 | `check_spec.py` pass. **Bạn review spec trước khi viết RTL** | 2 ngày |
 | S1b | Bảng chân ra sớm cho PD: soạn tin không dùng mã nội bộ, bạn gửi | - | 0,1 ngày |
-| S2 | RTL digital: `logical/m_fpt_dphy_rx_cfg_status.sv` (sticky + counter cho 7 sự kiện, trạng thái FSM, field cfg), thêm vào `filelist_rtl.f` | `check_rtl_rules` 0; VCS lint 0 | 0,5 ngày |
-| S3 | RTL top: 6 module ở §1, dùng lại `m_fpt_dphy_rx_sync` và `m_fpt_dphy_rx_rst_sync`. Kèm: `logical/filelist_rtl.f`, `filelist.f` (PD: `-f $DPHY_RX_PATH/...`, `-y $LIB_PATH/gate`, define pad), `filelist_sim.f`; `sdc/m_fpt_dphy_rx_top_wrap.sdc` + link `constraint.sdc` (clock của lõi, `rxbyteclkhs` ra chân, output delay GPIO, SPI là false path vì lấy mẫu); `set_env.sh` (gọi `set_env.sh` của digital); `ip_config.yaml`; `.env.example`; `.gitignore` | `check_rtl_rules` trên thư mục top 🔍; VCS lint; SpyGlass `lint_rtl` 0/0/0 | 1,5 ngày |
+| S2 | RTL digital: `logical/m_ftel_dphy_rx_cfg_status.sv` (sticky + counter cho 7 sự kiện, trạng thái FSM, field cfg), thêm vào `filelist_rtl.f` | `check_rtl_rules` 0; VCS lint 0 | 0,5 ngày |
+| S3 | RTL top: 6 module ở §1, dùng lại `m_ftel_dphy_rx_sync` và `m_ftel_dphy_rx_rst_sync`. Kèm: `logical/filelist_rtl.f`, `filelist.f` (PD: `-f $DPHY_RX_PATH/...`, `-y $LIB_PATH/gate`, define pad), `filelist_sim.f`; `sdc/m_ftel_dphy_rx_top_wrap.sdc` + link `constraint.sdc` (clock của lõi, `rxbyteclkhs` ra chân, output delay GPIO, SPI là false path vì lấy mẫu); `set_env.sh` (gọi `set_env.sh` của digital); `ip_config.yaml`; `.env.example`; `.gitignore` | `check_rtl_rules` trên thư mục top 🔍; VCS lint; SpyGlass `lint_rtl` 0/0/0 | 1,5 ngày |
 | S4 | Mô phỏng từng khối (VCS): cfg_status (đọc/ghi APB mọi thanh ghi, giá trị reset, counter bão hoà, toggle sync); spi + regs (frame, frame sát nhau, CS_N cắt giữa frame, SCK tối đa); gpio_out (thử hết 2^6 tổ hợp cờ so với bảng `CODES4`, mux, đồng bộ) | 0 fail; phủ 8/8 code | 1 ngày |
 | S5 | **Mô phỏng RX top từ pad tới chân:** `dphy_line_gen` → model lõi AFE (`22fdx/rx/verification/top`, tách từng lane từ `afe_model.sv`) → RX top → chân GPIO. Bộ giải mã trong TB dựng lại byte và cờ từ chân, so với truth. SPI BFM nạp cfg từ `cfg_for_rate.py`. Chạy 80/200/400 Mb/s × 1/2/4 lane, chèn lỗi SoT sync rồi đọc counter qua SPI | Byte khớp truth 100 %, counter đúng | 1,5 ngày |
 | S6 | Chạy lại TN1/TN2 ở nền (507 run), vì `logical/` thêm một file và phép kiểm `sources` của evidence băm thư mục này | `compare_runs.py --drop-lines '^sources '` 0 khác; evidence 9/9, 10/10, 12/12 | 4 giờ máy |
-| S7 | **Flow PD** (runner trong scratchpad, như lần 04/11 và 06/11): DC với `DPHY_RX_TOP_PATH` + `LIB_PATH` + `FPT_SIGNOFF` + define pad, rồi LEC | Netlist có 10 cell pad và 5 hộp đen AFE, 0 cell chưa map ngoài số đó, LEC đạt. Nếu hộp đen hay define không qua được thì dừng và báo kèm phương án | 0,5 ngày |
+| S7 | **Flow PD** (runner trong scratchpad, như lần 04/11 và 06/11): DC với `DPHY_RX_TOP_PATH` + `LIB_PATH` + `FTEL_SIGNOFF` + define pad, rồi LEC | Netlist có 10 cell pad và 5 hộp đen AFE, 0 cell chưa map ngoài số đó, LEC đạt. Nếu hộp đen hay define không qua được thì dừng và báo kèm phương án | 0,5 ngày |
 | S8 | Tài liệu: `22fdx/rx/top/README.md`; `RX_MACRO_DESCRIPTION.md` cho PD (bảng chân, file, cách chạy, ràng buộc gồm sampler đặt tay và dont-touch, việc mở); `questions_afe_team.md` A13 (cell, chân, LEF của cặp pad, pad nguồn); `questions_csi_team.md` K3; cập nhật memory | Quét: 0 mã nội bộ trong tài liệu cho PD, 0 tên PDK/vendor trong repo | 0,5 ngày |
 
 - **Tổng:** khoảng 8 ngày công + 4 giờ máy ⚠️. S6 chạy trong lúc làm S7 và S8.

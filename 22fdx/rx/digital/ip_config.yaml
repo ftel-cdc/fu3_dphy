@@ -1,11 +1,12 @@
 # Optional per-design overrides. Rename to ip_config.yaml or top_config.yaml.
 
 # top_module: custom_top
-# The wrapper is m_fpt_dphy_rx_wrap, the name the PD flow of fu3 expects (m_fpt_<ip>_wrap); the tool_flow
-# default (naming.ip_module of its project.yaml) still has the FX1 prefix m_ftel.
-top_module: m_fpt_dphy_rx_wrap
+# The wrapper is m_ftel_dphy_rx_wrap: the default of the tool_flow (naming.ip_module of its project.yaml,
+# FX1 prefix m_ftel) and the name the PD flow of fu3 uses (m_ftel_<ip>_wrap, since 2026-11-25). Set here all
+# the same, so that the top does not depend on that default.
+top_module: m_ftel_dphy_rx_wrap
 # The compile order is logical/filelist_rtl.f; logical/filelist.f is the filelist of the PD flow, which
-# adds the SoC library ($LIB_PATH) for the define FPT_SIGNOFF (rtl_notes D-30).
+# adds the SoC library ($LIB_PATH) for the define FTEL_SIGNOFF (rtl_notes D-30).
 filelist: logical/filelist_rtl.f
 vcs:
   filelist:
@@ -24,7 +25,7 @@ vcs:
 #   early_pdk:
 #     kind: cell
 #     define:
-#       - FPT_SIGNOFF
+#       - FTEL_SIGNOFF
 #     tech: new_pdk
 #     tech_config: tech/new_pdk.yaml
 #     required_lib:

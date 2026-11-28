@@ -43,7 +43,7 @@ FRAME_REP = CONT.format(align="left") + "dashed=1;dashPattern=8 4;"
 def main():
     f = Fig("ftel_dphy_rx_cfg_status", "dphy-rx-cfg-status", out_dir=HERE)
     # boundary of the block; port names stay outside it (B2)
-    f.cont("bnd", "<b>No.8 Configuration & Status</b>: m_fpt_dphy_rx_cfg_status, detail of Figure 2-4",
+    f.cont("bnd", "<b>No.8 Configuration & Status</b>: m_ftel_dphy_rx_cfg_status, detail of Figure 2-4",
            240, 40, 1050, 880, align="left")
 
     # configuration path

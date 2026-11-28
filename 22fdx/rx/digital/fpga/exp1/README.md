@@ -30,7 +30,7 @@ dphy_line_gen (Tx giả, D-PHY v1.1, mức logic trên pad) ──► truth.txt 
    │ clk_p/n, d_p/n[0..3]
    ├─► RX AMD, mipi_dphy 4.3 SLAVE: assign → IBUFDS_DPHY → XPHY → controller ───► PPI ─► xil_ppi.csv  ─┐
    ├─► IBUFDS_DPHY (cùng model, cùng SIM_DEVICE) ─┐ +AFE=xil (mặc định)                                │
-   │                                              ├─► m_fpt_dphy_rx_wrap (RTL ASIC) ─► PPI ─► ftel_ppi.csv ─┤
+   │                                              ├─► m_ftel_dphy_rx_wrap (RTL ASIC) ─► PPI ─► ftel_ppi.csv ─┤
    └─► afe_model (AFE lý tưởng) ──────────────────┘ +AFE=model                                          │
          luôn chạy: kiểm trạng thái line và term_en       csi2_dump.py bursts: mỗi CSV so với truth.txt ┘
 
@@ -276,8 +276,8 @@ Cả hai lần: 0 khác, 0 run chưa chạy lại; evidence 9/9; evselftest PASS
   `fpga/work/exp1/_pre_rename/`, bản lưu của lần chạy 2026-11-03, sau khi thay tên cũ bằng tên mới
   (`--subst m_ftel_=m_fpt_`).
 - Bản sign-off cho flow PD ([`../PLAN_PD_SIGNOFF.md`](../PLAN_PD_SIGNOFF.md)): bench đọc `logical/filelist_rtl.f`;
-  hai cell clock có nhánh `FPT_SIGNOFF` mà bench không định nghĩa. So với `fpga/work/exp1/_pre_signoff/`, bản lưu
-  của lần đổi tên.
+  hai cell clock có nhánh sign-off mà bench không định nghĩa (define `FPT_SIGNOFF` lúc đó, `FTEL_SIGNOFF` từ
+  2026-11-27). So với `fpga/work/exp1/_pre_signoff/`, bản lưu của lần đổi tên.
 
 Hai bản lưu `_pre_rename` và `_pre_signoff` đã được xoá ngày 2026-11-05, sau phép so: output của chúng trùng output
 hiện tại, ngoài tên module và dòng `sources`.

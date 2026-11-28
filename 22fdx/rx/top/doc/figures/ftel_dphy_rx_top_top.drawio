@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="bnd" value="&lt;b&gt;ftel_dphy_rx_top&lt;/b&gt;: m_fpt_dphy_rx_top_wrap, the D-PHY receiver macro" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;" parent="1" vertex="1">
+        <mxCell id="bnd" value="&lt;b&gt;ftel_dphy_rx_top&lt;/b&gt;: m_ftel_dphy_rx_top_wrap, the D-PHY receiver macro" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;" parent="1" vertex="1">
           <mxGeometry x="140" y="40" width="1090" height="730" as="geometry" />
         </mxCell>
         <mxCell id="afe_cl" value="&lt;b&gt;No.1 AFE Pair&lt;/b&gt;&lt;br&gt;clock lane" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#F5F5F5;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
@@ -109,7 +109,7 @@
         <mxCell id="t_hs" value="HS path stays in the macro;&lt;br&gt;samplers placed by hand next&lt;br&gt;to the AFE pairs (section 4.3)" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" parent="1" vertex="1">
           <mxGeometry x="200" y="460" width="330" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="core" value="&lt;b&gt;No.2 Receiver Core&lt;/b&gt;&lt;br&gt;ftel_dphy_rx&lt;br&gt;m_fpt_dphy_rx_wrap&lt;br&gt;(unchanged)" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
+        <mxCell id="core" value="&lt;b&gt;No.2 Receiver Core&lt;/b&gt;&lt;br&gt;ftel_dphy_rx&lt;br&gt;m_ftel_dphy_rx_wrap&lt;br&gt;(unchanged)" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
           <mxGeometry x="540" y="100" width="220" height="380" as="geometry" />
         </mxCell>
         <mxCell id="e_afe_cl" value="AFE&lt;br&gt;signals" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;startArrow=block;startFill=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.1579;entryDx=0;entryDy=0;" parent="1" edge="1" source="afe_cl" target="core">
@@ -181,7 +181,7 @@
             <mxPoint x="60" y="0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="cfg" value="&lt;b&gt;No.3 Configuration&lt;br&gt;&amp; Status&lt;/b&gt;&lt;br&gt;m_fpt_dphy_rx_cfg_status" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
+        <mxCell id="cfg" value="&lt;b&gt;No.3 Configuration&lt;br&gt;&amp; Status&lt;/b&gt;&lt;br&gt;m_ftel_dphy_rx_cfg_status" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
           <mxGeometry x="520" y="570" width="260" height="130" as="geometry" />
         </mxCell>
         <mxCell id="e_cfg" value="cfg_*" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;dashed=1;dashPattern=2 4;strokeColor=#2D7600;fontColor=#2D7600;exitX=0.3077;exitY=0.0;exitDx=0;exitDy=0;entryX=0.2727;entryY=1.0;entryDx=0;entryDy=0;" parent="1" edge="1" source="cfg" target="core">

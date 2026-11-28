@@ -52,7 +52,7 @@ def pads(f, cid, box_y, label):
 
 def fig_top():
     f = Fig("ftel_dphy_rx_top_top", "dphy-rx-top-top", out_dir=HERE)
-    f.cont("bnd", "<b>ftel_dphy_rx_top</b>: m_fpt_dphy_rx_top_wrap, the D-PHY receiver macro",
+    f.cont("bnd", "<b>ftel_dphy_rx_top</b>: m_ftel_dphy_rx_top_wrap, the D-PHY receiver macro",
            140, 40, 1090, 730, align="left")
 
     # No.1 AFE pairs with their pads
@@ -65,7 +65,7 @@ def fig_top():
            200, 460, 330, 90)
 
     # No.2 receiver core
-    f.box("core", "<b>No.2 Receiver Core</b><br>ftel_dphy_rx<br>m_fpt_dphy_rx_wrap<br>(unchanged)",
+    f.box("core", "<b>No.2 Receiver Core</b><br>ftel_dphy_rx<br>m_ftel_dphy_rx_wrap<br>(unchanged)",
           540, 100, 220, 380, WHITE)
     f.edge("e_afe_cl", "AFE<br>signals", E_BIDIR, "afe_cl", (440, 160), "core", (540, 160), off=(0, -30))
     f.edge("e_afe_dl", "AFE<br>signals", E_BIDIR, "afe_dl", (440, 360), "core", (540, 360), off=(0, -30))
@@ -90,7 +90,7 @@ def fig_top():
     f.edge("e_gen", "gpio_out_en", E_CTRL, "regs", (1070, 380), "gpio", (1070, 300), off=(60, 0))
 
     # No.3 configuration and status
-    f.box("cfg", "<b>No.3 Configuration<br>& Status</b><br>m_fpt_dphy_rx_cfg_status", 520, 570, 260, 130, BLUE)
+    f.box("cfg", "<b>No.3 Configuration<br>& Status</b><br>m_ftel_dphy_rx_cfg_status", 520, 570, 260, 130, BLUE)
     f.edge("e_cfg", "cfg_*", E_CFG, "cfg", (600, 570), "core", (600, 480), off=(-36, 0))
     f.edge("e_stsc", "sts_*", E_CTRL, "core", (700, 480), "cfg", (700, 570), off=(36, 0))
     f.edge("e_tclr", "enables, phy_core_rst", E_CTRL, "regs", (960, 515), "cfg", (760, 570),

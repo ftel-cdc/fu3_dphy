@@ -1,1 +1,1 @@
-m_fpt_dphy_rx_wrap.sdc
+m_ftel_dphy_rx_wrap.sdc

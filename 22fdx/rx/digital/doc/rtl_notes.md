@@ -14,7 +14,7 @@
   the AFE cuts the HS bit stream into 8-bit words at an arbitrary boundary, and Block No. 4 finds the
   byte boundary, which completes the deserialization. The RTL already worked this way. Only the
   `HAS` header field (v0.12) and the tag of the new REQ-324 at the barrel shifter of
-  `m_fpt_dphy_rx_sync_search` changed.
+  `m_ftel_dphy_rx_sync_search` changed.
 - **HAS v0.13, 2026-10-06.** v0.13 corrects the AFE boundary to option A, as announced by the AFE
   team: the AFE has the HS-RX, the LP-RX and the switched termination only. Block No. 1 gains the
   samplers on both edges of the DDR clock `afe_cl_hs_clk`, the 1:8 deserializer, the byte clock
@@ -34,7 +34,7 @@
   - Small changes: `_cl_ctrl` (byte-clock enable, D-21), `_timing_init` (reset synchronizer of the
     DDR domain), the ports of the core and the wrapper, and the package (clock-activity window).
   - rtl_rule v1.2 allows exactly the clock structure of HAS §4.3, in `_byte_clk` only (K2, K12).
-- **Constraints and trial synthesis, 2026-10-10.** `sdc/m_fpt_dphy_rx_wrap.sdc` replaces the stub of
+- **Constraints and trial synthesis, 2026-10-10.** `sdc/m_ftel_dphy_rx_wrap.sdc` replaces the stub of
   the common flow, and `syn/` runs Design Compiler on the library of the target (`.env`). Timing is
   met at 1792 and 1500 Mb/s in the slow corners before layout (§6). Two constraints listed in §6
   before are corrected: the hold multiplier of the DDR → byte transfer is 3, not 2, and the byte clock
@@ -65,7 +65,7 @@
     3-1 #11) with the HS busy synchronizer that holds `stopstate_x` Low when it is 1;
   - `_hs_datapath`: `o_eot_done`, the toggle synchronizer and the `core_clk` ports removed; the HS
     busy register added. `_eot` gives the OR of its active and skew-calibration flags;
-  - `m_fpt_dphy_rx_tsync.sv` stays in `logical/` but left `filelist.f` (no instance, user decision
+  - `m_ftel_dphy_rx_tsync.sv` stays in `logical/` but left `filelist.f` (no instance, user decision
     of 2026-11-03).
 
   The headers of the changed files (`_dl_ctrl`, `_hs_datapath`, `_eot`, `_sync`, the core and the
@@ -78,7 +78,7 @@
 - **Sign-off view for the PD flow, 2026-11-04** (`fpga/PLAN_PD_SIGNOFF.md`, approved the same day). The
   compile order moves to `logical/filelist_rtl.f`, `logical/filelist.f` becomes the filelist of the PD
   flow, the folder variable is `DPHY_RX_PATH`, and the two clock cells gain a branch for the define
-  `FPT_SIGNOFF` (D-30). Simulation and lint read the behavioural branch, whose code is unchanged. No
+  `FTEL_SIGNOFF` (D-30). Simulation and lint read the behavioural branch, whose code is unchanged. No
   HAS change.
 - **HAS v0.19, 2026-11-26** (`22fdx/rx/top/PLAN_RX_TOP.md`, approved the same day). Block No. 8 is
   decided (ADR-005 B): an APB subordinate on `core_clk` in `logical/`, outside the wrapper,
@@ -90,6 +90,10 @@
   with a signed Gate 5 (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`, P4). Until then `rtl_scope`
   leaves No.8 out and excludes REQ-054, REQ-055 and REQ-394, the Block No. 8 side of the core's
   status and clear signals.
+- **HAS v0.20, 2026-11-27** (`22fdx/rx/verification/PLAN_RENAME_FTEL.md`, approved the same day). The
+  modules take the FX1 prefix `m_ftel_` again, the sign-off define is `FTEL_SIGNOFF` and the two clock
+  cells call `m_ftel_lib_cg` and `m_ftel_lib_clk_inv`, as the PD flow and the library of fu3 do since
+  2026-11-25 and 2026-11-20 (D-32). No technical change.
 - **Checked:** VCS `+lint=all`, SpyGlass `lint_rtl` (one waiver, D-19), `check_rtl_rules.py`,
   `flow_check.py --phase P1|P2|P3a` (§7). **Simulated:** Block No. 1 with a directed TB at five line
   rates (§8), and the whole receiver behind an AFE model in XSIM by TN1 (§9): dummy bursts, not
@@ -104,32 +108,32 @@
 ## 2. Module hierarchy
 
 ```
-m_fpt_dphy_rx_wrap                      wrapper: ports <dir>_dphy_rx_<name>, reset inverter (K6)
-└─ m_fpt_dphy_rx  (u_dphy_rx_0)         core
-   ├─ m_fpt_dphy_rx_timing_init         Block No. 6
-   │  ├─ m_fpt_dphy_rx_rst_sync ×(3+N)  core, DDR, byte, Block No. 4 of each lane
-   │  └─ m_fpt_dphy_rx_sync ×(1+2N)     cl_enable, dl_enable_x, forcerxmode_x
-   ├─ m_fpt_dphy_rx_afe_adapter         Block No. 1
-   │  ├─ m_fpt_dphy_rx_sync ×(2N+2)     LP lines, clock-lane LP lines
-   │  ├─ m_fpt_dphy_rx_lp_filter ×(N+1)
-   │  ├─ m_fpt_dphy_rx_hs_deser ×N      samplers and 1:8 deserializer of each physical lane
-   │  ├─ m_fpt_dphy_rx_byte_clk         clock structure (rtl_rule K2): DDR clock inverted, divider,
+m_ftel_dphy_rx_wrap                      wrapper: ports <dir>_dphy_rx_<name>, reset inverter (K6)
+└─ m_ftel_dphy_rx  (u_dphy_rx_0)         core
+   ├─ m_ftel_dphy_rx_timing_init         Block No. 6
+   │  ├─ m_ftel_dphy_rx_rst_sync ×(3+N)  core, DDR, byte, Block No. 4 of each lane
+   │  └─ m_ftel_dphy_rx_sync ×(1+2N)     cl_enable, dl_enable_x, forcerxmode_x
+   ├─ m_ftel_dphy_rx_afe_adapter         Block No. 1
+   │  ├─ m_ftel_dphy_rx_sync ×(2N+2)     LP lines, clock-lane LP lines
+   │  ├─ m_ftel_dphy_rx_lp_filter ×(N+1)
+   │  ├─ m_ftel_dphy_rx_hs_deser ×N      samplers and 1:8 deserializer of each physical lane
+   │  ├─ m_ftel_dphy_rx_byte_clk         clock structure (rtl_rule K2): DDR clock inverted, divider,
    │  │  │                                load phases, clock gate, clock-activity toggles
-   │  │  ├─ m_fpt_dphy_rx_rst_sync      byte-clock enable core -> DDR (gate enable, divider reset)
-   │  │  ├─ m_fpt_dphy_rx_clk_inv       u_dont_touch_clk_inv_0
-   │  │  └─ m_fpt_dphy_rx_cg            u_dont_touch_cg_0, rxbyteclkhs
-   │  └─ m_fpt_dphy_rx_clk_act          clock activity in core_clk
-   │     └─ m_fpt_dphy_rx_sync ×2       toggles DDR -> core
-   ├─ m_fpt_dphy_rx_cl_ctrl             Block No. 2
+   │  │  ├─ m_ftel_dphy_rx_rst_sync      byte-clock enable core -> DDR (gate enable, divider reset)
+   │  │  ├─ m_ftel_dphy_rx_clk_inv       u_dont_touch_clk_inv_0
+   │  │  └─ m_ftel_dphy_rx_cg            u_dont_touch_cg_0, rxbyteclkhs
+   │  └─ m_ftel_dphy_rx_clk_act          clock activity in core_clk
+   │     └─ m_ftel_dphy_rx_sync ×2       toggles DDR -> core
+   ├─ m_ftel_dphy_rx_cl_ctrl             Block No. 2
    ├─ g_lane[x] (x = 0..N-1)
-   │  ├─ m_fpt_dphy_rx_dl_ctrl          Block No. 3
-   │  │  ├─ m_fpt_dphy_rx_esc_decoder
-   │  │  └─ m_fpt_dphy_rx_sync          HS busy byte -> core (used with PARA_STOP_DRAIN_EN = 1)
-   │  └─ m_fpt_dphy_rx_hs_datapath      Block No. 4
-   │     ├─ m_fpt_dphy_rx_sync          sync-search start core -> byte
-   │     ├─ m_fpt_dphy_rx_sync_search
-   │     └─ m_fpt_dphy_rx_eot
-   └─ m_fpt_dphy_rx_ppi_out             Block No. 7
+   │  ├─ m_ftel_dphy_rx_dl_ctrl          Block No. 3
+   │  │  ├─ m_ftel_dphy_rx_esc_decoder
+   │  │  └─ m_ftel_dphy_rx_sync          HS busy byte -> core (used with PARA_STOP_DRAIN_EN = 1)
+   │  └─ m_ftel_dphy_rx_hs_datapath      Block No. 4
+   │     ├─ m_ftel_dphy_rx_sync          sync-search start core -> byte
+   │     ├─ m_ftel_dphy_rx_sync_search
+   │     └─ m_ftel_dphy_rx_eot
+   └─ m_ftel_dphy_rx_ppi_out             Block No. 7
 packages: ftel_dphy_rx_config_pkg (generated from config/ftel_dphy_rx.yaml), ftel_dphy_rx_pkg
 ```
 
@@ -138,7 +142,7 @@ packages: ftel_dphy_rx_config_pkg (generated from config/ftel_dphy_rx.yaml), fte
 | HAS | RTL | Notes |
 |---|---|---|
 | §3 Table 3-1, 3-2 | `ftel_dphy_rx_config_pkg` (generated), `PARA_*` of the core and wrapper | `config/validate_config.py` checks the values against §4.3, §4.6 and Appendix B |
-| §4.1 crossings, Figure 4-1 | `m_fpt_dphy_rx_sync`, `_rst_sync`; tags `CDC_CROSSING`, `CDC_QUASI_STATIC`, `CDC_GATING` | Every instance of a cell carries its crossing. `_tsync` has no instance since v0.17 (D-28): the status toggles cross inside Block No. 8, which is absent (D-2) |
+| §4.1 crossings, Figure 4-1 | `m_ftel_dphy_rx_sync`, `_rst_sync`; tags `CDC_CROSSING`, `CDC_QUASI_STATIC`, `CDC_GATING` | Every instance of a cell carries its crossing. `_tsync` has no instance since v0.17 (D-28): the status toggles cross inside Block No. 8, which is absent (D-2) |
 | §4.2 reset | `_timing_init` (reset synchronizers), `_wrap` (inverter) | D-4 |
 | §4.3 Block No. 1 | `_afe_adapter`, `_lp_filter`, `_hs_deser`, `_byte_clk`, `_clk_act`, `_cg`, `_clk_inv` | D-5, D-6, D-17 - D-25 |
 | §4.4 Block No. 2 | `_cl_ctrl` | D-8, D-9 |
@@ -147,7 +151,7 @@ packages: ftel_dphy_rx_config_pkg (generated from config/ftel_dphy_rx.yaml), fte
 | §4.7 Block No. 6 | `_timing_init` | D-10, D-11 |
 | §4.9 Block No. 7 | `_ppi_out` | - |
 | §4.10, §5.3, ch. 6 Block No. 8 | pending: from the in-house flow, outside the wrapper (`22fdx/rx/verification/PLAN_VERIF_FLOW.md` P4) | D-2, D-31 |
-| §5.1, §5.2 | ports of `m_fpt_dphy_rx` (HAS names) and `m_fpt_dphy_rx_wrap` (`dphy_rx` token) | Per-lane signals are packed arrays: PPI ports by logical lane, AFE ports by physical lane |
+| §5.1, §5.2 | ports of `m_ftel_dphy_rx` (HAS names) and `m_ftel_dphy_rx_wrap` (`dphy_rx` token) | Per-lane signals are packed arrays: PPI ports by logical lane, AFE ports by physical lane |
 
 The REQ-level trace is generated: `req/rtm.json` (`flow_check.py --phase P3a`) lists, for every REQ,
 whether it is in the RTL scope (`req/rtl_scope.json`), the files that tag it and its OPEN tag.
@@ -295,20 +299,21 @@ synchronizer near the AFE do not share a net.
 **D-22 Scan enable of the clock gate tied Low** (MEDIUM). The IP has no scan plan yet; at integration the
 DFT flow connects the scan enable of the `m_fpt_lib_cg` cell.
 
-**D-23 Clock cells** (HIGH). `m_fpt_dphy_rx_cg` and `m_fpt_dphy_rx_clk_inv` keep the ports of
+**D-23 Clock cells** (HIGH). `m_ftel_dphy_rx_cg` and `m_ftel_dphy_rx_clk_inv` keep the ports of
 `m_fpt_lib_cg` and `m_fpt_lib_clk_inv` of the fu2 lib and their behavioural model. At integration only
 the module name changes, as for the synchronizer cells. The instances are named `u_dont_touch_*`, the
 fu2 convention that keeps synthesis from optimizing them (rtl_rule K10, K12). In the PD flow of fu3 the
-define `FPT_SIGNOFF` selects the cells of the library instead (D-30).
+define `FTEL_SIGNOFF` selects the cells of the library instead (D-30).
 - For synthesis, `syn/run_syn.sh` replaces the two files with `syn/cells/`, which instantiate the
   clock-gating cell and the clock inverter of the library with the same ports; the cell and pin names
   come from `.env` (`FTEL_LIB_CG_*`, `FTEL_LIB_CKINV_*`). The script stops if either file is not
   replaced.
-- fu3 (checked 2026-11-04): its `m_fpt_lib_cg` has no `i_scan_en` (test enable tied Low inside), so
+- fu3 (checked 2026-11-04, then named `m_fpt_lib_cg` and `FPT_SIGNOFF`): its `m_ftel_lib_cg` has no
+  `i_scan_en` (test enable tied Low inside), so
   there the port list differs by `i_scan_en`. Its PD flow analyzes `logical/filelist.f` as it is, with
-  the define `FPT_SIGNOFF` and without the replacement that `syn/run_syn.sh` makes, and sets
+  the define `FTEL_SIGNOFF` and without the replacement that `syn/run_syn.sh` makes, and sets
   `dont_touch` on `u_dont_touch*`. Behavioural models stayed unmapped there, so the cells have a
-  `FPT_SIGNOFF` branch since 2026-11-04 (D-30).
+  `FTEL_SIGNOFF` branch since 2026-11-04 (D-30).
 - Do not use `m_fpt_lib_dff_falling_edge_async_reset_n` for the falling-edge flip-flops: in its
   GF130 branch it maps to `DFFRQ`, a rising-edge flip-flop.
 
@@ -366,7 +371,7 @@ REQ-147, REQ-381 to REQ-391).
   - 0, the default: the Stop state of the lane, as D-PHY defines it;
   - 1: also Low while HS busy is High. `_eot` drives `o_line_busy`, the OR of its active and
     skew-calibration flags; `_hs_datapath` registers HS busy = held start OR `o_line_busy`
-    (`p_busy`, the source of the crossing); `_dl_ctrl` synchronizes it with `m_fpt_dphy_rx_sync`
+    (`p_busy`, the source of the crossing); `_dl_ctrl` synchronizes it with `m_ftel_dphy_rx_sync`
     (2 flip-flops, tag `CDC_CROSSING`), and `w_stop_hold` holds `reg_stopstate` Low. The lane FSM does
     not use HS busy.
 - No `generate`: with 0 the AND is constant and synthesis removes the synchronizer and the register.
@@ -401,9 +406,10 @@ REQ-147, REQ-381 to REQ-391).
   equal to the earlier ones byte for byte, `stopstate` included, with the evidence of TN1 (9/9), TN2a
   (10/10) and TN2b (12/12).
 - The open points of plan §6 are settled by D-30, except how the IP folder enters fu3.
+- Superseded on 2026-11-27 by D-32.
 
 **D-30 Sign-off view for the PD flow** (HIGH, measured; `fpga/PLAN_PD_SIGNOFF.md`, rtl_rule 1.4 F9, K10).
-- Why: the PD flow of fu3 reads `$<IP>_PATH/logical/filelist.f` with `analyze -define {FPT_SIGNOFF}
+- Why: the PD flow of fu3 reads `$<IP>_PATH/logical/filelist.f` with `analyze -define {FTEL_SIGNOFF}
   -vcs "-f ..."`, sources `$<IP>_PATH/sdc/constraint.sdc`, sets `dont_touch` on `u_dont_touch*` and
   runs `compile_ultra -gate_clock`; its Formality step reads the same filelist with the same define.
   Its DC flow, run on this IP on 2026-11-04 as it is (one row added to its table of IPs, the defaults
@@ -414,11 +420,11 @@ REQ-147, REQ-381 to REQ-391).
   | A | only `<IP>_PATH` set; filelist with `${FTEL_DPHY_RX_PATH}` | `analyze` reads no file |
   | B | `FTEL_DPHY_RX_PATH` set as well | the same: `analyze -vcs` does not expand `${...}`, only `$VAR` |
   | B2 | `$DPHY_RX_PATH`; clock cells unchanged | flow completes with 8 unmapped cells (LINT-61) in the two clock cells: `dont_touch` keeps their behavioural models from being mapped |
-  | C | B2 and the `FPT_SIGNOFF` branch, `-y $LIB_PATH/gate` | 0 unmapped cells; setup slack 248 ps (`ddr_clk`), 940 ps (`byte_clk`), 2852 ps (`core_clk`) before clock-tree synthesis; 6 removal violations of -2.8 to -6.6 ps |
+  | C | B2 and the `FTEL_SIGNOFF` branch, `-y $LIB_PATH/gate` | 0 unmapped cells; setup slack 248 ps (`ddr_clk`), 940 ps (`byte_clk`), 2852 ps (`core_clk`) before clock-tree synthesis; 6 removal violations of -2.8 to -6.6 ps |
 
 - Checked from this folder after the change (2026-11-04): the PD DC flow, with only `DPHY_RX_PATH`
   and `LIB_PATH` set, gives 0 unmapped cells and the QoR of run C; its LEC step (RTL with
-  `FPT_SIGNOFF` against that netlist, with the SVF of the run) succeeds: 2854 compare points (209
+  `FTEL_SIGNOFF` against that netlist, with the SVF of the run) succeeds: 2854 compare points (209
   ports, 2645 flip-flops) equivalent, 0 failing, 0 aborted. The 46 latches of the clock gates that DC
   inserted are implementation-only points, as usual for inserted clock gating.
 - Simulation unchanged, checked the same day: the 507 runs of TN1 and TN2, made again from scratch,
@@ -430,10 +436,10 @@ REQ-147, REQ-381 to REQ-391).
   `-f $DPHY_RX_PATH/logical/filelist_rtl.f`. One filelist with `-y $LIB_PATH/gate` would break the
   SpyGlass lint of a checkout without the SoC library: unset `LIB_PATH` is fatal, a missing folder a
   Warning (checkCMD_dirfile03).
-- The clock cells: under `` `ifdef FPT_SIGNOFF `` `m_fpt_lib_cg u_lib_cg_0` and
-  `m_fpt_lib_clk_inv u_lib_clk_inv_0`; the `` `else `` branch is the behavioural model, its code
-  unchanged. `m_fpt_lib_cg` of fu3 has no `i_scan_en` (test enable tied Low inside); the only
-  instance of `m_fpt_dphy_rx_cg` ties `i_scan_en` Low, so the branch is equivalent.
+- The clock cells: under `` `ifdef FTEL_SIGNOFF `` `m_ftel_lib_cg u_lib_cg_0` and
+  `m_ftel_lib_clk_inv u_lib_clk_inv_0`; the `` `else `` branch is the behavioural model, its code
+  unchanged. `m_ftel_lib_cg` of fu3 has no `i_scan_en` (test enable tied Low inside); the only
+  instance of `m_ftel_dphy_rx_cg` ties `i_scan_en` Low, so the branch is equivalent.
 - The branch depends on the ports of the two cells of the fu3 library. A change there breaks only
   this branch, which no simulation reads; a run of the PD flow finds it.
 - Seen in the PD flow, for the PD team: `-gate_clock` also gates the parallel registers of the DDR
@@ -442,7 +448,7 @@ REQ-147, REQ-381 to REQ-391).
   counter of Block No. 1 (its flow enables recovery and removal arcs, `syn/` of this IP does not);
   its `setup_lib.tcl` sets `ROM`, which its `user_setup.tcl` uses as an array (an error in every run).
 - `` `ifndef SYNTHESIS `` guards only simulation checks (`initial` with `$fatal`); the RTL of fu3 uses
-  the same guard. No conflict with `FPT_SIGNOFF`.
+  the same guard. No conflict with `FTEL_SIGNOFF`.
 - Open with the PD team: how the IP folder enters fu3 (each IP is a submodule whose root is the IP
   folder; here it is `22fdx/rx/digital` of this repository); dont-touch for the hand-placed samplers
   (HAS §4.3).
@@ -452,14 +458,14 @@ ADR-005, ADR-008; `22fdx/rx/top/PLAN_RX_TOP.md`).
 - Why: the chip has no CSI-2 controller, and the CSR of the CSI-2 controller we checked has no D-PHY
   timer field, so the registers stay with the receiver (ADR-005 B). The receiver macro of
   `22fdx/rx/top` reaches them over SPI and APB.
-- Where: a module of its own in `logical/`, beside `m_fpt_dphy_rx_wrap`, not inside it. The
+- Where: a module of its own in `logical/`, beside `m_ftel_dphy_rx_wrap`, not inside it. The
   wrapper keeps the ports `i_dphy_rx_cfg_*` and `o_dphy_rx_sts_*` of D-2, so the core, the TN1/TN2
   benches and the PD view of D-30 stay as they are. A later change of K3 touches only this module.
 - Clock and reset: `pclk` is `core_clk`, `presetn` the synchronized reset of `core_clk`. The
   configuration clock of HAS v0.18 and before is gone, and with it the reset synchronizer that D-3
   deferred.
 - Status crossings: the source half of each toggle synchronizer is already in the core (D-2), so
-  Block No. 8 holds the destination halves only. `m_fpt_dphy_rx_tsync`, which holds both halves, does
+  Block No. 8 holds the destination halves only. `m_ftel_dphy_rx_tsync`, which holds both halves, does
   not fit there.
 - Clear of the toggles (HAS v0.19 §4.10, user decision of 2026-11-26, option A of four): the core
   clears its source toggles on `phy_core_rst`, and the three of Block No. 4 of a lane also while the
@@ -472,7 +478,7 @@ ADR-005, ADR-008; `22fdx/rx/top/PLAN_RX_TOP.md`).
     registers (the macro);
   - the other events (`cl_abort`, `erresc`, `hs_rx_timeout`, `esc_timeout`): `presetn &
     ~phy_core_rst`;
-  - each through a `m_fpt_dphy_rx_rst_sync`: asserted at once, released two `core_clk` edges later.
+  - each through a `m_ftel_dphy_rx_rst_sync`: asserted at once, released two `core_clk` edges later.
     With enables from another clock the two clears may start one cycle apart; the release two edges
     later still covers it ⚠️. An enable pulse shorter than one `core_clk` cycle could clear one side
     only; enables are levels.
@@ -483,11 +489,23 @@ ADR-005, ADR-008; `22fdx/rx/top/PLAN_RX_TOP.md`).
   the counters survive it.
 - Withdrawn hand-written RTL of 2026-11-26 (kept outside the repository for a comparison after Gate 5):
   its choices are input for the block file of the flow unit, not binding. They were: destination half
-  as `m_fpt_dphy_rx_sync` plus an edge register per event; lane fields padded to `C_MAX_LANES` in the
+  as `m_ftel_dphy_rx_sync` plus an edge register per event; lane fields padded to `C_MAX_LANES` in the
   order of Table 6-2; `prdata` 0 outside `psel`.
 - When the unit is imported: the `sources` line of the evidence hashes `logical/`, so the 507 runs of
   TN1 and TN2 are made again through the regression runner and compared with
   `--drop-lines '^sources '`.
+
+**D-32 Module prefix `m_ftel_` again, define `FTEL_SIGNOFF`** (HIGH, HAS v0.20, rtl_rule 1.6 N1, K10;
+`22fdx/rx/verification/PLAN_RENAME_FTEL.md`).
+- Why: since 2026-11-25 the DC and LEC scripts of the PD flow of fu3 define `FTEL_SIGNOFF` only, and its
+  tables of IPs name most wrappers `m_ftel_<ip>_wrap`; on 2026-11-20 the fu3 library renamed its cells
+  `m_ftel_lib_*`, ports unchanged. The sign-off branch of the two clock cells (D-30) was no longer
+  taken, and the cells it called no longer existed: the PD DC of 2026-11-27 on the old names left 8
+  generic cells (the behavioural clock gate and clock inverter), and the PD LEC could not link that
+  netlist. The user chose the FX1 prefix again for every module (2026-11-27).
+- How: one mechanical rename by `verification/name_scan.py` with its allowlist. History rows, the
+  records of the rename of 2026-11-04 (D-29 among them) and the names of the fu2 library cells (D-23,
+  K10) keep the old prefix; test L0-names checks that no other line does.
 
 ## 5. Notes for the HAS (no RTL question pending)
 
@@ -506,7 +524,7 @@ writing the RTL these points were read literally; the HAS could state them to re
 
 ## 6. Timing constraints and trial synthesis (Stage D)
 
-`sdc/m_fpt_dphy_rx_wrap.sdc` holds the design intent: clocks, exceptions and I/O budgets. `syn/`
+`sdc/m_ftel_dphy_rx_wrap.sdc` holds the design intent: clocks, exceptions and I/O budgets. `syn/`
 adds the synthesis environment (library, margins before clock-tree synthesis, drive and load) and
 runs Design Compiler on it; the commands are in the README. Both exist since 2026-10-10. STA after
 layout comes with the target technology (M7).
@@ -618,14 +636,14 @@ One line per correction round (rule 1 of `/dphy_rtl_gen`: at most 3 rounds per m
 
 | Module | Round | Finding | Fix |
 |---|---|---|---|
-| `m_fpt_dphy_rx_afe_adapter` | 1 | VCS Lint-[UI]/[ONGS]: clock-lane AFE enables not connected | `o_afe_cl_hs_en`, `o_afe_cl_term_en` assigned |
-| `m_fpt_dphy_rx_timing_init` | - | checker N11 on the output resets and on `i_phy_core_rst` | checker corrected: N11 covers clock inputs and active-low reset inputs (rtl_rule 1.1); no RTL change |
-| `m_fpt_dphy_rx_dl_ctrl` | 1 | checker T1: REQ-135 tagged but not in the header | header completed |
+| `m_ftel_dphy_rx_afe_adapter` | 1 | VCS Lint-[UI]/[ONGS]: clock-lane AFE enables not connected | `o_afe_cl_hs_en`, `o_afe_cl_term_en` assigned |
+| `m_ftel_dphy_rx_timing_init` | - | checker N11 on the output resets and on `i_phy_core_rst` | checker corrected: N11 covers clock inputs and active-low reset inputs (rtl_rule 1.1); no RTL change |
+| `m_ftel_dphy_rx_dl_ctrl` | 1 | checker T1: REQ-135 tagged but not in the header | header completed |
 | whole IP (SpyGlass) | 1 | 29 W415a (multiple assignments in one always block), 3 W528 (timer fields distributed but unused) | encoders rewritten (D-15); Block No. 6 distributes only the fields Blocks No. 2-4 use |
 | whole IP (`flow_check` P3a) | 1 | CF-COVER REQ-164, REQ-182 untagged | tags added in `_eot` and `_dl_ctrl` |
 | whole IP (HAS v0.12) | 1 | P2 CF-CONFIG: config package header behind the spec; P3a CF-COVER REQ-324 (this IP completes the deserialization) untagged | package regenerated; tag added at the barrel shifter of `_sync_search` |
 
-| `m_fpt_dphy_rx_*` (HAS v0.14, rtl_rule 1.2) | 1 | VCS per module (`_cg`, `_clk_inv`, `_clk_act`, `_byte_clk`, `_hs_deser`, `_afe_adapter`, `_timing_init`, `_cl_ctrl`): 0 / 0 / 0 at the first round | - |
+| `m_ftel_dphy_rx_*` (HAS v0.14, rtl_rule 1.2) | 1 | VCS per module (`_cg`, `_clk_inv`, `_clk_act`, `_byte_clk`, `_hs_deser`, `_afe_adapter`, `_timing_init`, `_cl_ctrl`): 0 / 0 / 0 at the first round | - |
 | whole IP (SpyGlass, HAS v0.14) | 1 | STARC05-1.3.1.3 (AsyncResetOtherUse): the gate-enable reset synchronizer output is also the enable of the clock gate | intended structure of rtl_rule K2 (4), waived with D-19 in `lint/lint_waiver.tcl` (first attempt: `-comment {...}` is an SGDC syntax error, the comment must be a quoted string) |
 | whole IP (`flow_check` P3a, HAS v0.14) | 1 | CF-COVER REQ-083 (termination enable from the FSM register, no extra timer) untagged | tags added at the state registers of `_dl_ctrl` and `_cl_ctrl` |
 | whole IP (`flow_check` P3a, HAS v0.15) | 1 | CF-DRIFT: the configuration package was regenerated (header HAS v0.15) after both lints | lints rerun, no RTL change: VCS 0 / 0 / 0 for 1, 2, 4 lanes; SpyGlass `lint_rtl` 0 / 0 / 0, one waiver (D-19) |
@@ -642,7 +660,7 @@ VCS `+lint=all` does not report latches or unused nets (probe of 2026-10-03); Sp
 
 Rerun on 2026-10-19 after the Block No. 4 fix of HAS v0.16: PASS at the five line rates.
 
-`sim/tb_afe_adapter/run.sh`: `tb_afe_adapter.sv` drives the core `m_fpt_dphy_rx` with four lanes.
+`sim/tb_afe_adapter/run.sh`: `tb_afe_adapter.sv` drives the core `m_ftel_dphy_rx` with four lanes.
 The clock-lane FSM, the reset synchronizers and the byte-clock enable are the real ones.
 - Per line rate: four clock-lane bursts of 64-67 DDR periods, so the divider stops at every phase.
 - Data: PRBS31 on lanes 0 and 2; lane 1 repeats lane 0 and lane 3 inverts lane 2, with polarity bits
@@ -678,7 +696,7 @@ resolution, and the expected periods are derived from it.
 `fpga/exp1/run_exp1.sh` (TN1 of `fpga/PLAN_TN1_TN3.md`; fix plan `fpga/PLAN_TN1_FIX.md`) sends one
 D-PHY line from `dphy_line_gen.sv` to two receivers:
 - AMD's D-PHY RX (mipi_dphy 4.3, Vivado 2025.2), generated for each rate and lane count;
-- the core `m_fpt_dphy_rx` behind a front end:
+- the core `m_ftel_dphy_rx` behind a front end:
   - `IBUFDS_DPHY`, the input buffer of AMD's receiver, with the same strength on the pads (default
     since the fair run, `fpga/PLAN_TN1_FAIR.md`; LP-RX outputs follow the HS levels, the HS-RX output
     keeps its last bit at LP-11);

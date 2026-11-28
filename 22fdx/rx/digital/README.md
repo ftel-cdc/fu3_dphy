@@ -4,8 +4,9 @@ MIPI D-PHY receiver controller: receives one clock lane and up to four data lane
 presents the received data on the PHY-Protocol Interface (PPI) toward a CSI-2 receiver.
 
 This folder (`22fdx/rx/digital`) is the IP: its folders sit directly here. The packages and the
-configuration keep the IP name `ftel_dphy_rx`; the modules are `m_fpt_dphy_rx_*`, after the naming rules
-of the PD team of fu3 (2026-11-04, `fpga/PLAN_RENAME_FPT.md`; `dphy_rx` in the FX1 tool_flow).
+configuration keep the IP name `ftel_dphy_rx`; the modules are `m_ftel_dphy_rx_*`, the FX1 prefix, which
+the PD flow of fu3 also uses since 2026-11-25 (`dphy_rx` in the FX1 tool_flow). From 2026-11-04 to 2026-11-27 the
+prefix was `m_fpt_` (`fpga/PLAN_RENAME_FPT.md`); it came back to `m_ftel_` with `../verification/PLAN_RENAME_FTEL.md`.
 It came with its history from the team's working repository on 2026-10-21; the HAS .docx builds,
 the planning notes and the reference specifications stayed there. Every command below runs from
 this folder.
@@ -74,7 +75,7 @@ in v1.2 (data rates above 1.5 Gbps, the deskew calibration sequence) are defined
 22fdx/rx/digital/
 ├── README.md             ← this file
 ├── set_env.sh            ← source it in bash: exports DPHY_RX_PATH = this folder, for the PD flow and tool_flow
-├── ip_config.yaml        ← tool_flow design overrides: top_module m_fpt_dphy_rx_wrap, the rest default
+├── ip_config.yaml        ← tool_flow design overrides: top_module m_ftel_dphy_rx_wrap, the rest default
 ├── .gitignore            ← tool outputs, flow work files, local HAS .docx builds, .env
 ├── .env.example          ← the local environment to copy to .env and fill in (see Environment Setup)
 ├── config/
@@ -99,13 +100,13 @@ in v1.2 (data rates above 1.5 Gbps, the deskew calibration sequence) are defined
 │                           check_rtl_rules.py), see its README
 ├── logical/              ← RTL (flat, 22 files: 2 packages, 20 modules) + filelist_rtl.f (compile order,
 │                           read by every flow here) / filelist.f (the PD flow: filelist_rtl.f and the
-│                           SoC library for FPT_SIGNOFF) / filelist_sim.f / filelist_netlist.f
+│                           SoC library for FTEL_SIGNOFF) / filelist_sim.f / filelist_netlist.f
 ├── sim/                  ← vcs_lint.sh (VCS +lint=all, 1/2/4 lanes); tb_afe_adapter/ (directed TB of
 │                           Block No. 1, run.sh); later the unit testbenches, BFM, models
 ├── lint/                 ← lint_constraint.tcl, lint_waiver.tcl (SpyGlass lint_rtl)
 ├── cdc/                  ← cdc.sgdc, cdc_waiver.sgdc (SpyGlass cdc_verify)
 ├── rdc/                  ← rdc.sgdc, rdc_waiver.sgdc (SpyGlass rdc_verify_struct)
-├── sdc/                  ← m_fpt_dphy_rx_wrap.sdc: clocks, exceptions, I/O budgets (design intent;
+├── sdc/                  ← m_ftel_dphy_rx_wrap.sdc: clocks, exceptions, I/O budgets (design intent;
 │                           also read by cdc/ and rdc/); constraint.sdc, a link to it, is the name
 │                           the PD flow of fu3 reads
 ├── syn/                  ← synthesis (Design Compiler): run_syn.sh, dc_syn.tcl (environment, reports),
@@ -129,10 +130,10 @@ python3 -B $IP_DEV/hw/utils/tool_flow/bin/run_ip_tool.py --ip dphy_rx --tool <li
 `lint` (SpyGlass `lint_rtl`, 2026-10-07: 0 Fatal / 0 Error / 0 Warning, one waiver for the clock
 structure of Block No. 1, rtl_notes D-19) has been exercised; `cdc`, `rdc` and `vcs-run` come later.
 
-The PD flow of fu3 reads this folder as `$DPHY_RX_PATH` (naming rules of the PD team, 2026-11-04):
-`logical/filelist.f` with the define `FPT_SIGNOFF`, under which the two clock cells take
-`m_fpt_lib_cg` and `m_fpt_lib_clk_inv` of the SoC library from `$LIB_PATH/gate`, and
-`sdc/constraint.sdc`; the top is `m_fpt_dphy_rx_wrap` (rtl_notes D-30). The folder differs from
+The PD flow of fu3 reads this folder as `$DPHY_RX_PATH` (PD flow of fu3 as of 2026-11-25):
+`logical/filelist.f` with the define `FTEL_SIGNOFF`, under which the two clock cells take
+`m_ftel_lib_cg` and `m_ftel_lib_clk_inv` of the SoC library from `$LIB_PATH/gate`, and
+`sdc/constraint.sdc`; the top is `m_ftel_dphy_rx_wrap` (rtl_notes D-30). The folder differs from
 machine to machine, so `set_env.sh` sets `DPHY_RX_PATH` from where it is. In bash, source the
 `set_env.sh` of the SoC workspace first, for `LIB_PATH`, then this one:
 
@@ -173,13 +174,13 @@ project settings (`ip-dev/hw/utils/tool_flow/config/project.yaml`). The complete
 |---|---|
 | Language | SystemVerilog (`.sv`), synthesizable subset; `always_ff` / `always_comb` only |
 | IP folder | `22fdx/rx/digital` (this folder) |
-| Module names | Every module starts with `m_` (Guideline Table 1-1): wrapper `m_fpt_dphy_rx_wrap` (IP top: `m_fpt_<ip>_wrap` of the PD rules of fu3, `top_module` of `ip_config.yaml` for tool_flow), core `m_fpt_dphy_rx`, sub-blocks `m_fpt_dphy_rx_<block>`; packages `ftel_dphy_rx[_<name>]_pkg` |
+| Module names | Every module starts with `m_` (Guideline Table 1-1): wrapper `m_ftel_dphy_rx_wrap` (IP top: `m_ftel_<ip>_wrap` of the PD rules of fu3, `top_module` of `ip_config.yaml` for tool_flow), core `m_ftel_dphy_rx`, sub-blocks `m_ftel_dphy_rx_<block>`; packages `ftel_dphy_rx[_<name>]_pkg` |
 | Parameters / defines | `PARA_<NAME>` / `DEF_<NAME>` |
 | Flip-flops / instances | `reg_<name>` / `u_<name>_<n>` |
 | Ports | `i_` / `o_` (no `io_` in this IP); wrapper ports `<dir>_dphy_rx_<type>_<name>` (Guideline Table 1-2, IP token `dphy_rx`) |
 | Resets | Active-low `_n` at the wrapper; an active-high reset gets its inverter inside the wrapper |
-| Clock-domain crossing | Only through the cells `m_fpt_dphy_rx_sync` (level, port-compatible with `m_vlsi_synch`), `m_fpt_dphy_rx_tsync` (toggle) and `m_fpt_dphy_rx_rst_sync` (reset, port-compatible with `m_fpt_lib_reset_sync_rising_edge_async_reset_n`), each instance tagged `// CDC_CROSSING` |
-| Clock structure | Only in `m_fpt_dphy_rx_byte_clk` (Block No. 1, HAS §4.3): inverted DDR clock, divider by 4, clock gate, gate enable from a reset synchronizer, each tagged `// CLK_STRUCT`; the cells `m_fpt_dphy_rx_cg` and `m_fpt_dphy_rx_clk_inv` keep the ports of `m_fpt_lib_cg` and `m_fpt_lib_clk_inv`, instances `u_dont_touch_*` |
+| Clock-domain crossing | Only through the cells `m_ftel_dphy_rx_sync` (level, port-compatible with `m_vlsi_synch`), `m_ftel_dphy_rx_tsync` (toggle) and `m_ftel_dphy_rx_rst_sync` (reset, port-compatible with `m_ftel_lib_reset_sync_rising_edge_async_reset_n`), each instance tagged `// CDC_CROSSING` |
+| Clock structure | Only in `m_ftel_dphy_rx_byte_clk` (Block No. 1, HAS §4.3): inverted DDR clock, divider by 4, clock gate, gate enable from a reset synchronizer, each tagged `// CLK_STRUCT`; the cells `m_ftel_dphy_rx_cg` and `m_ftel_dphy_rx_clk_inv` keep the ports of `m_ftel_lib_cg` and `m_ftel_lib_clk_inv`, instances `u_dont_touch_*` |
 | Traceability | `// REQ-xxx` on every always block, assign group and instance; `// OPEN <id> REQ-xxx: <default>` at the single place of a provisional REQ (`req/rtl_scope.json`, `req/rtm.json`) |
 | Files | One module per file; file name = module name |
 | File header | FTEL copyright + Evolution History block (`FTEL_signature.md` at the repository root), in the form used by `ftel_intctl` |

@@ -1,13 +1,14 @@
-# Macro DPHY-RX: bảng chân cho PD (bản đầu)
+# Macro DPHY-RX: bảng chân cho PD
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
 | 0.1 | 2026-11-26 | Bản đầu, để lên floorplan MIPI-TOP trước khi có netlist và sdc |
+| 0.2 | 2026-11-27 | Tên macro và tên module theo tiền tố `m_ftel_` mà flow PD hiện dùng (wrapper `m_ftel_dphy_rx_top_wrap`); chân không đổi |
 
 Em gửi anh bảng chân bản đầu của macro DPHY-RX để anh lên floorplan MIPI-TOP trước; netlist và sdc
 em gửi sau.
 
-**Macro:** `m_fpt_dphy_rx_top_wrap`, gồm 1 clock lane và 4 data lane.
+**Macro:** `m_ftel_dphy_rx_top_wrap`, gồm 1 clock lane và 4 data lane.
 
 ## 1. 10 chân HS: pad nằm bên trong macro
 
@@ -17,7 +18,7 @@ em gửi sau.
   mẫu chỉ khoảng ±95 ps ở 1792 Mb/s, nên pad, AFE và sampler phải nằm chung một database PnR. Do đó
   macro phải đặt ở mép die.
 - Bản đầu là mockup. Mỗi lane gồm 2 pad analog có sẵn của thư viện IO và 1 khối AFE rỗng
-  (`m_fpt_dphy_rx_top_afe_core`, black box); anh chừa diện tích cho khối này.
+  (`m_ftel_dphy_rx_top_afe_core`, black box); anh chừa diện tích cho khối này.
 - Cell pad thật, kích thước và số pad nguồn/ground của AFE do team AFE chốt sau. Khi đó port tín hiệu
   của macro không đổi, chỉ thêm pad nguồn.
 

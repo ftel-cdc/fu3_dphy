@@ -1,0 +1,80 @@
+# Allowlist of name_scan.py: the lines of 22fdx/rx that keep a superseded name (module prefix m_fpt_, define
+# FPT_SIGNOFF) on purpose. Since 2026-11-27 the names are m_ftel_ and FTEL_SIGNOFF (PLAN_RENAME_FTEL.md).
+# Keys: file (glob relative to 22fdx/rx), why, and optionally line (regex), section (regex of a Markdown heading)
+# and keep (regex of the tokens that stay on the line; default all). Every entry says why.
+
+# ---- the tools of the rename
+- file: verification/name_scan_allow.yaml
+  why: this list names the old names in its patterns
+- file: verification/name_scan.py
+  why: the scanner names the old names it looks for, and plants them in its selftest
+- file: 'verification/*'
+  line: '[Ss]uperseded|`m_fpt_` \(sau P2\)'
+  why: describes the check of the old names (L0-names)
+- file: verification/PLAN_VERIF_FLOW.md
+  line: '_handwritten/'
+  why: the hand-written file outside the repository keeps its name (P0)
+- file: digital/req_flow/validate_req.py
+  line: '"m_fpt_"|superseded names?\b'
+  why: the rule NAME of the req flow looks for the superseded prefix in the REQ text
+
+# ---- records of the renames
+- file: verification/PLAN_RENAME_FTEL.md
+  why: the plan of this rename describes the state before it
+- file: digital/fpga/PLAN_RENAME_FPT.md
+  why: the plan of the rename m_ftel_ to m_fpt_ of 2026-11-04, a record
+- file: digital/req/spec_review.md
+  section: '^### 7\.18 '
+  why: the review of HAS v0.18 (rename to m_fpt_, 2026-11-04), a record
+- file: '*'
+  line: 'm_ftel_.*m_fpt_|m_fpt_.*m_ftel_|FTEL_SIGNOFF.*FPT_SIGNOFF|FPT_SIGNOFF.*FTEL_SIGNOFF'
+  why: the line names the old and the new name on purpose (a rename described)
+- file: 'digital/fpga/exp*/TN*_DESCRIPTION.md'
+  line: '^> thành `m_fpt_`|^> khối chỉnh `m_fpt_ppi_act_gate`\), theo quy tắc đặt tên'
+  why: the second line of the version note of 2026-11-04 that records the rename to m_fpt_
+- file: digital/fpga/exp2/TN2_REPORT.md
+  line: 'tên module đổi sang `m_fpt_`'
+  why: records the rename to m_fpt_ of 2026-11-04
+- file: 'digital/fpga/exp*/README.md'
+  line: '^- 2026-11-04, đổi tên `m_fpt_`'
+  why: the rerun after the rename to m_fpt_ of 2026-11-04
+- file: digital/fpga/README.md
+  line: 'prefix `?m_fpt_`? of the PD naming rules'
+  why: the update note of 2026-11-04 and the line of the tree that describe the rename to m_fpt_
+- file: digital/fpga/PLAN_PD_SIGNOFF.md
+  line: 'chưa push \(đổi tên `m_fpt_`\)'
+  why: the state of the repository when that plan was written
+- file: digital/doc/rtl_notes.md
+  section: '^- \*\*HAS v0\.18, 2026-11-04\*\*'
+  until: '^- \*\*|^#|^$'
+  why: the status entry of HAS v0.18 records the rename to m_fpt_
+- file: digital/doc/rtl_notes.md
+  section: '^\*\*D-29 '
+  until: '^\*\*D-[0-9]+ |^#'
+  why: decision D-29 (prefix m_fpt_, 2026-11-04), a record; D-32 supersedes it
+- file: digital/req/rtl_scope.json
+  line: '"2026-11-04: structured_spec sha updated for HAS v0\.18 \(module prefix m_fpt_'
+  why: history entry of 2026-11-04
+
+# ---- history rows
+- file: '*.md'
+  line: '^\| *(v?[0-9]+\.[0-9]+( \(draft\))?|20[0-9]{2}-[0-9]{2}-[0-9]{2}) *\|'
+  why: a revision or history row keeps the names of its day
+
+# ---- cells of the fu2 library: their names did not change (the fu3 library renamed its cells m_ftel_lib_*)
+- file: '*'
+  line: 'fu2 lib|lib fu2|FX1 lib'
+  keep: 'm_fpt_lib_.*'
+  why: names a cell of the fu2 library, which keeps the prefix m_fpt_lib_
+- file: digital/doc/rtl_notes.md
+  line: 'm_fpt_lib_dff_falling_edge_async_reset_n'
+  keep: 'm_fpt_lib_dff_falling_edge_async_reset_n'
+  why: a fact about this cell of the fu2 library (D-23)
+- file: digital/doc/rtl_notes.md
+  line: 'DFT flow connects the scan enable of the `m_fpt_lib_cg` cell'
+  keep: 'm_fpt_lib_cg'
+  why: D-22, the scan enable is a port of the fu2 cell only (the fu3 cell has none, D-23)
+- file: 'digital/logical/*.sv'
+  line: 'm_fpt_lib_(cg|clk_inv); behavioural model|Port-compatible with m_fpt_lib_reset_sync_'
+  keep: 'm_fpt_lib_(cg|clk_inv|reset_sync_rising_edge_async_reset_n)'
+  why: the cells keep the ports of the fu2 cells (rtl_rule K10, rtl_notes D-23)

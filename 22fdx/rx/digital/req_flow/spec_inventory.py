@@ -182,6 +182,9 @@ EXPECTED = {
     # toggle clear, Block No. 8 -> core); Tables 5-3, 6-1 to 6-3 and 7-7 are not graded kinds
     "v0.19": dict(_V03, param=12, runtime=6, clock=3, cdc=12, fsm_cl=11, fsm_dl=17, afe=7, open=16,
                   timing=11, c_ids=16),
+    # v0.20: module prefix m_ftel_ and define FTEL_SIGNOFF again (K6, Block No. 8 names); no technical change
+    "v0.20": dict(_V03, param=12, runtime=6, clock=3, cdc=12, fsm_cl=11, fsm_dl=17, afe=7, open=16,
+                  timing=11, c_ids=16),
 }
 REVISION_RE = re.compile(r"\*\*DRAFT (v[0-9]+\.[0-9]+)\*\*")
 

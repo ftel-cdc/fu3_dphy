@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="bnd" value="&lt;b&gt;No.8 Configuration &amp; Status&lt;/b&gt;: m_fpt_dphy_rx_cfg_status, detail of Figure 2-4" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;" parent="1" vertex="1">
+        <mxCell id="bnd" value="&lt;b&gt;No.8 Configuration &amp; Status&lt;/b&gt;: m_ftel_dphy_rx_cfg_status, detail of Figure 2-4" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;" parent="1" vertex="1">
           <mxGeometry x="240" y="40" width="1050" height="880" as="geometry" />
         </mxCell>
         <mxCell id="apb" value="&lt;b&gt;APB subordinate&lt;/b&gt;&lt;br&gt;address decode,&lt;br&gt;write strobes" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
