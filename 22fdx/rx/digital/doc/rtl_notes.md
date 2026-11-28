@@ -506,6 +506,8 @@ ADR-005, ADR-008; `22fdx/rx/top/PLAN_RX_TOP.md`).
 - How: one mechanical rename by `verification/name_scan.py` with its allowlist. History rows, the
   records of the rename of 2026-11-04 (D-29 among them) and the names of the fu2 library cells (D-23,
   K10) keep the old prefix; test L0-names checks that no other line does.
+- The PD flow is run from the repository by `verification/pd/run_pd.sh` (tests L0-pd-dc, L0-pd-lec): a
+  copy of the flow of the SoC workspace with the row of this IP added, never written back.
 
 ## 5. Notes for the HAS (no RTL question pending)
 

@@ -209,6 +209,28 @@ tests:
     minutes: 0.1
     pass: {expect: ['^check_figures: 0 violation\(s\)']}
 
+  # The PD flow of the SoC workspace, as the PD team runs it (verification/pd/run_pd.sh)
+  - id: L0-pd-dc
+    level: L0
+    tiers: [full]
+    what: DC of the PD flow on logical/filelist.f with the sign-off define, no unmapped cell
+    cwd: verification
+    cmd: bash pd/run_pd.sh dc
+    minutes: 15
+    needs: {tools: [dc_shell, csh], env: [FU3_WORKSPACE]}
+    pass: {expect: ['^PD-DC: .*LINT-61 0, generic cells in the netlist 0', '^PD-DC: PASS$']}
+
+  - id: L0-pd-lec
+    level: L0
+    tiers: [full]
+    what: Formality of the PD flow, RTL with the sign-off define against the netlist of L0-pd-dc
+    cwd: verification
+    cmd: bash pd/run_pd.sh lec
+    minutes: 10
+    needs: {tools: [fm_shell, csh], env: [FU3_WORKSPACE]}
+    after: [L0-pd-dc]
+    pass: {expect: ['^PD-LEC: .*verification SUCCEEDED', '^PD-LEC: PASS$']}
+
   # ------------------------------------------------------------------- L2: receiver core at the PPI
   - id: L2-checkers-selftest
     level: L2

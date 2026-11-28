@@ -8,7 +8,7 @@ it is `PLAN_VERIF_FLOW.md` (Vietnamese).
 
 | Level | What | Tests today |
 |---|---|---|
-| L0 static | Rule check, VCS lint, SpyGlass lint, req flow P1/P2/P3a, configuration, spec and figure checks, dash check, private-token scan, superseded-name scan, the runner's own selftest | 20 |
+| L0 static | Rule check, VCS lint, SpyGlass lint, req flow P1/P2/P3a, configuration, spec and figure checks, dash check, private-token scan, superseded-name scan, the runner's own selftest; synthesis and LEC in the PD flow of the SoC workspace (full tier) | 22 |
 | L1 unit | Gate 5 of each unit of the in-house RTL flow: tests, assertions, mutation, coverage, inspection | none yet (first unit: Block No. 8) |
 | L2 receiver core | At the PPI: TN1, TN2a, TN2b (XSIM, against AMD's IP), the Block No. 1 testbench, the FPGA-only gate, the checkers' selftests | 27 |
 | L3 receiver macro | From the HS pads through the AFE model to the GPIO pins and SPI | none yet |
@@ -91,7 +91,11 @@ it and their status in the run: VERIFIED, FAILED, NOT RUN or NO TEST. Until the 
 ## Setup
 
 - `.env` in this folder (copy `.env.example`; gitignored): `FTEL_PRIVATE_TOKENS` (token list outside the
-  repository), `IP_DEV` (IP tool flow for SpyGlass), and the variables of the in-house flow.
+  repository), `IP_DEV` (IP tool flow for SpyGlass), `FU3_WORKSPACE` (SoC workspace whose PD flow runs
+  `L0-pd-dc` and `L0-pd-lec`), and the variables of the in-house flow.
+- `pd/run_pd.sh` runs the PD flow of the SoC workspace as the PD team does: it copies the two flow folders into
+  `work/pd/<stamp>/`, adds the row of this IP to the table of IPs of each copy (unless the PD flow has one) and
+  runs copies of the two launchers pointed at them. It never writes in the SoC workspace.
 - Tools on the login PATH (`bash -lc`): VCS, Vivado/XSIM 2025.2, SpyGlass.
 - Python 3.12 or later with PyYAML runs `regress.py`, and every test uses that same interpreter: the runner puts a
   folder holding only `python3` and `python` (links to it) first on PATH, after the login profile. Reason: the
@@ -108,6 +112,7 @@ it and their status in the run: VERIFIED, FAILED, NOT RUN or NO TEST. Until the 
 | `regress.py` | Runner, baseline, requirement status, selftest |
 | `token_scan.py` | L0-tokens: private tokens in the files of 22fdx/rx, reported by number only |
 | `name_scan.py`, `name_scan_allow.yaml` | L0-names: superseded names (`m_fpt_`, `FPT_SIGNOFF`) outside the allowlist of history lines and fu2 cells; also the tool of the rename (`--rename --dry-run`) |
+| `pd/run_pd.sh` | L0-pd-dc, L0-pd-lec: DC and Formality in the PD flow of the SoC workspace |
 | `PLAN_VERIF_FLOW.md` | The plan of the process and of the in-house flow (Vietnamese) |
 | `PLAN_RENAME_FTEL.md` | The plan of the rename `m_fpt_` to `m_ftel_` (step P2, Vietnamese) |
 | `.env.example` | Names of the local settings |
