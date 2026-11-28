@@ -1,0 +1,4 @@
+# Settings of the HAS of the toy unit (verification/flow/selftest/toy_e2e.py): the id families of its text.
+ids:
+  - '\bQ\d+\b'
+  - '\bT\d+\b'

@@ -1,0 +1,50 @@
+# Register map of Block No. 8 (Configuration & Status), the machine form of chapter 6 of doc/spec.md (Tables 6-1
+# and 6-2) for verification/flow/csr_gen.py, which writes from it the workbook of the in-house APB register generator.
+# csr_gen.py --check compares every register and field with the tables of the HAS: change the HAS first, then this file.
+#
+# access: RW (software writes), RO (hardware drives, read only), W1C (hardware sets, software writes 1 to clear;
+#         the hardware wins in the same cycle, HAS 4.10). Register access in Table 6-1: RW1C for a W1C register.
+# bits:   msb:lsb. A field of Table 6-2 written per lane (dl_state_x at 5x+12 to 5x+8) is one field per lane here,
+#         for the 4 lanes of the widest configuration (PARA_NUM_LANES 4).
+# The counter registers (CNT_*) have no rows in Table 6-2: their fields follow the description of Table 6-1
+# (PARA_CNT_WIDTH bits per lane at bits 8x+7 to 8x), named lane_x here.
+module: m_ftel_dphy_rx_csr
+address_width: 7
+lanes: 4
+registers:
+  - {name: CFG_HS_SETTLE, offset: 0x00, fields: [{name: hs_settle_cyc, bits: "7:0", access: RW, reset: 0x13}]}
+  - {name: CFG_CLK_SETTLE, offset: 0x04, fields: [{name: clk_settle_cyc, bits: "7:0", access: RW, reset: 0x21}]}
+  - {name: CFG_TINIT, offset: 0x08, fields: [{name: tinit_cyc, bits: "15:0", access: RW, reset: 0x4E20}]}
+  - {name: CFG_HS_RX_TIMEOUT, offset: 0x0C, fields: [{name: hs_rx_timeout_cyc, bits: "19:0", access: RW, reset: 0x40000}]}
+  - {name: CFG_ESC_TIMEOUT, offset: 0x10, fields: [{name: esc_timeout_cyc, bits: "19:0", access: RW, reset: 0x40000}]}
+  - {name: CFG_EOT_SKIP, offset: 0x14, fields: [{name: eot_skip_bytes, bits: "5:0", access: RW, reset: 0x0E}]}
+  - name: CFG_LANE
+    offset: 0x18
+    fields:
+      - {name: lane_map, bits: "7:0", access: RW, reset: 0xE4}
+      - {name: lane_pol, bits: "11:8", access: RW, reset: 0x0}
+  - name: STS_STATE
+    offset: 0x1C
+    fields:
+      - {name: cl_state, bits: "3:0", access: RO, reset: 0x0}
+      - {name: dl_state_0, bits: "12:8", access: RO, reset: 0x0}
+      - {name: dl_state_1, bits: "17:13", access: RO, reset: 0x0}
+      - {name: dl_state_2, bits: "22:18", access: RO, reset: 0x0}
+      - {name: dl_state_3, bits: "27:23", access: RO, reset: 0x0}
+  - name: STS_STICKY
+    offset: 0x20
+    fields:
+      - {name: errsoths, bits: "3:0", access: W1C, reset: 0x0}
+      - {name: errsotsynchs, bits: "7:4", access: W1C, reset: 0x0}
+      - {name: erreotsync, bits: "11:8", access: W1C, reset: 0x0}
+      - {name: hs_rx_timeout, bits: "15:12", access: W1C, reset: 0x0}
+      - {name: erresc, bits: "19:16", access: W1C, reset: 0x0}
+      - {name: esc_timeout, bits: "23:20", access: W1C, reset: 0x0}
+      - {name: cl_abort, bits: "24:24", access: W1C, reset: 0x0}
+  - {name: CNT_ERRSOTHS, offset: 0x24, lanes_of: lane_x}
+  - {name: CNT_ERRSOTSYNCHS, offset: 0x28, lanes_of: lane_x}
+  - {name: CNT_ERREOTSYNC, offset: 0x2C, lanes_of: lane_x}
+  - {name: CNT_HS_RX_TIMEOUT, offset: 0x30, lanes_of: lane_x}
+  - {name: CNT_ERRESC, offset: 0x34, lanes_of: lane_x}
+  - {name: CNT_ESC_TIMEOUT, offset: 0x38, lanes_of: lane_x}
+  - {name: CNT_CL_ABORT, offset: 0x3C, fields: [{name: count, bits: "7:0", access: RO, reset: 0x0}]}

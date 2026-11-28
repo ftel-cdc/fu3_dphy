@@ -8,8 +8,8 @@ it is `PLAN_VERIF_FLOW.md` (Vietnamese).
 
 | Level | What | Tests today |
 |---|---|---|
-| L0 static | Rule check, VCS lint, SpyGlass lint, req flow P1/P2/P3a, configuration, spec and figure checks, dash check, private-token scan, superseded-name scan, the runner's own selftest; synthesis and LEC in the PD flow of the SoC workspace (full tier) | 22 |
-| L1 unit | Gate 5 of each unit of the in-house RTL flow: tests, assertions, mutation, coverage, inspection | none yet (first unit: Block No. 8) |
+| L0 static | Rule check, VCS lint, SpyGlass lint, req flow P1/P2/P3a, configuration, spec and figure checks, dash check, private-token scan, superseded-name scan, the runner's own selftest; the lock and the selftests of the flow kit (`flow/`); the register map of Block No. 8, its generated register file and the probe of it (full tier); synthesis and LEC in the PD flow of the SoC workspace (full tier) | 25 |
+| L1 unit | Gate 5 of each unit of the in-house RTL flow: tests, assertions, mutation, coverage, inspection | 1: the toy unit of the flow kit through the whole kit (`L1-flow-kit`, full tier); first real unit: Block No. 8 |
 | L2 receiver core | At the PPI: TN1, TN2a, TN2b (XSIM, against AMD's IP), the Block No. 1 testbench, the FPGA-only gate, the checkers' selftests | 27 |
 | L3 receiver macro | From the HS pads through the AFE model to the GPIO pins and SPI | none yet |
 | L4 system | TX model, receiver macro, CSI-2 controller, pixel checker (private sources through variables) | none yet |
@@ -84,7 +84,7 @@ it and their status in the run: VERIFIED, FAILED, NOT RUN or NO TEST. Until the 
 1. One entry in `testlist.yaml`; the keys are described at its top. The id starts with its level.
 2. A pass rule that a wrong result cannot meet: an exit code alone is not enough when the script exits 0 on a
    failing check.
-3. `needs` lists every tool and variable, so that a machine without them reports N/A.
+3. `needs` lists every tool, variable and Python module, so that a machine without them reports N/A.
 4. `reqs` only for the properties the test checks.
 5. `python3 regress.py selftest` (validates the list), then the new test once with `--only`.
 
@@ -101,6 +101,9 @@ it and their status in the run: VERIFIED, FAILED, NOT RUN or NO TEST. Until the 
   folder holding only `python3` and `python` (links to it) first on PATH, after the login profile. Reason: the
   login PATH of this machine starts with the Python 3.11 of an EDA tool, on which the TN2b evidence does not even
   parse (an f-string of Python 3.12), so its checks were silently missing.
+- The tests of the flow kit need `jsonschema` and `openpyxl` in that interpreter as well (`needs.python`; without
+  them they are N/A): run `regress.py` with `$FTEL_PYTHON` of `.env`. The kit runs its own subprocesses with
+  `$FTEL_PYTHON`.
 - Every VCS compile of a test uses `-noIncrComp`. Without it VCS reports `simv up to date` for an unchanged design:
   the lint log then holds no message at all (a gate that cannot fail) and a testbench runs an old `simv`.
 
@@ -113,6 +116,8 @@ it and their status in the run: VERIFIED, FAILED, NOT RUN or NO TEST. Until the 
 | `token_scan.py` | L0-tokens: private tokens in the files of 22fdx/rx, reported by number only |
 | `name_scan.py`, `name_scan_allow.yaml` | L0-names: superseded names (`m_fpt_`, `FPT_SIGNOFF`) outside the allowlist of history lines and fu2 cells; also the tool of the rename (`--rename --dry-run`) |
 | `pd/run_pd.sh` | L0-pd-dc, L0-pd-lec: DC and Formality in the PD flow of the SoC workspace |
+| `flow/` | The kit of the in-house RTL flow: design root, specification of a unit, Phase 5 tools, import, register file of Block No. 8, the toy unit; how to use it in `flow/RUNBOOK.md`, the rules that differ from `digital/doc/rtl_rule.md` in `flow/RULE_DELTA.md` |
 | `PLAN_VERIF_FLOW.md` | The plan of the process and of the in-house flow (Vietnamese) |
+| `PLAN_FLOW_KIT.md` | The plan of the flow kit (step P3, Vietnamese), with the findings of the register file for Block No. 8 |
 | `PLAN_RENAME_FTEL.md` | The plan of the rename `m_fpt_` to `m_ftel_` (step P2, Vietnamese) |
 | `.env.example` | Names of the local settings |

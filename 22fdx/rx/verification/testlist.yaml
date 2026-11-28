@@ -10,7 +10,8 @@
 #             $REGRESS_TMP is a scratch folder of this test inside the run folder
 #   minutes   expected run time; the test is killed after timeout_min (default 3 x minutes, at least 10)
 #   pass      exit (default 0), expect: patterns that must appear, reject: patterns that must not (multi-line)
-#   needs     tools (looked up on the login PATH), env (variables, also from .env), paths; missing means N/A
+#   needs     tools (looked up on the login PATH), env (variables, also from .env), paths, python (modules
+#             that the Python of regress.py, called python3 by the tests, imports); missing means N/A
 #   stream    tests of one stream run one after the other (default main); `run --streams N` runs N streams at once
 #   after     earlier tests that must have passed, else this one is BLOCKED
 #   reqs      REQ-IDs of digital/req/rtm.json that this test verifies when it passes (for `regress.py rtm`)
@@ -230,6 +231,55 @@ tests:
     needs: {tools: [fm_shell, csh], env: [FU3_WORKSPACE]}
     after: [L0-pd-dc]
     pass: {expect: ['^PD-LEC: .*verification SUCCEEDED', '^PD-LEC: PASS$']}
+
+  - id: L0-flow-lock
+    level: L0
+    tiers: [smoke, full]
+    what: the flow kit of flow/ equal to its LOCK.json (copies equal by AST, adapted files with their recorded diff only)
+    cwd: verification
+    cmd: python3 flow/lock.py
+    minutes: 0.1
+    pass: {expect: ['^lock: \d+ files, 0 failure\(s\)'], reject: ['^FAIL ']}
+
+  - id: L0-flow-selftest
+    level: L0
+    tiers: [smoke, full]
+    what: the selftests of the flow kit with their planted cases, and the index of both HAS by flow_spec.py
+    cwd: verification
+    cmd: |
+      set -o pipefail
+      for t in lock flow_spec flow_import make_root csr_gen ; do
+        echo "== flow/$t.py selftest" ; python3 flow/$t.py selftest || exit 1
+      done
+      python3 flow/flow_spec.py --index | tail -n 3 || exit 1
+      echo "flow selftests: PASS"
+    minutes: 0.5
+    needs: {python: [jsonschema, yaml, openpyxl]}
+    pass: {expect: ['^flow selftests: PASS'], reject: ['^\s+FAIL ', '^SELFTEST: FAIL']}
+
+  - id: L0-csr
+    level: L0
+    tiers: [full]
+    what: the register map of Block No. 8 against Tables 6-1 and 6-2, the register file generated and checked, then probed on VCS against the HAS (differences are findings, listed in the log)
+    cwd: verification
+    cmd: |
+      set -o pipefail
+      python3 flow/csr_gen.py || exit 1
+      python3 flow/probe/csr_probe.py
+    minutes: 0.5
+    needs: {tools: [vcs], env: [FTEL_CSR_GEN, FTEL_PYTHON], python: [yaml]}
+    pass: {expect: ['^csr_gen: generator .*: PASS', '^csr_probe: measured \d+ items']}
+
+  # ------------------------------------------------------------------- L1: units of the RTL flow
+  - id: L1-flow-kit
+    level: L1
+    tiers: [full]
+    what: the toy unit of flow/selftest/ through the whole kit on VCS (root, Phase 5, sign-off, import, round trip) with planted faults
+    cwd: verification
+    cmd: python3 flow/selftest/toy_e2e.py
+    minutes: 0.5
+    needs: {tools: [vcs, urg, git], env: [FTEL_RTL_FLOW, FTEL_PYTHON], python: [jsonschema, yaml]}
+    pass: {expect: ['^toy_e2e: \d+/\d+ steps: PASS'], reject: ['^toy_e2e: FAIL ']}
 
   # ------------------------------------------------------------------- L2: receiver core at the PPI
   - id: L2-checkers-selftest

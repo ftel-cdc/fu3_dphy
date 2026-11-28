@@ -1,0 +1,66 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_toy",
+    "spec_revision": "0.1",
+    "phase": 1,
+    "gate_status": "approved"
+  },
+  "source_spec": {
+    "file": "spec/ftel_dphy_rx_toy_spec.md",
+    "sha256": "7da4a5a0387389438be5c4db8f0684963f898a9f067d6ebdb19e25271f8965e9",
+    "sha256_body": "d17cbb8fda3f45584efb9d29ce605321f9ae7e684ac3f4d6c4242f0caf4e7942"
+  },
+  "requirements": [
+    {
+      "req_id": "REQ-001",
+      "text": "After the reset, `count` is 0 and `wrap` is Low.",
+      "category": "functional",
+      "ambiguity_score": 0.0,
+      "needs_review": false,
+      "source_section": "Table A-1, Q1",
+      "feature_id": "F1",
+      "parameters_affected": []
+    },
+    {
+      "req_id": "REQ-002",
+      "text": "With `en` High two cycles before and `clr` Low, `count` adds 1 per cycle, modulo 256.",
+      "category": "functional",
+      "ambiguity_score": 0.0,
+      "needs_review": false,
+      "source_section": "Table A-1, Q2",
+      "feature_id": "F1",
+      "parameters_affected": []
+    },
+    {
+      "req_id": "REQ-003",
+      "text": "With `clr` High, `count` is 0 at the next cycle, whatever `en`.",
+      "category": "functional",
+      "ambiguity_score": 0.0,
+      "needs_review": false,
+      "source_section": "Table A-1, Q3",
+      "feature_id": "F1",
+      "parameters_affected": []
+    },
+    {
+      "req_id": "REQ-004",
+      "text": "`wrap` is High for one cycle exactly when `count` goes from 255 to 0 by a count.",
+      "category": "functional",
+      "ambiguity_score": 0.0,
+      "needs_review": false,
+      "source_section": "Table A-1, Q4",
+      "feature_id": "F1",
+      "parameters_affected": []
+    },
+    {
+      "req_id": "REQ-005",
+      "text": "Every output is a flip-flop of `clk` with the asynchronous reset `rst_n`.",
+      "category": "constraint",
+      "ambiguity_score": 0.0,
+      "needs_review": false,
+      "source_section": "Table A-1, Q5",
+      "feature_id": "F1",
+      "parameters_affected": []
+    }
+  ],
+  "parameters": []
+}

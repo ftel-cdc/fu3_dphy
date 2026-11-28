@@ -1,0 +1,7 @@
+{
+  "signed_by": "selftest of the flow kit (toy unit, no HW owner)",
+  "words": "toy unit: Gate 5 recorded by verification/flow/selftest/toy_e2e.py, not by a person",
+  "at": "2026-11-28",
+  "excluded": [],
+  "phase_6": "not applicable to the toy unit"
+}

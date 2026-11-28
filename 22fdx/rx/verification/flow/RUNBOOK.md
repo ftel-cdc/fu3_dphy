@@ -1,0 +1,158 @@
+# RTL flow runbook: one unit of the D-PHY receiver from the HAS to the import
+
+How a block of the D-PHY receiver (or a group of blocks built together, a "unit") goes through the in-house
+RTL flow with the kit of this folder. The plan and the decisions are in `verification/PLAN_VERIF_FLOW.md` (the
+whole process) and `verification/PLAN_FLOW_KIT.md` (this kit). The rules that differ from
+`digital/doc/rtl_rule.md` are in `RULE_DELTA.md` of this folder. Read this file instead of the command files of
+the flow; open one of those only when a step below is unclear.
+
+## 1. Setup
+
+Every variable comes from `verification/.env` (gitignored; the names are in `.env.example`). Never write a value
+in a file of this repository, a commit message or a message to another team.
+
+| Variable | Value |
+|---|---|
+| `FTEL_RTL_FLOW` | Checkout of the flow, at its pinned commit `b786e33` (the record of a unit may pin another) |
+| `FTEL_RTL_WORK` | A folder outside this repository for the design roots |
+| `FTEL_PYTHON` | Python 3.12 with `jsonschema`, PyYAML and `openpyxl` |
+| `FTEL_CSR_GEN` | The folder of the APB register generator of the flow, version 3.4 (`csr_gen.py` checks it by sha256) |
+| `FTEL_FLOW_KIT_SRC`, `FTEL_FLOW_KIT_NAME` | The kit this folder was copied from, for `lock.py` |
+| `FTEL_PRIVATE_TOKENS` | The private token list, for the scan of the import and `L0-tokens` |
+
+Tools: VCS (lint, simulation, coverage with `urg`), git. Run every make and VCS command under a login shell,
+`bash -lc '...'`, and give every VCS command `-noIncrComp`.
+
+```
+PY=$(grep ^FTEL_PYTHON verification/.env | cut -d= -f2)
+$PY verification/flow/make_root.py <unit>          # --update: the root exists; copy and build again
+cd $FTEL_RTL_WORK/<unit> && bash -lc 'source work/flow_env.sh && make help'
+```
+
+`make_root.py` makes a worktree of the flow on the branch `dphy/<unit>` (never pushed) in `$FTEL_RTL_WORK/<unit>`.
+It copies `verification/<unit>/flow/` into it and gives back the paths that the import replaced by
+`$FTEL_RTL_ROOT`, `$FTEL_RTL_RULE` and `$FTEL_VER_RULE`. It also:
+- gives the cells of the IP that `src/rtl/filelist.f` names (`m_ftel_dphy_rx_sync`, `_tsync`, `_rst_sync`, `_cg`,
+  `_clk_inv`) into `src/reuse/`, read-only, byte for byte from `digital/logical/`;
+- gives the generated register file into `src/rtl/`, read-only;
+- for a unit already imported, brings back the RTL, the bench, the checker and the adapter, and checks each one by
+  the rewrite of the import;
+- makes the specification of the unit with `flow_spec.py`, from the HAS that holds its block file:
+  `digital/doc/blocks/` for the receiver core and Block No. 8, `top/doc/blocks/` for the RX top macro;
+- runs the build scripts of Phase 1, 2 and 3a again, and says for each record whether it equals its copy in this
+  repository.
+
+The values of a unit live in `verification/<unit>/flow/unit.json` (keys in `unit.py`; the toy unit
+`selftest/toy/unit/unit.json` is a complete example). Copy it into the root after each change; `make unit-check`
+checks it.
+
+## 2. Phases and gates
+
+The gates are asked of the HW owner (the user) in the session; there is no issue queue and no PR for them.
+
+| Phase | Do | Output in the design root |
+|---|---|---|
+| 0 | HAS: the section of the block, its pin or link tables, its requirements; block file `<prefix>_<unit>.md` beside the HAS (YAML manifest, then the design part) | the HAS and the block file in this repository |
+| 1 | `work/build_structured_spec.py`: requirements validated against the schema of the flow. The REQ-IDs are those of the IP in `digital/req/structured_spec.json`, never a numbering of the unit (`RULE_DELTA.md` RD-12) | `schemas/structured_spec.json` |
+| 2 | `work/build_config.py` | `schemas/final_config.json` |
+| 3R | RTL in a separate agent session, prompt in `RTL_PROMPT.md`; the rules are those of the flow with `RULE_DELTA.md` | `src/rtl/*`, `filelist.f`, `rtl.mk`, `work/rtl/PROGRESS.md` |
+| 3a | `work/build_contract.py`, never reading the RTL | `schemas/verification_contract.json`, `schemas/selected_testplan.json` |
+| 3b | Checker on the ports with hit and fail counters; `make sva-compile` | `src/sva/` |
+| 4 | Plain SystemVerilog bench and `tests/tc_NNN.svh`; `make tb-compile` | `src/tb/` |
+| 5 | `make dut-compile regression mutation JOBS=4 coverage inspection report dashboard` | `schemas/rtm.json`, `schemas/verification_report.json`, `work/gate5_dashboard.md` |
+| Import | `flow_import.py <unit> --flow-root $FTEL_RTL_ROOT`, then `--check` | `digital/logical/` or `top/logical/`, `verification/<unit>/`, `verification/flow/import.json` |
+
+- **Gate 1, 2, 3a, 3b:** ask the user, with the record and its open points. Record the answer and its date in the
+  record (`gate_status`, `approval`) and in `unit.json` (`report.gate_3a_at`, `report.gate_3b_at`).
+- **Gate 5:** only the user signs, and only by saying so explicitly. Their words go, unchanged, into
+  `work/gate5_signoff.json` (`signed_by`, `words`, `at`, `excluded`, `phase_6`). An agent never writes that file on
+  its own and never sets `signed_off` or `gate_5_approved`: `build_report.py` sets them from that file only.
+- Before the user is asked to sign, every anomaly met in Phase 5 gets one `###` item in `work/gate5_evidence.md`:
+  what happened, why it matters, the command that reproduces it, its result and its control, the conclusion with
+  a marker and a confidence. The dashboard carries its sha256.
+- A unit is a new requirement level L1: after its import it gets its own tests in `verification/testlist.yaml`
+  (`L1-<unit>-...`), and `regress.py run --tier smoke` must pass before a commit.
+
+## 3. Register file of Block No. 8
+
+```
+$PY verification/flow/csr_gen.py --check   # digital/config/ftel_dphy_rx_regmap.yaml against Tables 6-1 and 6-2
+$PY verification/flow/csr_gen.py           # generate into verification/work/csr/ and check the output
+$PY verification/flow/probe/csr_probe.py   # measure the generated file on VCS against HAS 5.3 (not a gate)
+```
+
+- Change the HAS first, then the register map; `--check` compares every register and field.
+- The generator is APB version 4; the HAS says APB version 3 without wait states. The probe lists the differences
+  (findings F1 to F9 of `PLAN_FLOW_KIT.md`, section 6), decided in Phase 0 of the unit.
+- The generated file enters `digital/logical/` with the import of Block No. 8 only. Until then it stays in
+  `verification/work/csr/`.
+
+## 4. Import
+
+- `flow_import.py <unit> --flow-root $FTEL_RTL_ROOT --sources-only` saves the sources and the work in progress in
+  `verification/<unit>/flow/` before the last gate.
+- The full import needs Gate 5 in `schemas/rtm.json`. It refuses, and writes nothing, while
+  `verification/<unit>/` holds a file it does not write, for example the work in progress of an earlier
+  `--sources-only`. Check that the import supersedes each file it lists, remove it with `git rm`, then import
+  again.
+- Every refusal writes nothing: a private token, an em or en dash, a cell of the IP edited in the root, a path of
+  the root inside a longer string of a script.
+- The import turns the simulation macro of the flow into `FTEL_SIGNOFF` (`RULE_DELTA.md` RD-13). Every flow that is
+  not a simulation must define it for the files of the flow, without switching the two clock cells to the cells
+  of the SoC library where that library is not read (`RULE_DELTA.md` section 4).
+- After the import: `flow_import.py <unit> --check`, the scans (`L0-dash`, `L0-tokens`, `L0-names`), then the smoke
+  tier.
+
+## 5. The kit itself
+
+| File | What |
+|---|---|
+| `LOCK.json`, `lock.py` | What was copied from the reference kit, how, and the proof: a copy equals its source by AST after the name map; an adapted file differs only by its recorded diff, with the reasons. `lock.py` checks it (`L0-flow-lock`) |
+| `unit.py`, `verif.mk`, `mutate.py`, `run_mutation.py`, `cov_summary.py`, `inspect_rtl.py`, `rule_check.py`, `build_report.py`, `gate5_dashboard.py`, `compare_import.py` | Generic tools of Phase 4 and 5, copied |
+| `make_root.py`, `flow_spec.py`, `flow_import.py`, `csr_gen.py` | Adapted to this repository (two HAS, two RTL targets, the cells of the IP) |
+| `probe/csr_probe.py` | The probe of the register file (section 3) |
+| `selftest/toy_e2e.py`, `selftest/toy/` | A toy unit through the whole kit on VCS, with planted faults (`L1-flow-kit`) |
+
+- `L0-flow-selftest` runs the selftest of every adapted tool.
+- After a change of a file of the kit, record only that entry of `LOCK.json`, with a reason for the change.
+- Never run `lock.py record` while the reference kit holds changes that are not committed: it records the current
+  source of every file.
+
+## 6. Mistakes already paid for
+
+- VCS exits with 0 after `$fatal`. The bench calls `exit(1)` through DPI after `$fflush`; a test passes when the
+  exit code is 0 and the log ends with "RESULT: ALL PASS".
+- Without `-noIncrComp`, VCS skips an unchanged design: the lint log is empty and the exit code 0.
+- In `verif.mk`, a variable is defined above the targets that use it.
+- Mutation:
+  - the score of a requirement is killed / (total - equivalent), and the raw score is reported too;
+  - an equivalent mutant goes into `src/verification/mutation_equivalent.json` with its class and reason (a default
+    overwritten on every branch, a value while its valid is 0, a value reloaded before it is read, a condition never
+    reached, bits cut by a cast); any other survivor is a gap of the tests;
+  - after an edit of the RTL, the ids and lines of that file move: remap by file, mutated text and line order;
+  - a survivor that loads a constant (a reset value, a clear) can hide behind the optimism of X: run it again on a
+    schema compiled with `-xprop=tmerge`.
+- The schema of the flow fixes the mutation threshold at 0.85: `unit.json` `mutation.threshold` is 0.85.
+- Every mechanical check gets a positive control, a defect planted on purpose that must be caught; a test of a
+  parameter at the ports gets a control with the parameter forced back that must fail.
+- A change of the HAS can make the specification of a unit stale: make the root again (`make_root.py --update`),
+  parse it again and refresh the sha256 of the spec in every record.
+- Coverage is a baseline only. Bits held constant by the specification are exclusions with a reason, never removed
+  from the count. Holes come from the report of the current run.
+- A root of a unit at the stage "sources" needs `src/sva/filelist_sva.f` and `src/tb/filelist_tb.f` (`+incdir+src/tb`
+  first) in its sources; a `verif.mk` of the unit that starts with the include of `verif.mk` is kept as it is.
+- The scratch of the verification side stays in `work/explore/` of the root, never where the RTL agent reads it.
+  Scratch that the evidence cites is a script and its log there, which the import copies; the rest goes into a
+  subfolder, which it does not copy.
+- The records of the root hold its paths and the names of the rule files: they enter this repository through the
+  import only, never by hand.
+- `open(p, "w").write(open(p).read() ...)` empties the file before reading it: read first, then write.
+- `git worktree prune` removes every stale worktree of the checkout of the flow, also those of other people:
+  remove only your own worktree by its path.
+
+## 7. Cost and machine
+
+- One group of phases per session: Phase 0 to 2; the RTL agent; contract, checker and bench; Phase 5.
+- Read large files by search or by range, VCS logs by their tail, mutation by its summary.
+- One heavy run per machine at a time (Phase 5, a full regression, PD synthesis). Before one, check that the
+  machine runs no other run of yours; when VCS finds no free license, wait and run again.

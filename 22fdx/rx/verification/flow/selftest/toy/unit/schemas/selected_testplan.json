@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_toy",
+    "contract_revision": "0.1",
+    "approved_at": "2026-11-28"
+  },
+  "tests": [
+    {
+      "tc_id": "TC-001",
+      "file": "src/tb/tests/tc_001.svh",
+      "title": "the enable High for 300 cycles: one wrap",
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004"
+      ]
+    },
+    {
+      "tc_id": "TC-002",
+      "file": "src/tb/tests/tc_002.svh",
+      "title": "random enable and clear for 4000 cycles, one reset while counting",
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ]
+    },
+    {
+      "tc_id": "TC-003",
+      "file": "src/tb/tests/tc_003.svh",
+      "title": "clear and enable together at 255: no wrap",
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ]
+    }
+  ]
+}

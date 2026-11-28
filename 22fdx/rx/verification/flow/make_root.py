@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+#-------------------------------------------------------------------------------
+# Copyright (c) 2026 FPT Telecom. All rights reserved.
+#
+# This source code and the associated design are the proprietary
+# and confidential information of FPT Telecom.
+# Any unauthorized use, reproduction, or disclosure is strictly prohibited.
+#-------------------------------------------------------------------------------
+# Origin          : the design-root builder of the flow kit of the reference IP of the in-house RTL flow,
+#                   adapted on 2026-11-28 by Ho Khanh Linh (linhhk26@fpt.com) to 22fdx/rx (LOCK.json, kind
+#                   adapted, with the reasons).
+#-------------------------------------------------------------------------------
+"""Design root of one unit of the RTL flow, built from 22fdx/rx (verification/flow/RUNBOOK.md, section 1).
+
+Steps, each reported on one line:
+  1. a git worktree of the flow checkout $FTEL_RTL_FLOW at its pinned commit (the one of the record of the unit in
+     verification/flow/import.json, else b786e33) on the branch dphy/<unit> (--detach: no branch), in
+     $FTEL_RTL_WORK/<unit>; the branch is never pushed;
+  2. the sources of verification/<unit>/flow/ copied into it (none for a new unit); in the text records the names
+     $FTEL_RTL_ROOT, $FTEL_RTL_RULE and $FTEL_VER_RULE that the import wrote are given back their values (the rule
+     files are found in spec_template/, so that their names never enter this repository);
+  3. for a unit already imported: the RTL from digital/logical/ or top/logical/ (the copyright that the import put
+     on top removed), the bench, the checker and the adapter from verification/<unit>/ back to src/tb, src/sva and
+     src/verification, their filelists, and the shared rule check at work/rtl/selfcheck/rule_check.py; every
+     restored file is checked by applying the rewrite of the import again: it must give the file of the repository;
+     for an imported unit and for one in progress alike, the cells of the IP that the filelist names (REUSE of the
+     import: sync, tsync, rst_sync, cg, clk_inv) are copied from digital/logical/ byte for byte, read-only, into
+     src/reuse/ (an imported unit: each equal to the sha256 of its record), and the generated files (GIVEN: the
+     register file) from digital/logical/ into src/rtl/, read-only;
+  4. the specification of the unit made again by verification/flow/flow_spec.py into spec/, compared with the
+     sha256 recorded by Phase 1;
+  5. verif.mk of the root replaced by an include of verification/flow/verif.mk when the unit has a unit.json or no
+     verif.mk of its own; a verif.mk of the unit that starts with that include is kept as copied; work/flow_env.sh
+     with the environment of the root;
+  6. the build scripts of Phase 1, 2 and 3a run again in the root (work/build_structured_spec.py,
+     work/build_config.py, work/build_contract.py), each record compared with its copy from the repository.
+
+Usage: make_root.py <unit> [--update] [--commit SHA] [--detach]
+       make_root.py selftest       planted cases on a scratch repository and a scratch flow checkout
+Environment: FTEL_RTL_FLOW (checkout of the flow), FTEL_RTL_WORK (folder of the design roots, outside this
+repository); FTEL_PYTHON or PYTHON (Python 3.12 with jsonschema and PyYAML; default: the Python of this script).
+Exit status: 0 = done, 1 = a step failed, 2 = an input is missing.
+"""
+import argparse
+import ast
+import difflib
+import glob
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import flow_import as imp                              # noqa: E402
+import flow_spec                                       # noqa: E402
+from lock import env as dot_env                        # noqa: E402  (environment, else verification/.env)
+
+DEFAULT_COMMIT = "b786e33"
+TOKENS = ("$FTEL_RTL_ROOT", "$FTEL_RTL_RULE", "$FTEL_VER_RULE")
+BUILD_1_2 = ["work/build_structured_spec.py", "work/build_config.py"]
+BUILD_3A = "work/build_contract.py"
+STUB = """#-------------------------------------------------------------------------------
+# verif.mk of a design root, written by verification/flow/make_root.py: the shared recipes of 22fdx/rx.
+#-------------------------------------------------------------------------------
+ifneq ($(wildcard $(ROOT)/unit.json),)
+ifneq ($(wildcard $(DPHY_RX_ROOT)/verification/flow/verif.mk),)
+include $(DPHY_RX_ROOT)/verification/flow/verif.mk
+else
+$(warning verification targets off: DPHY_RX_ROOT=$(DPHY_RX_ROOT) is not 22fdx/rx; source work/flow_env.sh)
+endif
+endif
+"""
+fail = imp.fail
+Stop = imp.Stop
+
+
+def say(step, text):
+    print(f"make_root: {step}: {text}", flush=True)
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+def sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def os_used_before_import(path):
+    tree = ast.parse(open(path, encoding="utf-8").read())
+    imp_line = min((n.lineno for n in tree.body if isinstance(n, ast.Import) and any(a.name == "os" for a in n.names)),
+                   default=None)
+    use = min((n.lineno for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "os"), default=None)
+    return use is not None and (imp_line is None or use < imp_line)
+
+
+def copy_sources(src_dir, root):
+    copied = []
+    if not os.path.isdir(src_dir):
+        return copied
+    for dirpath, dirs, files in os.walk(src_dir):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for f in files:
+            rel = os.path.relpath(os.path.join(dirpath, f), src_dir)
+            dst = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(dirpath, f), dst)
+            copied.append(rel)
+    return sorted(copied)
+
+
+def give_back(root, copied, values):
+    n_files = 0
+    for rel in copied:
+        p = os.path.join(root, rel)
+        if rel.endswith(".py"):
+            continue
+        try:
+            t = open(p, encoding="utf-8").read()
+        except UnicodeDecodeError:
+            continue
+        new = t
+        for k in TOKENS:
+            new = new.replace(k, values[k])
+        if new != t:
+            open(p, "w", encoding="utf-8").write(new)
+            n_files += 1
+    return n_files
+
+
+def read_only_copy(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if os.path.exists(dst):
+        os.chmod(dst, 0o644)
+    shutil.copyfile(src, dst)
+    os.chmod(dst, 0o444)
+
+
+def give_cells(root, names, rec=None):
+    """Cells of the IP into src/reuse/ and generated files into src/rtl/, byte for byte from digital/logical/."""
+    bad, out = [], []
+    for n in names:
+        src = os.path.join(imp.REPO, "digital", "logical", n)
+        if n in imp.REUSE:
+            if rec is not None and sha(open(src, encoding="utf-8").read()) != rec.get("reuse", {}).get(n[:-3]):
+                bad.append(f"digital/logical/{n} (cell of the IP, changed since the import)")
+            read_only_copy(src, os.path.join(root, imp.REUSE_DIR, n))
+            out.append(f"{imp.REUSE_DIR}/{n}")
+        elif n in imp.GIVEN:
+            read_only_copy(src, os.path.join(root, "src", "rtl", n))
+            out.append(f"src/rtl/{n}")
+    return out, bad
+
+
+def restore(unit, rec, root, u):
+    """RTL, bench, checker and adapter of an imported unit back at their places in the design root."""
+    files, target = rec["files"], rec["target"]
+    flist = os.path.join(imp.REPO, target, "logical", f"filelist_{unit}.f")
+    names = [os.path.basename(ln.strip()) for ln in open(flist) if ln.strip() and not ln.startswith("//")]
+    bad, out = [], []
+    os.makedirs(os.path.join(root, "src", "rtl"), exist_ok=True)
+    for n in names:
+        key = f"{target}/logical/{n}"
+        t = open(os.path.join(imp.REPO, key), encoding="utf-8").read()
+        flow = t[len(imp.COPYRIGHT):] if t.startswith(imp.COPYRIGHT) else t
+        if sha(imp.rewrite(flow, True)) != files.get(key):
+            bad.append(key)
+        open(os.path.join(root, "src", "rtl", n), "w", encoding="utf-8").write(flow)
+        out.append(f"src/rtl/{n}")
+    reuse = [f"{m}.sv" for m in rec.get("reuse", {})]
+    given = list(rec.get("given", []))
+    got, cell_bad = give_cells(root, reuse + given, rec)
+    out += got
+    bad += cell_bad
+    open(os.path.join(root, "src", "rtl", "filelist.f"), "w").write(
+        "".join(f"{imp.REUSE_DIR}/{n}\n" for n in reuse) + "".join(f"src/rtl/{n}\n" for n in given + names))
+    sva = {os.path.basename(p): p for p in (u["sva_files"] if u else [])}
+    pre = f"verification/{unit}/"
+    for key in sorted(files):
+        if not key.startswith(pre) or key.startswith(pre + "flow/"):
+            continue
+        rel = key[len(pre):]
+        if rel == "dut_adapter.sv":
+            dst = "src/verification/dut_adapter.sv"
+        elif rel in sva or (not u and rel.endswith("_sva.sv")):
+            dst = sva.get(rel, f"src/sva/{rel}")
+        else:
+            dst = f"src/tb/{rel}"
+        t = open(os.path.join(imp.REPO, key), encoding="utf-8").read()
+        if sha(imp.rewrite(t, False)) != files[key]:
+            bad.append(key)
+        os.makedirs(os.path.dirname(os.path.join(root, dst)), exist_ok=True)
+        open(os.path.join(root, dst), "w", encoding="utf-8").write(t)
+        out.append(dst)
+    lists = {"src/sva/filelist_sva.f": "".join(f"{p}\n" for p in sorted(o for o in out if o.startswith("src/sva/"))),
+             "src/tb/filelist_tb.f": "+incdir+src/tb\n" + "".join(
+                 f"{p}\n" for p in sorted(o for o in out if o.startswith("src/tb/") and o.endswith(".sv")
+                                          and o.count("/") == 2))}
+    for p, text in lists.items():
+        os.makedirs(os.path.dirname(os.path.join(root, p)), exist_ok=True)
+        open(os.path.join(root, p), "w").write(text)
+    rc = os.path.join(root, "work", "rtl", "selfcheck", "rule_check.py")
+    os.makedirs(os.path.dirname(rc), exist_ok=True)
+    shutil.copyfile(os.path.join(HERE, "rule_check.py"), rc)
+    return out + list(lists) + ["work/rtl/selfcheck/rule_check.py"], bad
+
+
+def run_builder(py, root, rel, env):
+    path = os.path.join(root, rel)
+    note = " (NOTE: the script uses os before it imports it; run with os given)" if os_used_before_import(path) else ""
+    code = ("import os, runpy, sys; p = sys.argv[1]; sys.argv = [p]; "
+            "runpy.run_path(p, init_globals={'os': os}, run_name='__main__')")
+    p = run([py, "-I", "-c", code, path], cwd=root, env=env)
+    last = (p.stdout.strip().splitlines() or [""])[-1]
+    if p.returncode:
+        fail(f"{rel}: exit {p.returncode}\n{p.stdout[-1500:]}{p.stderr[-1500:]}")
+    say("build", f"{rel}: {last[:160]}{note}")
+
+
+def build_root(unit, update=False, commit=None, detach=False, flow=None, work=None, py=None):
+    flow = flow or dot_env("FTEL_RTL_FLOW")
+    work = work or dot_env("FTEL_RTL_WORK")
+    if not flow or not work:
+        fail("set FTEL_RTL_FLOW (checkout of the flow) and FTEL_RTL_WORK (folder of the design roots)", 2)
+    flow, work = os.path.abspath(os.path.expanduser(flow)), os.path.abspath(os.path.expanduser(work))
+    if os.path.commonpath([work, imp.REPO]) == imp.REPO:
+        fail(f"FTEL_RTL_WORK={work} is inside this repository: choose a folder outside it", 2)
+    src_dir = os.path.join(imp.REPO, "verification", unit, "flow")
+    py = py or dot_env("FTEL_PYTHON") or os.environ.get("PYTHON") or sys.executable
+    p = run([py, "-c", "import sys, jsonschema, yaml; assert sys.version_info >= (3, 12)"])
+    if p.returncode:
+        fail(f"PYTHON={py} needs Python 3.12 with jsonschema and PyYAML (verification/README.md, Setup)", 2)
+    records = json.load(open(imp.record_path())) if os.path.isfile(imp.record_path()) else {}
+    rec = records.get(unit)
+    commit = commit or (rec or {}).get("flow_commit") or DEFAULT_COMMIT
+    if run(["git", "-C", flow, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}"]).returncode:
+        fail(f"commit {commit} not found in FTEL_RTL_FLOW={flow}", 2)
+    unit_json = os.path.join(src_dir, "unit.json")
+    u = None
+    if os.path.isfile(unit_json):
+        import unit as unit_mod
+        u = unit_mod.load(unit_json)
+
+    root = os.path.join(work, unit)
+    if os.path.exists(root):
+        if not update:
+            fail(f"{root} exists: give --update to copy the sources again, or remove it first with "
+                 f"git -C $FTEL_RTL_FLOW worktree remove --force {root} (and git branch -D dphy/{unit})", 2)
+        say("worktree", f"{root} kept (--update)")
+    else:
+        os.makedirs(work, exist_ok=True)
+        cmd = ["git", "-C", flow, "worktree", "add"] + (["--detach", root] if detach else [root, "-b", f"dphy/{unit}"])
+        p = run(cmd + [commit])
+        if p.returncode:
+            fail(f"git worktree add: {p.stderr.strip()}")
+        say("worktree", f"{root} {'detached' if detach else f'on dphy/{unit}'} at {commit}")
+    head = run(["git", "-C", root, "rev-parse", "--short", "HEAD"]).stdout.strip()
+    rules = {}
+    for var, pat in (("$FTEL_RTL_RULE", "*_RTL_Design_Rule.md"), ("$FTEL_VER_RULE", "*_Verification_Rule.md")):
+        hits = glob.glob(os.path.join(root, "spec_template", pat))
+        if len(hits) != 1:
+            fail(f"spec_template/{pat}: {len(hits)} files in the flow at {head}, expected 1", 2)
+        rules[var] = os.path.relpath(hits[0], root)
+    values = dict(rules, **{"$FTEL_RTL_ROOT": root})
+
+    copied = copy_sources(src_dir, root)
+    n = give_back(root, copied, values)
+    say("sources", f"{len(copied)} files of verification/{unit}/flow/ copied"
+        + (f"; paths of the flow given back in {n} of them" if copied else " (a new unit)"))
+
+    if rec and rec.get("stage") == "imported":
+        out, bad = restore(unit, rec, root, u)
+        if bad:
+            fail(f"restored files that the import would not write again identically: {bad}")
+        say("restore", f"{len(out)} files from {rec['target']}/logical/ and verification/{unit}/ (rewrite of the "
+            "import checked on every one)")
+    else:
+        wip = os.path.join(root, "src", "rtl", "filelist.f")
+        listed = [os.path.basename(x) for x in open(wip).read().split()] if os.path.isfile(wip) else []
+        got, _ = give_cells(root, [n for n in imp.REUSE + imp.GIVEN if n in listed])
+        if got:
+            say("given", f"{', '.join(got)} from digital/logical/, byte for byte, read-only")
+
+    folder, path = flow_spec.find_block(unit) if imp.REPO == flow_spec.RX else scratch_block(unit)
+    try:
+        header, text, figs, _, _ = flow_spec.build(unit, folder, path)
+    except flow_spec.Fail as exc:
+        fail(f"flow_spec.py {unit}: {exc}")
+    os.makedirs(os.path.join(root, "spec", "figures"), exist_ok=True)
+    spec_name = f"{flow_spec.PREFIX}_{unit}_spec.md"
+    open(os.path.join(root, "spec", spec_name), "w", encoding="utf-8").write(header + text)
+    for f in figs:
+        shutil.copyfile(os.path.join(folder, "figures", f), os.path.join(root, "spec", "figures", f))
+    body = sha(text)
+    ss_path = os.path.join(root, "schemas", "structured_spec.json")
+    old = json.load(open(ss_path))["source_spec"].get("sha256_body") if os.path.isfile(ss_path) else None
+    say("spec", f"spec/{spec_name} written; body sha256 {body[:16]} "
+        + ("equal to the record of Phase 1" if body == old else
+           f"not the record of Phase 1 ({str(old)[:16]}): Phase 1 parses it again below" if old else
+           "(no record of Phase 1 yet)"))
+
+    own = os.path.join(src_dir, "verif.mk")
+    has_verif = os.path.isfile(own)
+    extends = has_verif and open(own, encoding="utf-8").read().startswith(STUB)
+    if extends:
+        say("verif.mk", f"include of verification/flow/verif.mk and the targets of {unit} alone")
+    elif u or not has_verif:
+        open(os.path.join(root, "verif.mk"), "w").write(STUB)
+        say("verif.mk", "include of verification/flow/verif.mk" + ("" if u else " (active once unit.json is in the root)"))
+    env_sh = os.path.join(root, "work", "flow_env.sh")
+    os.makedirs(os.path.dirname(env_sh), exist_ok=True)
+    env_vals = {"FTEL_RTL_ROOT": root, "FTEL_RTL_RULE": rules["$FTEL_RTL_RULE"],
+                "FTEL_VER_RULE": rules["$FTEL_VER_RULE"], "DPHY_RX_ROOT": imp.REPO,
+                "DPHY_RX_PATH": os.path.join(imp.REPO, "digital"), "PYTHON": py}
+    open(env_sh, "w").write(f"# Environment of the design root of {unit}, written by verification/flow/make_root.py\n"
+                            + "".join(f"export {k}={v}\n" for k, v in env_vals.items()))
+    env = dict(os.environ, **env_vals)
+
+    before = {os.path.basename(p): open(p, encoding="utf-8").read()
+              for p in glob.glob(os.path.join(root, "schemas", "*.json"))}
+    for rel in BUILD_1_2 + [BUILD_3A]:
+        if os.path.isfile(os.path.join(root, rel)):
+            run_builder(py, root, rel, env)
+    changed = []
+    for name, text_ in sorted(before.items()):
+        now = open(os.path.join(root, "schemas", name), encoding="utf-8").read()
+        if now == text_:
+            say("records", f"schemas/{name}: identical to the record of the repository")
+        else:
+            diff = [ln for ln in difflib.unified_diff(text_.splitlines(), now.splitlines(), lineterm="", n=0)
+                    if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
+            changed.append(name)
+            say("records", f"schemas/{name}: rebuilt, {len(diff)} lines differ from the record of the repository")
+            for ln in diff[:6]:
+                print(f"    {ln[:150]}")
+    print(f"PASS design root of {unit}: {root} (flow {head})")
+    print(f"next:  cd {root} && source work/flow_env.sh && bash -lc 'make help'")
+    return root, changed
+
+
+SCRATCH_BLOCKS = {}
+
+
+def scratch_block(unit):
+    """The HAS folder and block file of a unit in a scratch repository (selftest, toy unit)."""
+    folder = os.path.join(imp.REPO, "digital", "doc")
+    return folder, os.path.join(folder, "blocks", f"{flow_spec.PREFIX}_{unit}.md")
+
+
+def selftest():
+    ok = True
+
+    def expect(what, cond):
+        nonlocal ok
+        print(f"  {'ok  ' if cond else 'FAIL'} {what}")
+        ok &= bool(cond)
+
+    def attempt(fn, *a, **k):
+        try:
+            return fn(*a, **k), None
+        except Stop as e:
+            return None, str(e)
+
+    keep = imp.REPO
+    try:
+        with tempfile.TemporaryDirectory() as t:
+            flow = os.path.join(t, "flow")
+            os.makedirs(os.path.join(flow, "spec_template"))
+            open(os.path.join(flow, "spec_template", "X_RTL_Design_Rule.md"), "w").write("rules\n")
+            open(os.path.join(flow, "spec_template", "X_Verification_Rule.md"), "w").write("rules\n")
+            g = lambda *a: run(["git", "-C", flow, *a])
+            g("init", "-q")
+            g("add", "-A")
+            g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "flow")
+            fc = g("rev-parse", "--short", "HEAD").stdout.strip()
+            # scratch repository: the toy unit of flow_import (an imported unit) and the HAS of flow_spec
+            repo, root0 = imp.scratch(t, gate5=True)
+            imp.REPO = repo
+            doc = os.path.join(repo, "digital", "doc")
+            os.makedirs(os.path.join(doc, "figures"), exist_ok=True)
+            open(os.path.join(doc, "spec.md"), "w").write(flow_spec.SELF_SPEC)
+            open(os.path.join(doc, "doc_kit.yaml"), "w").write("ids: []\n")
+            open(os.path.join(doc, "blocks", f"{flow_spec.PREFIX}_toy.md"), "w").write(
+                flow_spec.SELF_BLOCK.replace("block: regs", "block: toy"))
+            open(os.path.join(doc, "blocks", f"{flow_spec.PREFIX}_regs.md"), "w").write(flow_spec.SELF_BLOCK)
+            work = os.path.join(t, "work")
+            r, e = attempt(build_root, "regs", flow=flow, work=work, commit=fc, detach=True)
+            if e and "needs Python" in e:
+                print(f"  FAIL {e}")
+                return False
+            expect("a new unit: detached worktree, spec written, verif.mk stub", e is None and os.path.isfile(
+                os.path.join(work, "regs", "spec", f"{flow_spec.PREFIX}_regs_spec.md"))
+                and open(os.path.join(work, "regs", "verif.mk")).read() == STUB)
+            env = open(os.path.join(work, "regs", "work", "flow_env.sh")).read()
+            expect("flow_env.sh names the root, the rule files and DPHY_RX_ROOT",
+                   "FTEL_RTL_RULE=spec_template/X_RTL_Design_Rule.md" in env and f"DPHY_RX_ROOT={repo}" in env)
+            r, e = attempt(build_root, "regs", flow=flow, work=work, commit=fc, detach=True)
+            expect("a root that exists is refused without --update", e and "exists" in e)
+            r, e = attempt(build_root, "regs", flow=flow, work=os.path.join(repo, "w"), commit=fc, detach=True)
+            expect("FTEL_RTL_WORK inside the repository is refused", e and "inside this repository" in e)
+            open(os.path.join(root0, "work", "build_contract.py"), "w").write('print("built")\n')
+            imp.do_import("toy", root0, None)
+            r, e = attempt(build_root, "toy", flow=flow, work=work, commit=fc, detach=True)
+            rt = os.path.join(work, "toy")
+            restored = open(os.path.join(rt, "src", "rtl", "m_ftel_dphy_rx_toy.sv")).read() if e is None else ""
+            expect("an imported unit is restored: the RTL of the root again, the copyright removed",
+                   e is None and restored == imp.rewrite(open(os.path.join(root0, "src", "rtl",
+                                                               "m_ftel_dphy_rx_toy.sv")).read(), False))
+            cell = os.path.join(rt, "src", "reuse", "m_ftel_dphy_rx_sync.sv")
+            expect("the cell of the IP is given read-only into src/reuse/ and listed first",
+                   os.path.isfile(cell) and not os.access(cell, os.W_OK)
+                   and open(os.path.join(rt, "src", "rtl", "filelist.f")).read().split()[0] == "src/reuse/m_ftel_dphy_rx_sync.sv")
+            run(["git", "-C", flow, "worktree", "remove", "--force", rt])
+            p = os.path.join(repo, "digital", "logical", "m_ftel_dphy_rx_toy.sv")
+            keep_rtl = open(p).read()
+            open(p, "a").write("// edited in the repository\n")
+            r, e = attempt(build_root, "toy", flow=flow, work=work, commit=fc, detach=True)
+            expect("an imported RTL file edited in the repository stops the restore", e and "identically" in e)
+            open(p, "w").write(keep_rtl)
+            run(["git", "-C", flow, "worktree", "remove", "--force", rt])
+            c = os.path.join(repo, "digital", "logical", "m_ftel_dphy_rx_sync.sv")
+            open(c, "a").write("// changed cell\n")
+            r, e = attempt(build_root, "toy", flow=flow, work=work, commit=fc, detach=True)
+            expect("a cell of the IP changed since the import stops the restore", e and "cell of the IP" in e)
+            for w in glob.glob(os.path.join(work, "*")):
+                run(["git", "-C", flow, "worktree", "remove", "--force", w])
+            left = run(["git", "-C", flow, "worktree", "list"]).stdout.strip().splitlines()
+            branches = run(["git", "-C", flow, "branch", "--list", "dphy/*"]).stdout.strip()
+            expect("the scratch flow keeps no worktree and no branch of the selftest", len(left) == 1 and not branches)
+    finally:
+        imp.REPO = keep
+    print(f"SELFTEST: {'PASS' if ok else 'FAIL'}")
+    return ok
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("unit")
+    ap.add_argument("--update", action="store_true", help="the design root exists: copy and build again")
+    ap.add_argument("--commit", help="commit of the flow (default: the record of the unit, else b786e33)")
+    ap.add_argument("--detach", action="store_true", help="a worktree without branch (selftest, toy unit)")
+    ap.add_argument("--repo", help="another copy of 22fdx/rx (toy unit)")
+    a = ap.parse_args()
+    if a.unit == "selftest":
+        sys.exit(0 if selftest() else 1)
+    if a.repo:
+        imp.REPO = os.path.abspath(a.repo)
+    try:
+        build_root(a.unit, a.update, a.commit, a.detach)
+    except Stop as e:
+        print(f"FAIL {e}")
+        sys.exit(e.code)
+
+
+if __name__ == "__main__":
+    main()

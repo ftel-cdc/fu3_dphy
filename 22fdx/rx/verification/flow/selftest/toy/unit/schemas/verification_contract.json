@@ -1,0 +1,234 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_toy",
+    "contract_revision": "0.1",
+    "spec_revision": "0.1",
+    "config_revision": "0.1",
+    "status": "approved"
+  },
+  "golden_sources": [
+    {
+      "kind": "design_spec",
+      "document": "spec/ftel_dphy_rx_toy_spec.md",
+      "revision": "0.1",
+      "clauses": [
+        "Part 2",
+        "Part 3",
+        "Part 5"
+      ],
+      "errata": [],
+      "profile": null,
+      "sha256": "7da4a5a0387389438be5c4db8f0684963f898a9f067d6ebdb19e25271f8965e9"
+    }
+  ],
+  "interface_contract": {
+    "interface_name": "toy_dut",
+    "description": "the ports of m_ftel_dphy_rx_toy",
+    "clocks_resets": [
+      {
+        "name": "i_clk",
+        "role": "clock",
+        "polarity": null,
+        "sources": [
+          "Table 5-1"
+        ]
+      },
+      {
+        "name": "i_rst_n",
+        "role": "reset",
+        "polarity": "active_low",
+        "sources": [
+          "Table 5-1"
+        ]
+      }
+    ],
+    "signals": [
+      {
+        "name": "i_en",
+        "direction": "input",
+        "width": "1",
+        "protocol_role": null,
+        "sources": [
+          "Table 5-1"
+        ]
+      },
+      {
+        "name": "i_clr",
+        "direction": "input",
+        "width": "1",
+        "protocol_role": null,
+        "sources": [
+          "Table 5-1"
+        ]
+      },
+      {
+        "name": "o_count",
+        "direction": "output",
+        "width": "8",
+        "protocol_role": null,
+        "sources": [
+          "Table 5-1"
+        ]
+      },
+      {
+        "name": "o_wrap",
+        "direction": "output",
+        "width": "1",
+        "protocol_role": null,
+        "sources": [
+          "Table 5-1"
+        ]
+      }
+    ],
+    "parameters": []
+  },
+  "requirements": [
+    {
+      "req_id": "REQ-001",
+      "sources": [
+        "spec/ftel_dphy_rx_toy_spec.md, Table A-1, Q1"
+      ],
+      "preconditions": [
+        "i_rst_n released after at least one rising edge of i_clk"
+      ],
+      "stimulus": [
+        "the enable High for 300 cycles: one wrap",
+        "random enable and clear for 4000 cycles, one reset while counting"
+      ],
+      "observable_behavior": "o_count is 0 and o_wrap Low while i_rst_n is Low and after its release",
+      "timing": "at the rising edges of i_clk",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "property_ids": [
+        "SVA-001"
+      ],
+      "coverage_points": [
+        "COVBIN reset while the count is not 0"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-002",
+      "sources": [
+        "spec/ftel_dphy_rx_toy_spec.md, Table A-1, Q2"
+      ],
+      "preconditions": [
+        "i_rst_n released after at least one rising edge of i_clk"
+      ],
+      "stimulus": [
+        "the enable High for 300 cycles: one wrap",
+        "random enable and clear for 4000 cycles, one reset while counting"
+      ],
+      "observable_behavior": "o_count adds i_en of three rising edges before, modulo 256, when i_clr was Low",
+      "timing": "at the rising edges of i_clk",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "property_ids": [
+        "SVA-002"
+      ],
+      "coverage_points": [
+        "COVBIN wrap after 255"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-003",
+      "sources": [
+        "spec/ftel_dphy_rx_toy_spec.md, Table A-1, Q3"
+      ],
+      "preconditions": [
+        "i_rst_n released after at least one rising edge of i_clk"
+      ],
+      "stimulus": [
+        "random enable and clear for 4000 cycles, one reset while counting",
+        "clear and enable together at 255: no wrap"
+      ],
+      "observable_behavior": "o_count is 0 and o_wrap Low one edge after i_clr High",
+      "timing": "at the rising edges of i_clk",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-002",
+        "TC-003"
+      ],
+      "property_ids": [
+        "SVA-003"
+      ],
+      "coverage_points": [
+        "COVBIN clear with the enable High",
+        "COVBIN clear at 255"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-004",
+      "sources": [
+        "spec/ftel_dphy_rx_toy_spec.md, Table A-1, Q4"
+      ],
+      "preconditions": [
+        "i_rst_n released after at least one rising edge of i_clk"
+      ],
+      "stimulus": [
+        "the enable High for 300 cycles: one wrap",
+        "random enable and clear for 4000 cycles, one reset while counting",
+        "clear and enable together at 255: no wrap"
+      ],
+      "observable_behavior": "o_wrap High for one cycle exactly after a count from 255 to 0",
+      "timing": "at the rising edges of i_clk",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "coverage_points": [
+        "COVBIN wrap after 255",
+        "COVBIN clear at 255"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-005",
+      "sources": [
+        "spec/ftel_dphy_rx_toy_spec.md, Table A-1, Q5"
+      ],
+      "preconditions": [
+        "i_rst_n released after at least one rising edge of i_clk"
+      ],
+      "stimulus": [
+        "none: checked on the RTL text"
+      ],
+      "observable_behavior": "every output driven by a flip-flop of i_clk with the asynchronous reset i_rst_n",
+      "timing": null,
+      "error_recovery": [],
+      "test_ids": [],
+      "property_ids": [],
+      "coverage_points": [],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": "inspection: verification/flow/inspect_rtl.py, checks of unit.json"
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "approved_at": "2026-11-28",
+    "decision_note": "toy unit: recorded by verification/flow/selftest/toy_e2e.py"
+  }
+}

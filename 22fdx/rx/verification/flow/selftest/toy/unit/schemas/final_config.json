@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_toy",
+    "spec_revision": "0.1",
+    "phase": 2,
+    "gate_status": "approved",
+    "gate_2_approved": true
+  },
+  "parameters": {},
+  "constraints": {},
+  "style_constraints": {
+    "source_file": "$FTEL_RTL_RULE",
+    "source_kind": "repository_default",
+    "lint_rules": [
+      {
+        "id": "RULES-V2",
+        "source": "default_rule_file",
+        "rule": "every rule of the RTL design rule file of the flow"
+      }
+    ]
+  },
+  "feature_matrix": {
+    "F1": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [],
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ]
+    }
+  }
+}

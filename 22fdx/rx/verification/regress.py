@@ -66,7 +66,7 @@ TEST_KEYS = {'id', 'level', 'tiers', 'what', 'cwd', 'cmd', 'minutes', 'pass', 'n
              'timeout_min', 'notes'}
 REQUIRED = ('id', 'level', 'tiers', 'what', 'cwd', 'cmd', 'minutes')
 PASS_KEYS = {'exit', 'expect', 'reject'}
-NEED_KEYS = {'tools', 'env', 'paths'}
+NEED_KEYS = {'tools', 'env', 'paths', 'python'}
 ID_RE = re.compile(r'^L[0-4]-[A-Za-z0-9][A-Za-z0-9_.-]*$')
 REQ_RE = re.compile(r'^REQ-\d{3}$')
 STATUSES = ('PASS', 'FAIL', 'TIMEOUT', 'BLOCKED', 'N/A')
@@ -202,6 +202,7 @@ class Needs:
 
     def __init__(self, env, root, ctx):
         self.env, self.root, self.ctx, self.tools = env, root, ctx, {}
+        self.modules = {}
 
     def tool(self, name):
         if name not in self.tools:
@@ -209,10 +210,18 @@ class Needs:
             self.tools[name] = r.returncode == 0
         return self.tools[name]
 
+    def module(self, name):
+        """Whether the Python of this runner, which the tests call as python3, imports the module."""
+        if name not in self.modules:
+            r = subprocess.run([sys.executable, '-c', f'import {name}'], capture_output=True)
+            self.modules[name] = r.returncode == 0
+        return self.modules[name]
+
     def missing(self, t):
         n = t.get('needs', {})
         miss = [f'tool {x}' for x in n.get('tools', []) if not self.tool(x)]
         miss += [f'variable {x}' for x in n.get('env', []) if not self.env.get(x)]
+        miss += [f'python module {x}' for x in n.get('python', []) if not self.module(x)]
         for p in n.get('paths', []):
             q = os.path.expandvars(os.path.expanduser(p))
             if '$' in q or not os.path.exists(os.path.join(self.root, q)):
@@ -580,6 +589,8 @@ def selftest():
             mk('L0-tool', 'true', needs={'tools': ['no_such_tool_regress']}),
             mk('L0-var', 'true', needs={'env': ['REGRESS_SELFTEST_UNSET']}),
             mk('L0-varset', 'test "$REGRESS_SELFTEST_SET" = 1', needs={'env': ['REGRESS_SELFTEST_SET']}),
+            mk('L0-pymod', 'true', needs={'python': ['no_such_module_regress']}),
+            mk('L0-pymodok', 'true', needs={'python': ['json']}),
             mk('L0-blocked', 'true', after=['L0-exit']),
             mk('L0-chained', 'true', after=['L0-pass']),
             mk('L0-slow', 'sleep 30', timeout_min=0.04),
@@ -599,7 +610,7 @@ def selftest():
         info = json.load(open(os.path.join(work, 'latest-smoke', 'summary.json')))
         st = {r['id']: r['status'] for r in info['tests']}
         want = {'L0-pass': 'PASS', 'L0-exit': 'FAIL', 'L0-planted': 'FAIL', 'L0-noexpect': 'FAIL', 'L0-tool': 'N/A',
-                'L0-var': 'N/A', 'L0-varset': 'PASS', 'L0-blocked': 'BLOCKED', 'L0-chained': 'PASS',
+                'L0-var': 'N/A', 'L0-varset': 'PASS', 'L0-pymod': 'N/A', 'L0-pymodok': 'PASS', 'L0-blocked': 'BLOCKED', 'L0-chained': 'PASS',
                 'L0-slow': 'TIMEOUT', 'L0-base': 'N/A', 'L0-sx': 'PASS', 'L0-sy': 'PASS', 'L0-python': 'PASS'}
         for k, v in want.items():
             check(st.get(k) == v, f'{k}: {st.get(k)} (expected {v})')
