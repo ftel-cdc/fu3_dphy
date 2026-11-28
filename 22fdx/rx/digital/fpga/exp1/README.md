@@ -282,6 +282,13 @@ Cả hai lần: 0 khác, 0 run chưa chạy lại; evidence 9/9; evselftest PASS
 Hai bản lưu `_pre_rename` và `_pre_signoff` đã được xoá ngày 2026-11-05, sau phép so: output của chúng trùng output
 hiện tại, ngoài tên module và dòng `sources`.
 
+**Lần chạy 2026-11-27 (không đổi chức năng).** Tên module về lại tiền tố `m_ftel_`, define sign-off là `FTEL_SIGNOFF`
+([`../../../verification/PLAN_RENAME_FTEL.md`](../../../verification/PLAN_RENAME_FTEL.md)).
+Cả bộ TN1 chạy lại một lần qua `verification/regress.py` (tier full, run `20261127-200103-full-p2`), build lại từ
+đầu, và được so với `fpga/work/exp1/_base_p1/`, bản copy của lần chạy cuối của 2026-11-04: 407 run, 2442 file, 0 khác
+ở mọi cột kể cả `stopstate_x`, bỏ dòng `sources`. Output của TN1 không ghi tên module, nên phép so không cần
+`--subst`. Evidence 9/9; evselftest PASS.
+
 ## 7. Kiểm chứng: vì sao tin được kết quả
 
 Kết quả chỉ đáng tin khi trả lời được sáu câu hỏi dưới đây, mỗi lớp kiểm một câu.
@@ -297,7 +304,7 @@ python3 fpga/exp1/tn1_evidence.py          # mỗi check một dòng PASS/FAIL, 
 Kết quả ngày 2026-10-20: **EVIDENCE: PASS (8/8 checks)**. Ngày 2026-10-26, trên lần chạy lại trong fu3_dphy với
 timing ở PPI: **EVIDENCE: PASS (8/8 checks)**. Ngày 2026-11-03, trên RTL của HAS v0.17: **EVIDENCE: PASS (9/9
 checks)**, thêm check `lowgap`. Ngày 2026-11-04, sau mỗi lần chạy lại ở §6: **EVIDENCE: PASS (9/9 checks)**, cùng số
-với cột 2026-11-03; riêng mã băm `sources` đổi theo nguồn.
+với cột 2026-11-03; riêng mã băm `sources` đổi theo nguồn. Ngày 2026-11-27, sau lần chạy lại ở §6: như 2026-11-04.
 
 | Check | Kiểm gì | 2026-10-20 | 2026-10-26 | 2026-11-03 |
 |---|---|---|---|---|
@@ -454,7 +461,7 @@ Script kiểm chứng cũng phải biết báo FAIL. Các phép thử ngày 2026
 | NEG-drain PASS trong `check.txt` | `runs` | đúng |
 
 Kết quả: `evselftest: PASS` (1 ca sạch, 15 lỗi), 3 s. Ngày 2026-11-03: `evselftest: PASS` (1 ca sạch, 18 lỗi), 6 s.
-Ngày 2026-11-04, sau mỗi lần chạy lại: như 2026-11-03.
+Ngày 2026-11-04, sau mỗi lần chạy lại, và ngày 2026-11-27: như 2026-11-03.
 
 ### 7.8 Giới hạn của phần kiểm chứng
 

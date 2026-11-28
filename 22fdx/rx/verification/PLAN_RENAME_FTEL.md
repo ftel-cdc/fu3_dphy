@@ -132,3 +132,29 @@
 
 - **HIGH:** phạm vi, các sự kiện của fu3, cách làm (theo lần 04/11, có các cổng).
 - **MED:** công làm runner PD (flow đã đổi từ 06/11); số REQ phải resync.
+
+## 8. Kết quả (2026-11-27)
+
+| Bước | Kết quả |
+|---|---|
+| S0 | Plan chép vào repo; quét token 0, dash 0 |
+| S1 | • `name_scan.py` selftest PASS; runner `pd/run_pd.sh` chạy được trên flow fu3 `6df31da`.<br>• DC của mình trước khi đổi tên: 4 góc, 0 lỗi, bản chép ở `digital/syn/work/_pre_p2/`.<br>• Mốc trước, flow PD trên tên cũ: DC còn 8 cell generic (hai cell clock ở dạng hành vi: 4 `GTECH_*` cổng, 2 `GTECH_BUF`, 1 `SELECT_OP`, 1 `**SEQGEN**`), 0 `LINT-61`, diện tích 5873,96 µm²; LEC không link được netlist. Plan dự kiến `LINT-61` > 0: thực tế lỗi hiện ra ở số cell generic, runner đếm cả hai |
+| S2 | Dry run 940 token, 864 dòng, 83 file, 25 file đổi tên; danh sách giữ lại được duyệt ngày 2026-11-27. Sau khi ghi: `name_scan` 0 hit, `git status` 25 rename, `readlink sdc/constraint.sdc` = `m_ftel_dphy_rx_wrap.sdc` |
+| S3 | `config_pkg` sinh lại; HAS v0.20 (không đổi kỹ thuật); HAS RX top v0.2, `RX_MACRO_PINS.md` 0.2; req P1 resync REQ-302 và REQ-395, P2 và P3a có state. Smoke PASS 24/24 (`20261127-193852-smoke-p2`). `req/rtm.json` trùng bản HEAD ngoài tên và mã băm file. docx XSD PASS (digital, top) |
+| S4 | • DC của mình: 4 netlist trùng `_pre_p2` sau khi thay tên, bỏ ngày và khoảng trắng ở chỗ ngắt dòng (tên dài hơn một ký tự nên DC ngắt dòng khác); 72 output chữ khác trùng, ngoài thời gian chạy trong `qor.rpt`.<br>• Flow PD trên tên mới: DC 0 cell generic, 0 `LINT-61`, hai cell clock của lib fu3 có trong netlist; diện tích 5876,12 µm²; slack in2reg 44,67, reg2icg 710,57, reg2out 2129,30, reg2reg 227,79 ps; 0 vi phạm. LEC SUCCEEDED: 2854 điểm đạt, 0 hỏng; 40 điểm unmatched đều là latch clock gate do DC chèn |
+| S5 | Full (`20261127-200103-full-p2`, 20:01 tới 23:22) PASS 45/45. 507/507 run giống `_base_p1` từng byte: TN1 và TN2a không cần thay tên; TN2b 449 file sau `--subst m_fpt_=m_ftel_`, không có nó thì đúng 31 file `tb.txt` khác một dòng, dòng ghi tên khối chỉnh. Evidence 9/9, 10/10, 12/12; evselftest 19, 13 và 20 ca đúng. 0/33 project Vivado còn tên cũ. RTM của run: 25 VERIFIED, 0 FAILED, 375 NO TEST, như P1 |
+| S6 | `TN1_DESCRIPTION` 1.5, `TN2_DESCRIPTION` 1.4, `TN3_SPEC` v0.4, `TN1_REPORT` 1.4, `TN2_REPORT` 1.2, câu hỏi cho team CSI (dòng ngày), README của `fpga/` và của ba bench, `rtl_notes` D-32. Câu hỏi cho team AFE và Tx không nêu tên module, không đổi. Quét cuối: `name_scan` 0 hit, token 0, dash 0 |
+
+**Phát hiện:**
+1. Lần đổi tên cơ học cũng viết lại bốn ghi chép ngày 2026-11-04 không phải dòng lịch sử, làm chúng sai về lịch sử và
+   mâu thuẫn với ghi chú mới ngay cạnh: ghi chú trong `fpga/README.md`, ghi chú lần chạy trong `fpga/exp1/README.md`,
+   dòng D-23 "fu3 (checked 2026-11-04)" của `rtl_notes`, dòng ngày của câu hỏi cho team CSI. Cả bốn được sửa thành ghi
+   cả tên cũ lẫn tên mới. Các plan cũ và các mô tả trong `rtl_notes` (D-30) mang tên mới theo lệ đổi tên cơ học.
+2. Luật pass của P1 quá lỏng ở 8 test: SpyGlass PASS cả khi có lỗi, 7 test chỉ dựa vào exit code. Đã siết, thử trên
+   log thật và log cài lỗi.
+3. Script LEC của fu3 gắn cứng `set_dont_verify_points` vào top của SoC, nên mọi IP chạy riêng đều log 14 lỗi FM-036.
+   Đây là vấn đề của flow PD; báo team PD hay không là việc bạn quyết.
+4. QoR không so thẳng được với lần 2026-11-06 (6021,03 µm²; slack theo clock 248 / 940 / 2852 ps): flow fu3 nay báo
+   slack theo nhóm path, và flow lẫn lib đã đổi. Path in2reg xấu nhất (44,67 ps) đi từ `i_dphy_rx_afe_hs_bit[0]` tới
+   sampler ở `ddr_clk`, với input delay theo budget I/O trong SDC của mình; số này như trước khi đổi tên.
+5. `syn/netlist/` của DC của mình còn netlist tên cũ của lần S1 (gitignored, có bản chép ở `_pre_p2`); chưa xoá.

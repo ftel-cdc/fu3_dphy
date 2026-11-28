@@ -8,6 +8,7 @@
 > | v0.1 | 2026-10-19 | Phần 1: mục tiêu, sơ đồ, phần cứng, mạch test, bảng chân, câu hỏi. Board TX chưa chốt, vì VEK280 không dùng được (§3.2). Các mục 5-11 (design TX và RX, quy trình, tiêu chí đạt, dữ liệu gửi về, xử lý sự cố, phụ lục Tcl) sẽ viết sau, khi đã chốt board TX và mô phỏng TN2 xong |
 > | v0.2 | 2026-10-26 | R-F có thêm khối chỉnh `rxactivehs` của nhóm D-PHY, giữa RX của nhóm và CSI-2 RX Subsystem (§0, §1, §2). Lý do: kết quả mô phỏng TN2b |
 > | v0.3 | 2026-11-04 | Module của nhóm D-PHY đổi tiền tố `m_ftel_` thành `m_fpt_` theo quy tắc đặt tên của team PD: khối chỉnh nay là `m_fpt_ppi_act_gate` (§0), wrapper của RX là `m_fpt_dphy_rx_wrap`. Không đổi chức năng |
+> | v0.4 | 2026-11-27 | Module của nhóm D-PHY về lại tiền tố FX1 `m_ftel_`, tiền tố mà flow tổng hợp của team PD nay cũng dùng: khối chỉnh nay là `m_ftel_ppi_act_gate` (§0), wrapper `m_ftel_dphy_rx_wrap`. Không đổi chức năng |
 
 ---
 

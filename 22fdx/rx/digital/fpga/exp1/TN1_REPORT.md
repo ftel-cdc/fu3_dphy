@@ -10,7 +10,10 @@
 > ngoài cột `stopstate`, mọi capture trùng lần chạy 2026-10-26; thêm 49 run burst sát nhau (§3.6); kiểm chứng 9/9.
 > Chạy lại toàn bộ hai lần ngày 2026-11-04, sau hai thay đổi không đổi chức năng (§5): output trùng từng byte lần
 > chạy trước; kiểm chứng 9/9.
-> Phiên bản 1.3, ngày 2026-11-04 (1.2: 2026-11-03, 1.1: 2026-10-26, 1.0: 2026-10-22). Nhóm D-PHY RX viết.
+> Chạy lại toàn bộ ngày 2026-11-27, sau khi tên module về lại tiền tố `m_ftel_` (không đổi chức năng, §5): output
+> trùng từng byte lần chạy 2026-11-04; kiểm chứng 9/9.
+> Phiên bản 1.4, ngày 2026-11-27 (1.3: 2026-11-04, 1.2: 2026-11-03, 1.1: 2026-10-26, 1.0: 2026-10-22). Nhóm D-PHY RX
+> viết.
 
 ## 1. Tóm tắt
 
@@ -50,6 +53,9 @@
   - Hai cell clock (clock gate và bộ đảo clock) có thêm nhánh cho flow tổng hợp của team PD, nhánh này gọi cell của
     thư viện SoC. Mô phỏng không dùng nhánh đó, nên vẫn chạy đúng mô hình hành vi cũ.
   - Cả hai lần, output của 407 run trùng từng byte lần chạy trước, kể cả cột `stopstate`; kiểm chứng 9/9.
+- **Cập nhật 2026-11-27:** tên module về lại tiền tố `m_ftel_`, tiền tố mà flow tổng hợp của team PD nay dùng; nhánh
+  cho flow đó gọi cell của thư viện SoC theo tên mới của thư viện. Không đổi chức năng. Toàn bộ TN1 chạy lại một lần:
+  output của 407 run trùng từng byte lần chạy 2026-11-04, kể cả cột `stopstate`; kiểm chứng 9/9 (§5).
 
 ## 2. Thí nghiệm
 
@@ -309,6 +315,11 @@ khi hai cell clock có nhánh cho flow tổng hợp của team PD.
 - Kiểm chứng: **PASS (9/9 checks)** cả hai lần, với đúng các con số của cột 2026-11-03.
 - `tn1_evidence.py evselftest` (18 lỗi cài sẵn và một ca sạch, xem dưới) cũng đạt cả hai lần.
 
+Ngày 2026-11-27 toàn bộ TN1 chạy lại một lần, build lại từ đầu, sau khi tên module về lại tiền tố `m_ftel_`.
+- 407 run, 2442 file, so từng byte với lần chạy 2026-11-04 ở mọi cột kể cả `stopstate`: 0 khác, 0 run thiếu. Output
+  của TN1 không ghi tên module, nên lần này không phải thay tên trước khi so.
+- Kiểm chứng: **PASS (9/9 checks)**, với đúng các con số của cột 2026-11-03; `evselftest` cũng đạt.
+
 Các bộ kiểm cũng được thử xem có biết báo FAIL không:
 - Bộ so bắt đủ 4 lỗi cài sẵn: đảo một byte, mất một burst, cờ lỗi SoT, sync hai lần. Luật thời gian bắt được ca mất một
   burst rồi thừa một burst cùng payload. Từ 2026-10-26, bộ so bắt thêm ba lỗi tester đã cài, mỗi lỗi đúng luật của nó.
@@ -378,7 +389,9 @@ CSI-2 RX. Kết quả nằm ở [`../exp2/TN2_REPORT.md`](../exp2/TN2_REPORT.md)
   Lần chạy 2026-10-20, kèm bản lưu của lần chạy đầu, nặng khoảng 1,7 GB. Lần chạy lại 2026-10-26 trong repo fu3_dphy
   nặng khoảng 0,8 GB. Lần chạy 2026-11-03 nặng khoảng 0,9 GB; bản lưu của lần chạy 2026-10-26, dùng cho phép so ở
   §3.6, nặng khoảng 0,6 GB. Lần chạy lại cuối của 2026-11-04 nặng khoảng 0,9 GB. Bản lưu của hai lần chạy trước đó,
-  dùng cho phép so ở §5, đã được xoá sau phép so, vì output của chúng trùng lần chạy cuối, ngoài tên module.
+  dùng cho phép so ở §5, đã được xoá sau phép so, vì output của chúng trùng lần chạy cuối, ngoài tên module. Lần chạy
+  lại 2026-11-27 nặng khoảng 0,9 GB; bản lưu của lần chạy cuối của 2026-11-04, dùng cho phép so ở §5, nặng khoảng
+  0,6 GB.
 - Có hai cách lấy số liệu:
   - chạy lại theo [`TN1_DESCRIPTION.md`](TN1_DESCRIPTION.md);
   - xin nhóm một bản copy.

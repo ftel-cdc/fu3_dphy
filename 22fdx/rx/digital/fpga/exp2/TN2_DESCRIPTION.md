@@ -6,6 +6,8 @@
 > - **TN2b** ([`fpga/exp2b/`](../exp2b/)): CSI-2 TX Subsystem của AMD phát frame RAW10 vào hai đường nhận CSI-2 đầy
 >   đủ, một trong hai đường dùng `ftel_dphy_rx`.
 >
+> Phiên bản 1.4, ngày 2026-11-27: module của RTL về lại tiền tố FX1 `m_ftel_` (wrapper `m_ftel_dphy_rx_wrap`, khối
+> chỉnh `m_ftel_ppi_act_gate`), tiền tố mà flow tổng hợp của team PD nay cũng dùng; bench, lệnh và luật so không đổi.
 > Phiên bản 1.3, ngày 2026-11-04: thứ tự compile của RTL chuyển sang `logical/filelist_rtl.f` (§2); `logical/filelist.f`
 > nay là filelist của flow tổng hợp của team PD; §2 ghi thêm lần chạy lại sau thay đổi này; bench, lệnh và luật so
 > không đổi.

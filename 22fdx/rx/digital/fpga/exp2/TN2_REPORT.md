@@ -12,9 +12,11 @@
 >   ngoài cột `stopstate` của RX mình, mọi output trùng lần chạy trước (§5.5).
 > - Chạy lại toàn bộ hai lần ngày 2026-11-04, sau hai thay đổi không đổi chức năng: output trùng từng byte lần chạy
 >   trước (§5.5).
+> - Chạy lại toàn bộ ngày 2026-11-27, sau khi tên module về lại tiền tố `m_ftel_` (không đổi chức năng): output trùng
+>   từng byte lần chạy 2026-11-04, ngoài tên khối chỉnh trong một dòng log (§5.5).
 >
-> Phiên bản 1.1, ngày 2026-11-04: các lần chạy lại 2026-11-03 và 2026-11-04 (§1, §5.5, §8). Phiên bản 1.0, ngày
-> 2026-10-26. Nhóm D-PHY RX viết.
+> Phiên bản 1.2, ngày 2026-11-27: lần chạy lại 2026-11-27 (§1, §5, §5.5, §8). Phiên bản 1.1, ngày 2026-11-04: các lần
+> chạy lại 2026-11-03 và 2026-11-04 (§1, §5.5, §8). Phiên bản 1.0, ngày 2026-10-26. Nhóm D-PHY RX viết.
 
 ## 1. Tóm tắt
 
@@ -41,12 +43,14 @@
     line, và một line sai vẫn ra `video_out`; chỉ ISR có cờ CRC (§4.5).
 - **Kiểm chứng:** script kiểm chứng riêng của mỗi bench đạt mọi check (TN2a 10/10, TN2b 12/12). Tự thử của chúng bắt
   đủ các lỗi cài sẵn, kể cả ba lỗi giống các lỗi tester team FPGA đã cài vào capture của TN1 (§5).
-- **Chạy lại trên RTL mới (2026-11-03, 2026-11-04):** toàn bộ TN2a và TN2b chạy lại ba lần, và không kết luận nào đổi
-  (§5.5).
+- **Chạy lại trên RTL mới (2026-11-03, 2026-11-04, 2026-11-27):** toàn bộ TN2a và TN2b chạy lại bốn lần, và không kết
+  luận nào đổi (§5.5).
   - RTL theo HAS v0.17 sửa lỗi bỏ lỡ burst khi hai burst sát nhau ở rate thấp, lỗi mà TN1 tìm ra. Ở TN2 chỉ cột
     `stopstate` của RX mình đổi, và bench không so cột này.
   - Sau đó có hai thay đổi không đổi chức năng: tên module đổi sang `m_fpt_`, và hai cell clock có thêm nhánh cho
     flow tổng hợp của team PD. Output trùng từng byte lần chạy trước.
+  - Ngày 2026-11-27 tên module về lại tiền tố `m_ftel_`, tiền tố mà flow tổng hợp của team PD nay dùng. Output trùng
+    từng byte lần chạy 2026-11-04, ngoài tên khối chỉnh `rxactivehs` trong một dòng log của mỗi run TN2b qua khối này.
 - **Giới hạn chính:** TX, RX AMD, ba subsystem và front end đều là model mô phỏng của AMD. Kết luận cho board còn cần
   TN3.
 
@@ -341,8 +345,8 @@ chu kỳ của `rxsynchs`. Đó là PPI của `ftel_dphy_rx` sau một lỗi SoT
 ## 5. Vì sao tin được kết quả
 
 Mỗi bench có một script kiểm chứng, kiểm lại toàn bộ output bằng code riêng, không dùng chung với bộ so `csi2_dump.py`.
-Ngày 2026-10-26 cả hai được chạy lại trên output đã lưu. Ngày 2026-11-03 và 2026-11-04 chúng chạy trên output của các
-lần chạy lại ở §5.5, và đều đạt.
+Ngày 2026-10-26 cả hai được chạy lại trên output đã lưu. Ngày 2026-11-03, 2026-11-04 và 2026-11-27 chúng chạy trên
+output của các lần chạy lại ở §5.5, và đều đạt.
 
 ### 5.1 TN2a: [`tn2a_evidence.py`](tn2a_evidence.py), **EVIDENCE: PASS (10/10 checks)**
 
@@ -398,7 +402,7 @@ lệch giữa các lane ([`../exp1/TN1_REPORT.md`](../exp1/TN1_REPORT.md) §5).
 - Mọi run của TN2a và TN2b đạt cả hai luật (§3.5). Ở PPI vào R-F của TN2b, `rxsynchs` cùng chu kỳ với byte đầu, và
   lệch giữa các lane bằng 0 ở mọi run `SH_*` có nhiều lane, trừ NEG-front.
 
-### 5.5 Chạy lại trên RTL mới (2026-11-03, 2026-11-04)
+### 5.5 Chạy lại trên RTL mới (2026-11-03, 2026-11-04, 2026-11-27)
 
 Mỗi lần, toàn bộ TN2a (60 run) và TN2b (40 run) chạy lại, build lại từ đầu, và output được so từng byte với lần
 chạy ngay trước. Phép so bỏ qua dòng ghi mã băm nguồn, vì mã này phải đổi khi nguồn đổi; check `sources` kiểm nó.
@@ -408,8 +412,9 @@ chạy ngay trước. Phép so bỏ qua dòng ghi mã băm nguồn, vì mã này
 | 2026-11-03 | HAS v0.17: lane về Stop ngay sau burst, không đợi burst ra hết PPI; tham số tổng hợp mới `PARA_STOP_DRAIN_EN`, mặc định 0 ([`../exp1/TN1_REPORT.md`](../exp1/TN1_REPORT.md) §3.6) | 0 khác ngoài cột `stopstate` của RX mình; cột này khác ở 59/60 run, trừ NEG-front (RX mình không nhận burst nào) | 0 khác ngoài cột `stopstate`, kể cả `frames.txt`; cột này khác ở 39/40 run, trừ SH_NEG-front | TN2a 10/10, TN2b 12/12 |
 | 2026-11-04 | Tên module đổi tiền tố `m_ftel_` thành `m_fpt_`, theo quy tắc đặt tên của team PD | 0 khác ở mọi cột kể cả `stopstate` (486 file), sau khi thay tên cũ bằng tên mới | Như TN2a (449 file) | TN2a 10/10, TN2b 12/12 |
 | 2026-11-04 | Hai cell clock (clock gate, bộ đảo clock) có thêm nhánh cho flow tổng hợp của team PD, gọi cell của thư viện SoC; mô phỏng không dùng nhánh này | 0 khác ở mọi cột kể cả `stopstate` (486 file) | Như TN2a (449 file) | TN2a 10/10, TN2b 12/12 |
+| 2026-11-27 | Tên module về lại tiền tố `m_ftel_`, tiền tố mà flow tổng hợp của team PD nay dùng; nhánh cho flow đó gọi cell của thư viện SoC theo tên mới của thư viện | 0 khác ở mọi cột kể cả `stopstate` (486 file) | 0 khác ở mọi cột kể cả `stopstate` (449 file), sau khi thay tên cũ của khối chỉnh bằng tên mới trong 31 file `tb.txt` (một dòng mỗi file) | TN2a 10/10, TN2b 12/12 |
 
-Ở lần chạy cuối, mọi check ra đúng các con số của bảng §5.1 và §5.2, trừ mã băm nguồn. Ở cả ba lần, `evselftest` đạt
+Ở lần chạy cuối, mọi check ra đúng các con số của bảng §5.1 và §5.2, trừ mã băm nguồn. Ở cả bốn lần, `evselftest` đạt
 với cùng các lỗi cài sẵn (§5.3). Mỗi lần, TN2a chạy trong khoảng 1,5 giờ, TN2b trong khoảng 1,6 giờ, nối tiếp nhau và cùng lúc với
 TN1.
 
@@ -465,7 +470,8 @@ TN1.
   khoảng 0,5 GB cho TN2a và 0,8 GB cho TN2b, kể cả build. Bản lưu của 39 run TN2b ngày 2026-10-23 nặng thêm khoảng
   0,45 GB. Bản lưu của lần chạy 2026-10-26, dùng cho phép so 2026-11-03 ở §5.5, nặng khoảng 0,05 GB cho TN2a và
   0,45 GB cho TN2b. Bản lưu của hai lần chạy sau đó đã được xoá sau phép so, vì output của chúng trùng lần chạy cuối,
-  ngoài tên module.
+  ngoài tên module. Bản lưu của lần chạy cuối của 2026-11-04, dùng cho phép so 2026-11-27, nặng khoảng 0,05 GB cho
+  TN2a và 0,45 GB cho TN2b.
 - Có hai cách lấy số liệu:
   - chạy lại theo [`TN2_DESCRIPTION.md`](TN2_DESCRIPTION.md);
   - xin nhóm một bản copy.

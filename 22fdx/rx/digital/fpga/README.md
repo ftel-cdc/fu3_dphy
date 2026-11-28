@@ -66,6 +66,13 @@ IP and of the device, and the tools that check the captures.
 >   `stopstate` included (`tools/compare_runs.py`, the `sources` line aside). The evidence passes 9/9, 10/10 and
 >   12/12, and the three evselftests pass.
 >
+> On 2026-11-27 the modules return to the FX1 prefix `m_ftel_` and the sign-off branch to the define `FTEL_SIGNOFF`,
+> the names the synthesis flow of the PD team uses since 2026-11-25 (wrapper `m_ftel_dphy_rx_wrap`, FPGA-only block
+> `rtl/m_ftel_ppi_act_gate.sv`; [`PLAN_RENAME_FTEL.md`](../../verification/PLAN_RENAME_FTEL.md)). No function
+> changes; benches, commands and rules stay the same. All 507 runs were made again once: equal to the runs of 2026-11-04
+> byte for byte in every column, `stopstate` included, the name of the FPGA-only block in one log line of the 31 TN2b
+> runs through it aside. The evidence passes 9/9, 10/10 and 12/12, and the three evselftests pass.
+>
 > TN2a (`exp2/`, [`PLAN_TN2A.md`](PLAN_TN2A.md)) drives both receivers with AMD's own D-PHY TX (`mipi_dphy` 4.3
 > MASTER, driven at its PPI) instead of the line generator.
 > - Both receivers pass all 29 scenarios, at eight rates from 260 to 1500 Mb/s and with 1, 2 and 4 lanes. The same

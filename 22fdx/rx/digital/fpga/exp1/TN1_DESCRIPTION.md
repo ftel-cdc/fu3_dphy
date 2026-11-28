@@ -2,7 +2,9 @@
 
 > Tài liệu cho team FPGA: lấy RTL và testbench ở đâu, bench gồm những gì, so theo luật nào, chạy và đọc kết quả ra
 > sao. Kết quả lần chạy ngày 2026-10-20 và các lần chạy lại ngày 2026-10-26, 2026-11-03 và 2026-11-04 nằm ở
-> [`TN1_REPORT.md`](TN1_REPORT.md). Phiên bản 1.4, ngày 2026-11-04: thứ tự compile của RTL chuyển sang
+> [`TN1_REPORT.md`](TN1_REPORT.md). Phiên bản 1.5, ngày 2026-11-27: module của RTL về lại tiền tố FX1 `m_ftel_`
+> (wrapper `m_ftel_dphy_rx_wrap`), tiền tố mà flow tổng hợp của team PD nay cũng dùng; bench, lệnh và luật so không
+> đổi. Phiên bản 1.4, ngày 2026-11-04: thứ tự compile của RTL chuyển sang
 > `logical/filelist_rtl.f`, đường dẫn viết `$DPHY_RX_PATH`; `logical/filelist.f` nay là filelist của flow tổng hợp của
 > team PD; bench, lệnh và luật so không đổi. Phiên bản 1.3, ngày 2026-11-04: module của RTL đổi tiền tố `m_ftel_`
 > thành `m_fpt_` (wrapper `m_fpt_dphy_rx_wrap`), theo quy tắc đặt tên của team PD; bench, lệnh và luật so không đổi.

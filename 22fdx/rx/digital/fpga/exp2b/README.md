@@ -394,9 +394,9 @@ TN2b không gặp trường hợp đó.
 - 🔍 Chưa biết D-PHY của AMD xử lý lỗi sync ra sao (TN2b không cài được lỗi đó vào line của TX AMD).
 - Quy tắc khác cho burst lỗi sync (nâng `rxactivehs` cùng `errsotsynchs`) chưa thử: chờ bạn quyết có cần so không.
 
-### 6.7 Chạy lại trên RTL mới (2026-11-03, 2026-11-04)
+### 6.7 Chạy lại trên RTL mới (2026-11-03, 2026-11-04, 2026-11-27)
 
-Cả 40 run (`shim` và `finding`) chạy lại ba lần, build lại từ đầu, và được so bằng
+Cả 40 run (`shim` và `finding`) chạy lại bốn lần, build lại từ đầu, và được so bằng
 [`../tools/compare_runs.py`](../tools/compare_runs.py) với bản lưu của lần trước, bỏ dòng `sources`:
 - 2026-11-03, HAS v0.17 ([`../PLAN_EOT_NOWAIT.md`](../PLAN_EOT_NOWAIT.md)): 0 khác ngoài cột `stopstate` của RX mình,
   kể cả `frames.txt`; cột này khác ở 39 run (trừ SH_NEG-front). Bản lưu: `fpga/work/exp2b/_pre_nowait/`.
@@ -408,6 +408,10 @@ Cả 40 run (`shim` và `finding`) chạy lại ba lần, build lại từ đầ
   `--subst m_ftel_=m_fpt_`. Bản lưu: `fpga/work/exp2b/_pre_rename/`.
 - 2026-11-04, bản sign-off cho flow PD ([`../PLAN_PD_SIGNOFF.md`](../PLAN_PD_SIGNOFF.md)): 449 file, 0 khác ở mọi
   cột. Bản lưu: `fpga/work/exp2b/_pre_signoff/`.
+- 2026-11-27, tên module về lại `m_ftel_` ([`../../../verification/PLAN_RENAME_FTEL.md`](../../../verification/PLAN_RENAME_FTEL.md)),
+  qua `verification/regress.py` (run `20261127-200103-full-p2`): 449 file, 0 khác ở mọi cột sau `--subst m_fpt_=m_ftel_`.
+  Không có `--subst`, 31 file `tb.txt` (một file mỗi run SH_) khác đúng một dòng, dòng ghi tên khối chỉnh. Bản lưu:
+  `fpga/work/exp2b/_base_p1/` (lần chạy cuối của 2026-11-04).
 
 Hai bản lưu `_pre_rename` và `_pre_signoff` đã được xoá ngày 2026-11-05, sau phép so: output của chúng trùng output
 hiện tại, ngoài tên module và dòng `sources`.

@@ -508,6 +508,17 @@ ADR-005, ADR-008; `22fdx/rx/top/PLAN_RX_TOP.md`).
   K10) keep the old prefix; test L0-names checks that no other line does.
 - The PD flow is run from the repository by `verification/pd/run_pd.sh` (tests L0-pd-dc, L0-pd-lec): a
   copy of the flow of the SoC workspace with the row of this IP added, never written back.
+- Same netlist, checked on 2026-11-27: our DC (`syn/run_syn.sh`, four corners) gives the netlists of
+  the old names once `m_fpt_` reads `m_ftel_`, the date and the whitespace at line breaks aside; the
+  72 other text outputs are equal, the run times in `qor.rpt` aside. The PD DC of the SoC workspace
+  (`6df31da`) on the new names leaves 0 generic cells and 0 LINT-61, with the two clock cells of the
+  fu3 library in the netlist (area 5876.12 µm²; slack in2reg 44.67, reg2icg 710.57, reg2out 2129.30,
+  reg2reg 227.79 ps). Its LEC succeeds: 2854 passing points, 0 failing; the 40 unmatched points are
+  the clock-gate latches that DC inserts.
+- Same function, checked on 2026-11-27 by one full run of `verification/regress.py` (45/45 PASS):
+  the 507 runs of TN1 and TN2 equal those of 2026-11-04 byte for byte in every column, the name of
+  the gate block in one log line of the 31 TN2b runs through it aside; evidence 9/9, 10/10, 12/12;
+  the requirement status (`req/rtm.json`) is unchanged but for the names and the file hashes.
 
 ## 5. Notes for the HAS (no RTL question pending)
 

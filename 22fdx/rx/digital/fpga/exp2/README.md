@@ -228,7 +228,7 @@ E1-5 của TN1.
 
 Kết quả chạy trên RTL của commit `5fa890b` (HAS v0.16). `logical/` và `config/` không đổi so với commit đó.
 
-**Chạy lại trên RTL mới.** Cả 60 run chạy lại ba lần, build lại từ đầu, và được so bằng
+**Chạy lại trên RTL mới.** Cả 60 run chạy lại bốn lần, build lại từ đầu, và được so bằng
 [`../tools/compare_runs.py`](../tools/compare_runs.py) với bản lưu của lần trước, bỏ dòng `sources`:
 - 2026-11-03, HAS v0.17 ([`../PLAN_EOT_NOWAIT.md`](../PLAN_EOT_NOWAIT.md)): 0 khác ngoài cột `stopstate` của RX mình;
   cột này khác ở 59 run (trừ NEG-front), mỗi xung lên sớm hơn 2-5 byte clock, số xung không đổi. Bản lưu:
@@ -237,6 +237,9 @@ Kết quả chạy trên RTL của commit `5fa890b` (HAS v0.16). `logical/` và 
   `--subst m_ftel_=m_fpt_`. Bản lưu: `fpga/work/exp2/_pre_rename/`.
 - 2026-11-04, bản sign-off cho flow PD ([`../PLAN_PD_SIGNOFF.md`](../PLAN_PD_SIGNOFF.md)): 486 file, 0 khác ở mọi cột.
   Bản lưu: `fpga/work/exp2/_pre_signoff/`.
+- 2026-11-27, tên module về lại `m_ftel_` ([`../../../verification/PLAN_RENAME_FTEL.md`](../../../verification/PLAN_RENAME_FTEL.md)),
+  qua `verification/regress.py` (run `20261127-200103-full-p2`): 486 file, 0 khác ở mọi cột, không cần `--subst`.
+  Bản lưu: `fpga/work/exp2/_base_p1/` (lần chạy cuối của 2026-11-04).
 
 Hai bản lưu `_pre_rename` và `_pre_signoff` đã được xoá ngày 2026-11-05, sau phép so: output của chúng trùng output
 hiện tại, ngoài tên module và dòng `sources`.
@@ -317,7 +320,7 @@ python3 fpga/exp2/tn2a_evidence.py evselftest    # script kiểm chứng tự th
 
 Kết quả ngày 2026-10-22: **EVIDENCE: PASS (10/10 checks)**. Ngày 2026-10-26, sau khi thêm timing ở PPI vào cả
 `csi2_dump.py` lẫn bộ giải mã của `tn1_evidence.py`: vẫn **PASS (10/10 checks)**. Sau mỗi lần chạy lại ở §6 (2026-11-03,
-hai lần 2026-11-04): **PASS (10/10 checks)**; lần cuối cho đúng các con số của bảng dưới, trừ mã băm `sources`.
+hai lần 2026-11-04, 2026-11-27): **PASS (10/10 checks)**; lần cuối cho đúng các con số của bảng dưới, trừ mã băm `sources`.
 
 | Check | Kiểm gì | Kết quả 2026-10-22 |
 |---|---|---|
@@ -435,7 +438,7 @@ Mỗi lỗi phải làm hỏng đúng các check ghi dưới đây, không thừ
 | Sửa một dòng của instance wrap trong bản copy `tb_exp2a.sv` | `copy` | đúng |
 
 Kết quả: `evselftest: PASS`, 11 s (2026-10-22, 10 lỗi); 2026-10-26, 13 ca (1 ca sạch, 12 lỗi): PASS, 3 s (kết quả giải
-mã của mỗi capture được giữ lại giữa các lần cài lỗi); sau mỗi lần chạy lại 2026-11-03 và 2026-11-04: như 2026-10-26.
+mã của mỗi capture được giữ lại giữa các lần cài lỗi); sau mỗi lần chạy lại 2026-11-03, 2026-11-04 và 2026-11-27: như 2026-10-26.
 Riêng `checker` không có ca cài lỗi, vì bản thân nó là selftest của `csi2_dump.py`.
 
 ### 7.8 Giới hạn của phần kiểm chứng
