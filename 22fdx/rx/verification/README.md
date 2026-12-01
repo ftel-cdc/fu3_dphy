@@ -8,15 +8,16 @@ it is `PLAN_VERIF_FLOW.md` (Vietnamese).
 
 | Level | What | Tests today |
 |---|---|---|
-| L0 static | Rule check, VCS lint, SpyGlass lint, req flow P1/P2/P3a, configuration, spec and figure checks, dash check, private-token scan, superseded-name scan, the runner's own selftest; the lock and the selftests of the flow kit (`flow/`); the register map of Block No. 8, its generated register file and the probe of it (full tier); synthesis and LEC in the PD flow of the SoC workspace (full tier) | 25 |
-| L1 unit | Gate 5 of each unit of the in-house RTL flow: tests, assertions, mutation, coverage, inspection | 1: the toy unit of the flow kit through the whole kit (`L1-flow-kit`, full tier); first real unit: Block No. 8 |
+| L0 static | Rule check, VCS lint, SpyGlass lint, req flow P1/P2/P3a, configuration, spec and figure checks, dash check, private-token scan, superseded-name scan, the runner's own selftest; the lock and the selftests of the flow kit (`flow/`); the units imported from the in-house RTL flow against their import record and the rules of the flow; the register map of Block No. 8, its generated register file and the probe of it (full tier); synthesis and LEC in the PD flow of the SoC workspace (full tier) | 26 |
+| L1 unit | Gate 5 of each unit of the in-house RTL flow: tests, assertions, mutation, coverage, inspection | 3: the toy unit of the flow kit through the whole kit (`L1-flow-kit`, full tier); Block No. 8 regressed from the repository alone, 13 tests at (4, 8) and 39 runs at three configurations (`L1-cfg_status`, smoke and full tiers); its Gate 5 made again and compared with the import record (`L1-cfg_status-full`, full tier) |
 | L2 receiver core | At the PPI: TN1, TN2a, TN2b (XSIM, against AMD's IP), the Block No. 1 testbench, the FPGA-only gate, the checkers' selftests | 27 |
 | L3 receiver macro | From the HS pads through the AFE model to the GPIO pins and SPI | none yet |
 | L4 system | TX model, receiver macro, CSI-2 controller, pixel checker (private sources through variables) | none yet |
 
 ## Commands
 
-From this folder, in a shell where `python3` has PyYAML:
+From this folder, in a shell where `python3` has PyYAML and jsonschema (the tools of `flow/` need it; without
+it, `L0-flow-selftest` and the L1 tests are N/A). The tests run with the interpreter of the runner.
 
 ```
 python3 regress.py list [--tier smoke|full]          # what would run, with the expected minutes
