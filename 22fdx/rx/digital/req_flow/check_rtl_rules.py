@@ -14,7 +14,10 @@ Profiles:
 
 Usage:
   check_rtl_rules.py <file or dir>... [--profile ip|construct] [--structured <json>] [--spec <md>]
-                     [--json <out>]
+                     [--json <out>] [--import-record <json>]
+Files imported from the in-house RTL flow (verification/flow/import.json of 22fdx/rx, stage imported, or the
+record given by --import-record) are skipped and counted: they follow the rules of that flow, checked by
+verification/flow/flow_import.py <unit> --rules (rtl_rule.md 1.8).
   check_rtl_rules.py --selftest-negative --workdir <scratch dir>
 Exit status: 0 = no violation, 1 = violations, 2 = usage error or selftest failure.
 """
@@ -31,6 +34,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, ".."))
 IP_DIR = REPO   # the IP files sit directly in the IP folder (22fdx/rx/digital), which holds req_flow/
 RULE_DOC = os.path.join(IP_DIR, "doc", "rtl_rule.md")
+# Files imported from the in-house RTL flow (verification/flow/RUNBOOK.md) follow the rules of that flow and are
+# checked by verification/flow/flow_import.py --rules (test L0-import); this checker skips them (rtl_rule.md 1.8).
+IMPORT_RECORD = os.path.join(os.path.dirname(IP_DIR), "verification", "flow", "import.json")
 
 RULES = {
     "N1": "module name m_ftel_dphy_rx[_<block>]",
@@ -893,11 +899,29 @@ def collect(paths):
     return files
 
 
-def run(paths, profile="ip", structured=None, spec=None):
+def imported_files(record):
+    """Real paths of the files of every imported record (stage imported) of an import record of the in-house RTL
+    flow, verification/flow/import.json of 22fdx/rx, whose keys are relative to 22fdx/rx; empty without the file."""
+    if not record or not os.path.isfile(record):
+        return set()
+    base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(record))))
+    out = set()
+    for rec in json.load(open(record, encoding="utf-8")).values():
+        if rec.get("stage") == "imported":
+            out.update(os.path.realpath(os.path.join(base, k)) for k in rec.get("files", {}))
+    return out
+
+
+def run(paths, profile="ip", structured=None, spec=None, import_record=IMPORT_RECORD, skipped=None):
+    """Violations and files checked. A file of an imported record is skipped and appended to skipped (a list) when
+    given: it follows the rules of the in-house RTL flow, checked by flow_import.py --rules (rtl_rule.md 1.8)."""
     req_ids = load_req_ids(structured) if profile == "ip" else None
     open_ids = load_open_ids(spec) if profile == "ip" else set()
     ck = Checker(profile, req_ids, open_ids)
-    files = collect(paths)
+    imp = imported_files(import_record)
+    files = [f for f in collect(paths) if os.path.realpath(f) not in imp]
+    if skipped is not None:
+        skipped.extend(f for f in collect(paths) if os.path.realpath(f) in imp)
     for f in files:
         ck.header = {}
         ck.check_file(f)
@@ -1243,7 +1267,7 @@ def selftest_negative(workdir):
                 applied = mutate[1] in text
                 text = text.replace(mutate[1], mutate[2])
             open(os.path.join(work, fname), "w", encoding="utf-8").write(fill(text))
-        v, _ = run([work], "ip", structured, spec)
+        v, _ = run([work], "ip", structured, spec, import_record=None)
         rules = sorted({x["rule"] for x in v})
         if expect is None:
             ok = not v
@@ -1256,6 +1280,29 @@ def selftest_negative(workdir):
     run_case("baseline fixture is clean", None, None)
     for name, key, old, new, rule in NEGATIVE:
         run_case(name, (key, old, new), rule)
+
+    # rtl_rule.md 1.8: the file of an imported record is skipped; the same file is checked when the record does not
+    # list it, or lists it at stage "sources" (work in progress of the flow, not imported)
+    name, key, old, new, rule = NEGATIVE[0]
+    run_case("import fixture: " + name, (key, old, new), rule)
+    demo = os.path.join(work, base[key][0])
+    rec_base = os.path.join(workdir, "check_rtl_rules_import")
+    record = os.path.join(rec_base, "verification", "flow", "import.json")
+    for stage, listed, want in (("imported", True, "skipped"), ("sources", True, "checked"),
+                                ("imported", False, "checked")):
+        os.makedirs(os.path.dirname(record), exist_ok=True)
+        files = {os.path.relpath(demo, rec_base): "0"} if listed else {"digital/logical/m_other.sv": "0"}
+        json.dump({"unit": {"stage": stage, "files": files}}, open(record, "w", encoding="utf-8"))
+        skipped = []
+        v, checked = run([work], "ip", structured, spec, import_record=record, skipped=skipped)
+        rules = sorted({x["rule"] for x in v})
+        if want == "skipped":
+            ok = skipped == [demo] and demo not in checked and rule not in rules
+        else:
+            ok = skipped == [] and demo in checked and rule in rules
+        results.append((f"a planted {rule} in a file {'listed' if listed else 'not listed'} by a record at stage "
+                        f"{stage} is {want}", ok, f"skipped {[os.path.basename(f) for f in skipped]}, reported {rules}"))
+    shutil.rmtree(rec_base, ignore_errors=True)
     documented = set(re.findall(r"^\| (\w+) \[M\]", open(RULE_DOC, encoding="utf-8").read(), re.M))
     covered = {rule for _, _, _, _, rule in NEGATIVE}
     results.append(("[M] rules of rtl_rule.md = rules implemented", documented == set(RULES),
@@ -1278,6 +1325,8 @@ def main():
     ap.add_argument("--structured", default=os.path.join(IP_DIR, "req", "structured_spec.json"))
     ap.add_argument("--spec", default=os.path.join(IP_DIR, "doc", "spec.md"))
     ap.add_argument("--json", help="write the violations as JSON")
+    ap.add_argument("--import-record", default=IMPORT_RECORD,
+                    help="import record of the in-house RTL flow whose imported files are skipped ('' for none)")
     ap.add_argument("--selftest-negative", action="store_true")
     ap.add_argument("--workdir")
     a = ap.parse_args()
@@ -1287,7 +1336,11 @@ def main():
         sys.exit(selftest_negative(a.workdir))
     if not a.paths:
         ap.error("give RTL files or directories")
-    v, files = run(a.paths, a.profile, a.structured, a.spec)
+    skipped = []
+    v, files = run(a.paths, a.profile, a.structured, a.spec, a.import_record, skipped)
+    if skipped:
+        print(f"skipped {len(skipped)} imported file(s) of {os.path.relpath(a.import_record)} (rules of the flow: "
+              f"flow_import.py <unit> --rules): {', '.join(sorted(os.path.basename(f) for f in skipped))}")
     report(v, files, a.profile)
     if a.json:
         json.dump({"profile": a.profile, "files": files, "violations": v}, open(a.json, "w", encoding="utf-8"), indent=1)

@@ -391,7 +391,7 @@ def _(d, ctx):
             n_exp = sum(1 for m, _, g in found if m == c and not g)
             n_gen = sum(1 for m, _, g in found if m == c and g)
             want += [(c, "u_" + c[2:])] * n_gen
-            want += [(c, "u_" + c[2:])] if n_exp <= 1 and n_gen + n_exp > 0 else []
+            want += [(c, "u_" + c[2:])] if n_exp == 1 else []           # one explicit instance (a generate one is above)
             want += [(c, f"u_{c[2:]}_{k}") for k in range(n_exp)] if n_exp > 1 else []
             want += [(c, "u_" + c[2:] + " (missing)")] if n_gen + n_exp == 0 else []
         rows.append(chk(f"{parent} instantiates its {len(children)} modules as u_<module without m_>", got == sorted(want),
@@ -456,8 +456,10 @@ def _(d, ctx):
 
 @check("no_foreign_instance")
 def _(d, ctx):
-    got = sorted(m for t in d.src.values() for m, _, _ in instances(t))
-    want = sorted(c for cs in d.u["hierarchy"].values() for c in cs)
+    # sets of modules: a module instantiated once explicitly and once in a generate block of one parent is one entry
+    # of the hierarchy, as the check instances reads it
+    got = sorted({m for t in d.src.values() for m, _, _ in instances(t)})
+    want = sorted({c for cs in d.u["hierarchy"].values() for c in cs})
     return [chk("no instance but the modules of the unit (no memory macro)", got == want, f"instances: {got}")]
 
 

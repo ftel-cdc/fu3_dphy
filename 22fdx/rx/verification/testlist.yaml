@@ -257,6 +257,19 @@ tests:
     needs: {python: [jsonschema, yaml, openpyxl]}
     pass: {expect: ['^flow selftests: PASS'], reject: ['^\s+FAIL ', '^SELFTEST: FAIL']}
 
+  - id: L0-import
+    level: L0
+    tiers: [smoke, full]
+    what: the units imported from the in-house RTL flow (Block No. 8) equal their import record, and their RTL passes the rules of the flow (check_rtl_rules.py skips imported files, rtl_rule.md 1.8)
+    cwd: verification
+    cmd: |
+      set -o pipefail
+      python3 flow/flow_import.py cfg_status --check || exit 1
+      python3 flow/flow_import.py cfg_status --rules || exit 1
+      echo "imports: PASS"
+    minutes: 0.1
+    pass: {expect: ['^PASS \d+ files of cfg_status match', '^PASS rule_check: \d+ files, 0 findings on the imported RTL of cfg_status', '^imports: PASS']}
+
   - id: L0-csr
     level: L0
     tiers: [full]
@@ -280,6 +293,36 @@ tests:
     minutes: 0.5
     needs: {tools: [vcs, urg, git], env: [FTEL_RTL_FLOW, FTEL_PYTHON], python: [jsonschema, yaml]}
     pass: {expect: ['^toy_e2e: \d+/\d+ steps: PASS'], reject: ['^toy_e2e: FAIL ']}
+
+  - id: L1-cfg_status
+    level: L1
+    tiers: [smoke, full]
+    what: Block No. 8 regressed from the repository alone (flow/unit_regress.py) - the root restored from the import, its 13 tests at (4, 8), then at the three configurations (4, 8), (2, 3), (1, 1), 39 runs
+    cwd: verification
+    cmd: python3 flow/unit_regress.py cfg_status
+    minutes: 0.5
+    needs: {tools: [vcs, git], env: [FTEL_RTL_FLOW, FTEL_PYTHON], python: [jsonschema, yaml]}
+    pass: {expect: ['^unit_regress cfg_status: \d+/\d+ steps: PASS'], reject: ['^unit_regress: FAIL ']}
+    reqs: [REQ-054, REQ-055, REQ-057, REQ-061, REQ-210, REQ-212, REQ-214, REQ-215, REQ-216, REQ-394, REQ-396,
+          REQ-397, REQ-398, REQ-399, REQ-400, REQ-401, REQ-402, REQ-403, REQ-406, REQ-407, REQ-408, REQ-409, REQ-410,
+          REQ-411, REQ-412, REQ-413, REQ-414, REQ-415, REQ-420, REQ-421, REQ-422, REQ-423, REQ-424, REQ-425, REQ-426,
+          REQ-427, REQ-428, REQ-429, REQ-430, REQ-431, REQ-432, REQ-433, REQ-434, REQ-435, REQ-436, REQ-437, REQ-438,
+          REQ-439, REQ-440, REQ-441]
+
+  - id: L1-cfg_status-full
+    level: L1
+    tiers: [full]
+    what: Gate 5 of Block No. 8 made again from the repository (unit_regress.py --full) - regression, mutation, coverage, inspection, report, negative elaboration, gates and results equal to the import record
+    cwd: verification
+    cmd: python3 flow/unit_regress.py cfg_status --full
+    minutes: 1.5
+    needs: {tools: [vcs, urg, git], env: [FTEL_RTL_FLOW, FTEL_PYTHON], python: [jsonschema, yaml]}
+    pass: {expect: ['^unit_regress cfg_status --full: \d+/\d+ steps: PASS'], reject: ['^unit_regress: FAIL ']}
+    reqs: [REQ-029, REQ-030, REQ-054, REQ-055, REQ-057, REQ-059, REQ-060, REQ-061, REQ-210, REQ-212, REQ-214,
+          REQ-215, REQ-216, REQ-393, REQ-394, REQ-395, REQ-396, REQ-397, REQ-398, REQ-399, REQ-400, REQ-401, REQ-402,
+          REQ-403, REQ-406, REQ-407, REQ-408, REQ-409, REQ-410, REQ-411, REQ-412, REQ-413, REQ-414, REQ-415, REQ-419,
+          REQ-420, REQ-421, REQ-422, REQ-423, REQ-424, REQ-425, REQ-426, REQ-427, REQ-428, REQ-429, REQ-430, REQ-431,
+          REQ-432, REQ-433, REQ-434, REQ-435, REQ-436, REQ-437, REQ-438, REQ-439, REQ-440, REQ-441]
 
   # ------------------------------------------------------------------- L2: receiver core at the PPI
   - id: L2-checkers-selftest

@@ -35,7 +35,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from drawio_fig import Fig, BOX, CONT, BLUE, WHITE, E_DATA, E_CTRL, E_CLK, E_CFG  # noqa: E402
+from drawio_fig import Fig, BOX, CONT, BLUE, E_DATA, E_CTRL, E_CLK, E_CFG  # noqa: E402
 
 FRAME_REP = CONT.format(align="left") + "dashed=1;dashPattern=8 4;"
 
@@ -83,14 +83,14 @@ def main():
     f.edge("e_rcnt", "counts", E_CTRL, "cnt", (800, 530), "rmux", (1110, 530), pos=0.3)
     f.wire("w_state", "lane FSM states<br>(No.2, No.3)", E_CTRL, (10, 680), (1110, 680), off=(0, -34), pos=-0.82)
     f.wire("w_rd", "prdata[31:0]", E_DATA, (1230, 510), (1500, 510), pos=0.45)
-    f.box("tie", "tie-offs", 1110, 780, 120, 60, WHITE)
-    f.wire("w_tie", "pready = 1,<br>pslverr = 0", E_CTRL, (1230, 810), (1500, 810), off=(0, -34), pos=0.45)
+    f.box("tie", "APB<br>response", 1110, 780, 120, 60, BLUE)
+    f.wire("w_tie", "pready: 1 wait state,<br>pslverr = 0", E_CTRL, (1230, 810), (1500, 810), off=(0, -34), pos=0.45)
 
     # clock and reset of every register
     f.text("t_clk", "to every register of this block", 300, 860, 420, 40)
     f.wire("w_clk", "pclk (core_clk), presetn", E_CLK, (10, 880), (300, 880), pos=-0.3)
 
-    f.legend(240, 950, [(BLUE, "core_clk domain"), (WHITE, "no register")],
+    f.legend(240, 950, [(BLUE, "core_clk domain")],
              [(E_DATA, "data"), (E_CTRL, "control and status"), (E_CLK, "clock and reset"),
               (E_CFG, "configuration")], col_w=312, frame_w=1260)
     print(f.write())

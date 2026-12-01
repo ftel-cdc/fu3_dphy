@@ -1,9 +1,9 @@
 {
  "phase": "P1",
  "mode": "review",
- "at": "2026-11-27T19:35:53+07:00",
- "spec_sha256": "4d6c351a0e0bd8b55219a70918bfa29d687da4ffbddd4c5685dde10386289a74",
- "structured_spec_sha256": "c2e4c5abfb08b4595346322f503e0a41bd3155bc5a21fac6032d86465fb05069",
+ "at": "2026-12-01T14:50:33+07:00",
+ "spec_sha256": "d2ddb641e02c9a0a0419145afedfed266b1062b8ddf96351b0f0b2e249cca14c",
+ "structured_spec_sha256": "9a267c0cd5f85a2acc0f1d2f048256e5fb11763b530c1e61fb5e6014f68d916f",
  "conflicts": [],
  "waived": [],
  "rejected_waivers": [],

@@ -18,9 +18,9 @@ Independence boundary (hard rule). Read ONLY: $FTEL_RTL_ROOT/.claude/commands/rt
 $FTEL_RTL_ROOT/spec/ftel_dphy_rx_<unit>_spec.md (figures in spec/figures/ may be viewed);
 $FTEL_RTL_ROOT/schemas/structured_spec.json; $FTEL_RTL_ROOT/schemas/final_config.json;
 $FTEL_RTL_ROOT/$FTEL_RTL_RULE; $FTEL_RTL_ROOT/Makefile; the read-only files of src/reuse/ (cells of the IP:
-synchronizers, reset synchronizer) and of src/rtl/ whose header says "GENERATED" (the register file); plus the
-files you create and the logs of your own runs. Instantiate the read-only files, list them in src/rtl/filelist.f
-before the modules that use them, never edit them.
+synchronizers, reset synchronizer; and, for a unit with registers, the register file whose header says
+"GENERATED"); plus the files you create and the logs of your own runs. Instantiate the read-only files, list them
+in src/rtl/filelist.f before the modules that use them (src/reuse/ paths), never edit or copy them.
 Never read, list or run: verif.mk, make help-verif, src/sva, src/tb, src/verification, work/ other than work/rtl/,
 the repository of the IP, other design roots, the origin of the flow, example/, common_rtl/, historical results,
 web search. A behavior the specification leaves open: implement the most literal reading, list it in the README
@@ -31,8 +31,8 @@ specification. Module names start with m_ftel_dphy_rx_; an instance is u_ follow
 (u_ftel_dphy_rx_<...>), with _<index> only when one parent holds several. Ports, widths, clock and reset names
 exactly as the table "Ports of the block"; cycle timing exactly as the specification. Follow the rule file of the
 flow and the lint rule of final_config.json. No package and no import: types and constants are local to the module,
-values of the IP come in as parameters. Header: Project ftel_dphy_rx, Author "Ho Khanh Linh", Date <today>, plus the
-fields the rule file asks for. Tag each implementing block with the REQ-IDs of schemas/structured_spec.json; list
+values of the IP come in as parameters. Header: Project ftel_dphy_rx, Author "Ho Khanh Linh" (the name alone, with no suffix
+such as "(user)"), Date <today>, plus the fields the rule file asks for. Tag each implementing block with the REQ-IDs of schemas/structured_spec.json; list
 in the README the requirements that are not behaviour of the RTL, with the reason.
 src/rtl/filelist.f: the read-only files first, then the leaves, the top last, paths from the design root.
 src/rtl/README.md: modules, table of the REQ mapping, parameters, lint results, unresolved items, commands to

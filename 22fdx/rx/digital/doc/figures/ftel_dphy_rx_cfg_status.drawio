@@ -134,10 +134,10 @@
             <mxPoint x="0" y="-16" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="tie" value="tie-offs" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
+        <mxCell id="tie" value="APB&lt;br&gt;response" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
           <mxGeometry x="1110" y="780" width="120" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="w_tie" value="pready = 1,&lt;br&gt;pslverr = 0" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;edgeStyle=none;" parent="1" edge="1">
+        <mxCell id="w_tie" value="pready: 1 wait state,&lt;br&gt;pslverr = 0" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;edgeStyle=none;" parent="1" edge="1">
           <mxGeometry relative="1" as="geometry" x="0.45">
             <mxPoint x="1230" y="810" as="sourcePoint" />
             <mxPoint x="1500" y="810" as="targetPoint" />
@@ -165,12 +165,6 @@
         </mxCell>
         <mxCell id="leg_ft0" value="core_clk domain" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" parent="1" vertex="1">
           <mxGeometry x="298" y="990" width="256" height="36" as="geometry" />
-        </mxCell>
-        <mxCell id="leg_f1" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
-          <mxGeometry x="562" y="996" width="40" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="leg_ft1" value="no register" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" parent="1" vertex="1">
-          <mxGeometry x="610" y="990" width="256" height="36" as="geometry" />
         </mxCell>
         <mxCell id="leg_k0" value="" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=4;edgeStyle=none;" parent="1" edge="1">
           <mxGeometry relative="1" as="geometry">

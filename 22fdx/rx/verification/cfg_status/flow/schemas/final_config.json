@@ -1,0 +1,229 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cfg_status",
+    "spec_revision": "0.21",
+    "phase": 2,
+    "gate_status": "approved",
+    "gate_2_approved": true,
+    "approved_at": "2026-12-01"
+  },
+  "parameters": {
+    "PARA_NUM_LANES": {
+      "value": "4",
+      "default": "4",
+      "type": "int",
+      "changed_from_default": false,
+      "confirmed_by_user": true,
+      "locked": false,
+      "req_ids_affected": [
+        "REQ-030",
+        "REQ-419",
+        "REQ-428",
+        "REQ-429",
+        "REQ-431",
+        "REQ-432",
+        "REQ-433",
+        "REQ-434",
+        "REQ-438",
+        "REQ-408",
+        "REQ-413"
+      ],
+      "change_reason": null
+    },
+    "PARA_CNT_WIDTH": {
+      "value": "8",
+      "default": "8",
+      "type": "int",
+      "changed_from_default": false,
+      "confirmed_by_user": true,
+      "locked": false,
+      "req_ids_affected": [
+        "REQ-393",
+        "REQ-215",
+        "REQ-411",
+        "REQ-439",
+        "REQ-440"
+      ],
+      "change_reason": null
+    },
+    "PARA_LANE_SEL_W": {
+      "value": "2",
+      "default": "2",
+      "type": "int",
+      "changed_from_default": false,
+      "confirmed_by_user": true,
+      "locked": true,
+      "req_ids_affected": [
+        "REQ-419",
+        "REQ-428"
+      ],
+      "change_reason": null
+    }
+  },
+  "constraints": {
+    "PARA-N": {
+      "rule": "PARA_NUM_LANES in {1, 2, 4}",
+      "pass": true,
+      "detail": "holds for every configuration of verification_configurations; elaboration fails otherwise (specification of the unit, part 4, section 2)"
+    },
+    "PARA-W": {
+      "rule": "1 <= PARA_CNT_WIDTH <= 8",
+      "pass": true,
+      "detail": "holds for every configuration of verification_configurations; elaboration fails otherwise (specification of the unit, part 4, section 2)"
+    },
+    "PARA-SEL": {
+      "rule": "PARA_LANE_SEL_W == (PARA_NUM_LANES <= 2 ? 1 : 2)",
+      "pass": true,
+      "detail": "holds for every configuration of verification_configurations; elaboration fails otherwise (specification of the unit, part 4, section 2)"
+    }
+  },
+  "style_constraints": {
+    "source_file": "$FTEL_RTL_RULE",
+    "source_kind": "repository_default",
+    "lint_rules": [
+      {
+        "id": "RULES-V2",
+        "source": "default_rule_file",
+        "rule": "every rule of the RTL design rule file of the flow"
+      },
+      {
+        "id": "RULE-DELTA",
+        "source": "user_rule_file",
+        "rule": "the departures RD-1 to RD-16 of verification/flow/RULE_DELTA.md 0.4, approved 2026-11-28 (RD-16 confirmed 2026-11-30; RD-10 no departure since 2026-12-01): where the IP wins, its rule replaces the rule of the flow"
+      }
+    ]
+  },
+  "feature_matrix": {
+    "HAS-2.2": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [],
+      "req_ids": [
+        "REQ-029"
+      ]
+    },
+    "HAS-3": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [
+        "PARA_CNT_WIDTH",
+        "PARA_LANE_SEL_W",
+        "PARA_NUM_LANES"
+      ],
+      "req_ids": [
+        "REQ-030",
+        "REQ-393",
+        "REQ-419"
+      ]
+    },
+    "HAS-4.1": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [],
+      "req_ids": [
+        "REQ-054",
+        "REQ-055",
+        "REQ-394",
+        "REQ-057",
+        "REQ-059",
+        "REQ-060",
+        "REQ-061"
+      ]
+    },
+    "HAS-4.10": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [
+        "PARA_CNT_WIDTH"
+      ],
+      "req_ids": [
+        "REQ-395",
+        "REQ-210",
+        "REQ-420",
+        "REQ-212",
+        "REQ-214",
+        "REQ-215",
+        "REQ-396",
+        "REQ-397",
+        "REQ-398",
+        "REQ-399",
+        "REQ-421",
+        "REQ-216",
+        "REQ-400",
+        "REQ-441"
+      ]
+    },
+    "HAS-5.3": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [
+        "PARA_LANE_SEL_W",
+        "PARA_NUM_LANES"
+      ],
+      "req_ids": [
+        "REQ-401",
+        "REQ-402",
+        "REQ-403",
+        "REQ-422",
+        "REQ-423",
+        "REQ-406",
+        "REQ-407",
+        "REQ-424",
+        "REQ-425",
+        "REQ-426",
+        "REQ-427",
+        "REQ-428",
+        "REQ-429",
+        "REQ-430",
+        "REQ-431",
+        "REQ-432",
+        "REQ-433",
+        "REQ-434",
+        "REQ-435",
+        "REQ-436",
+        "REQ-437",
+        "REQ-438"
+      ]
+    },
+    "HAS-6": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [
+        "PARA_CNT_WIDTH",
+        "PARA_NUM_LANES"
+      ],
+      "req_ids": [
+        "REQ-408",
+        "REQ-409",
+        "REQ-410",
+        "REQ-411",
+        "REQ-412",
+        "REQ-413",
+        "REQ-414",
+        "REQ-439",
+        "REQ-440",
+        "REQ-415"
+      ]
+    }
+  },
+  "verification_configurations": [
+    {
+      "PARA_NUM_LANES": 4,
+      "PARA_CNT_WIDTH": 8,
+      "PARA_LANE_SEL_W": 2,
+      "role": "primary: default of Table 3-1; regression, coverage, mutation"
+    },
+    {
+      "PARA_NUM_LANES": 2,
+      "PARA_CNT_WIDTH": 3,
+      "PARA_LANE_SEL_W": 1,
+      "role": "regression: 2 lanes, a counter of 3 bits saturating at 7"
+    },
+    {
+      "PARA_NUM_LANES": 1,
+      "PARA_CNT_WIDTH": 1,
+      "PARA_LANE_SEL_W": 1,
+      "role": "regression: 1 lane (no lane-map bit), a counter of 1 bit"
+    }
+  ]
+}

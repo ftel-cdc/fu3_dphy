@@ -1,0 +1,2372 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cfg_status",
+    "contract_revision": "0.1",
+    "spec_revision": "0.21",
+    "config_revision": "0.1",
+    "status": "approved"
+  },
+  "golden_sources": [
+    {
+      "kind": "design_spec",
+      "document": "spec/ftel_dphy_rx_cfg_status_spec.md",
+      "revision": "0.21",
+      "clauses": [
+        "Part 2",
+        "Part 3",
+        "Part 4",
+        "Part 5"
+      ],
+      "errata": [],
+      "profile": null,
+      "sha256": "df5246a230933f7fc60ce2f2a7c287185fa1296de3ba3a13c5c69db2c492895b"
+    },
+    {
+      "kind": "approved_config",
+      "document": "schemas/final_config.json",
+      "revision": "Gate 2",
+      "clauses": [
+        "parameters",
+        "verification_configurations"
+      ],
+      "errata": [],
+      "profile": null,
+      "sha256": "f4d0d5b0193980566073927f44494db12d55e7f0757704b91ea91b955e04273d"
+    }
+  ],
+  "interface_contract": {
+    "interface_name": "cfg_status_dut",
+    "description": "the ports of m_ftel_dphy_rx_cfg_status (Part 3); widths in the parameters",
+    "clocks_resets": [
+      {
+        "name": "i_clk_apb",
+        "role": "clock",
+        "polarity": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_rst_n_apb",
+        "role": "reset",
+        "polarity": "active_low",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      }
+    ],
+    "signals": [
+      {
+        "name": "i_apb_psel",
+        "direction": "input",
+        "width": "1",
+        "protocol_role": "apb",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_apb_penable",
+        "direction": "input",
+        "width": "1",
+        "protocol_role": "apb",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_apb_pwrite",
+        "direction": "input",
+        "width": "1",
+        "protocol_role": "apb",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_apb_paddr",
+        "direction": "input",
+        "width": "7",
+        "protocol_role": "apb",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_apb_pwdata",
+        "direction": "input",
+        "width": "32",
+        "protocol_role": "apb",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_apb_prdata",
+        "direction": "output",
+        "width": "32",
+        "protocol_role": "apb",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_apb_pready",
+        "direction": "output",
+        "width": "1",
+        "protocol_role": "apb",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_apb_pslverr",
+        "direction": "output",
+        "width": "1",
+        "protocol_role": "apb",
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_cfg_hs_settle_cyc",
+        "direction": "output",
+        "width": "8",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_cfg_clk_settle_cyc",
+        "direction": "output",
+        "width": "8",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_cfg_tinit_cyc",
+        "direction": "output",
+        "width": "16",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_cfg_hs_rx_timeout_cyc",
+        "direction": "output",
+        "width": "20",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_cfg_esc_timeout_cyc",
+        "direction": "output",
+        "width": "20",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_cfg_eot_skip_bytes",
+        "direction": "output",
+        "width": "6",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_cfg_lane_map",
+        "direction": "output",
+        "width": "PARA_NUM_LANES * PARA_LANE_SEL_W",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "o_cfg_lane_pol",
+        "direction": "output",
+        "width": "PARA_NUM_LANES",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_cl_state",
+        "direction": "input",
+        "width": "4",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_dl_state",
+        "direction": "input",
+        "width": "PARA_NUM_LANES * 5",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_errsoths_tgl",
+        "direction": "input",
+        "width": "PARA_NUM_LANES",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_errsotsynchs_tgl",
+        "direction": "input",
+        "width": "PARA_NUM_LANES",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_erreotsync_tgl",
+        "direction": "input",
+        "width": "PARA_NUM_LANES",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_hs_rx_timeout_tgl",
+        "direction": "input",
+        "width": "PARA_NUM_LANES",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_erresc_tgl",
+        "direction": "input",
+        "width": "PARA_NUM_LANES",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_esc_timeout_tgl",
+        "direction": "input",
+        "width": "PARA_NUM_LANES",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_sts_cl_abort_tgl",
+        "direction": "input",
+        "width": "1",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_phy_core_rst",
+        "direction": "input",
+        "width": "1",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_cl_enable",
+        "direction": "input",
+        "width": "1",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      },
+      {
+        "name": "i_dl_enable",
+        "direction": "input",
+        "width": "PARA_NUM_LANES",
+        "protocol_role": null,
+        "sources": [
+          "Part 3, Ports of the block"
+        ]
+      }
+    ],
+    "parameters": [
+      {
+        "name": "PARA_NUM_LANES",
+        "value": "4",
+        "sources": [
+          "Part 5, Table 3-1",
+          "schemas/final_config.json"
+        ]
+      },
+      {
+        "name": "PARA_CNT_WIDTH",
+        "value": "8",
+        "sources": [
+          "Part 5, Table 3-1",
+          "schemas/final_config.json"
+        ]
+      },
+      {
+        "name": "PARA_LANE_SEL_W",
+        "value": "2",
+        "sources": [
+          "Part 5, Table 3-1",
+          "schemas/final_config.json"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "req_id": "REQ-029",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 2.2 Top level, line 257; spec of the unit, part 1"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters",
+        "TC-004: APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing",
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0",
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "every output changes only after a rising edge of pclk (i_clk_apb), or with presetn",
+      "timing": "rising edges of pclk",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-001",
+        "SVA-012"
+      ],
+      "coverage_points": [
+        "COVBIN every test at the three configurations"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+    },
+    {
+      "req_id": "REQ-030",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 269; spec of the unit, part 5"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters",
+        "TC-004: APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing",
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0",
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "the lane fields and the lane ports follow PARA_NUM_LANES; fields of absent lanes read 0",
+      "timing": "after elaboration",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-007"
+      ],
+      "coverage_points": [
+        "COVBIN PARA_NUM_LANES 1, 2 and 4"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": "negative elaboration in Phase 5 (a script of work/explore of the root): an illegal value of the parameter must make elaboration fail"
+    },
+    {
+      "req_id": "REQ-393",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 280; spec of the unit, part 5"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "a counter has PARA_CNT_WIDTH bits, saturates at all ones, and the bits above read 0",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-007",
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN PARA_CNT_WIDTH 1, 3 and 8",
+        "COVBIN counter saturated on every channel kind"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": "negative elaboration in Phase 5 (a script of work/explore of the root): an illegal value of the parameter must make elaboration fail"
+    },
+    {
+      "req_id": "REQ-419",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 281; spec of the unit, part 5"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters"
+      ],
+      "observable_behavior": "cfg_lane_map has PARA_LANE_SEL_W bits per field, 1 at 1 or 2 lanes, 2 at 4 lanes",
+      "timing": "after elaboration",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-003"
+      ],
+      "property_ids": [
+        "SVA-005"
+      ],
+      "coverage_points": [
+        "COVBIN PARA_LANE_SEL_W 1 and 2"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": "negative elaboration in Phase 5 (a script of work/explore of the root): an illegal value of the parameter must make elaboration fail"
+    },
+    {
+      "req_id": "REQ-054",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 323; spec of the unit, part 6"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "each change of a status toggle sets its flag and adds one to its counter, exactly once",
+      "timing": "the flag and the counter change at the fixed latency of the 2-flop synchronizer and the edge register (Part 4 §3)",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN event on every channel"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-055",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 323; spec of the unit, part 6"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "STS_STATE shows the state inputs without synchronizer delay",
+      "timing": "the first access cycle of a read",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-006",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-008"
+      ],
+      "coverage_points": [
+        "COVBIN state change in the first access cycle of a read"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written",
+        "the state inputs are driven in pclk by the bench, as the receiver core drives them in core_clk"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-394",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 324; spec of the unit, part 6"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "no change of a source toggle cleared by phy_core_rst or by a lane disable is counted",
+      "timing": "clear asserted at once; released on the second pclk edge after phy_core_rst falls and the enables are back, through the 2-flop synchronizers and the register of their AND",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN phy_core_rst with source toggles at 1",
+        "COVBIN lane disable with Block No. 4 toggles at 1"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-057",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 326; spec of the unit, part 6"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "the cfg_* outputs change only by a write; their use while lanes are disabled is a rule for the software and the receiver core, outside this block",
+      "timing": "the edge that ends the first access cycle of the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-002",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-003"
+      ],
+      "coverage_points": [
+        "COVBIN write of every RW register"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-059",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 330; spec of the unit, part 6"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "the enables and the toggles cross with 2-flop synchronizers: the latency of the model holds",
+      "timing": "two pclk edges of synchronizer",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN lane enable changed close to an event"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+    },
+    {
+      "req_id": "REQ-060",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 332; spec of the unit, part 6"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "each change of a toggle gives one event of one cycle: one flag set, one count",
+      "timing": "event two edges after the change, as the 2-flop synchronizer and the edge register give",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN rising and falling toggle"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+    },
+    {
+      "req_id": "REQ-061",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 335; spec of the unit, part 6"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "with events three cycles apart, each is counted",
+      "timing": "three pclk cycles between two changes of one toggle",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-013"
+      ],
+      "coverage_points": [
+        "COVBIN two events of one channel exactly three cycles apart"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written",
+        "a constraint of the environment: the bench keeps it, SVA-013 reports a violation"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-395",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 873; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters",
+        "TC-004: APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing",
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0",
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "the design under test is the module m_ftel_dphy_rx_cfg_status with the APB of Table 5-3 and the ports of Table 5-4",
+      "timing": null,
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-001"
+      ],
+      "coverage_points": [],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+    },
+    {
+      "req_id": "REQ-210",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 878; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters"
+      ],
+      "observable_behavior": "the timer fields, lane_map and lane_pol are written and read back and drive cfg_*",
+      "timing": "the end of the first access cycle",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003"
+      ],
+      "property_ids": [
+        "SVA-005",
+        "SVA-009"
+      ],
+      "coverage_points": [
+        "COVBIN write of every RW register"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-420",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 880; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing"
+      ],
+      "observable_behavior": "no register bit for a deskew bypass: every bit outside Table 6-2 reads 0 and ignores writes",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-002",
+        "TC-005"
+      ],
+      "property_ids": [
+        "SVA-007"
+      ],
+      "coverage_points": [
+        "COVBIN all-ones write to every register"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-212",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 883; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0",
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "STS_STATE shows the lane states; each of the seven event kinds has its flag and counter per lane",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-008",
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN event on every channel",
+        "COVBIN every state code read"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-214",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 889; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "the cfg_* outputs are registers of pclk: stable between writes",
+      "timing": "rising edges of pclk",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-002",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-003",
+        "SVA-005"
+      ],
+      "coverage_points": [
+        "COVBIN write of every RW register"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-215",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 891; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "each event sets its flag and adds one to its counter, which saturates at all ones",
+      "timing": "fixed latency after the change of the toggle",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010",
+        "SVA-011"
+      ],
+      "coverage_points": [
+        "COVBIN counter saturated on every channel kind"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-396",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 901; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "while phy_core_rst is High or lane x is disabled, the three Block No. 4 channels of lane x count nothing, also when their toggles are cleared",
+      "timing": "the lane clear starts in the cycle of the register of the AND of the synchronized enables",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-011",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN lane disable with Block No. 4 toggles at 1",
+        "COVBIN cl_enable Low with toggles at 1"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-397",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 904; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "while phy_core_rst is High the other channels count nothing; a lane disable does not stop them",
+      "timing": "core clear asserted at once with phy_core_rst",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-011",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN phy_core_rst with source toggles at 1",
+        "COVBIN event on a core-clear channel during a lane disable"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-398",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 906; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "a clear is never counted; flags and counters keep their values through it",
+      "timing": "asserted at once, released on the second pclk edge",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010",
+        "SVA-011"
+      ],
+      "coverage_points": [
+        "COVBIN phy_core_rst with flags and counters not 0"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-399",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 909; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "a write of 1 clears the flag and the counter; an event in the same cycle wins: flag 1, counter 1",
+      "timing": "the edge that ends the first access cycle of the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-009",
+        "TC-010",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010",
+        "SVA-011"
+      ],
+      "coverage_points": [
+        "COVBIN event in the same cycle as the clear of its flag",
+        "COVBIN event one cycle before and after the clear of its flag"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-421",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 911; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "a clear of one flag leaves every other flag and counter as it was",
+      "timing": "the edge that ends the first access cycle of the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-009",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010",
+        "SVA-011"
+      ],
+      "coverage_points": [
+        "COVBIN clear of one flag while other lanes hold flags"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-216",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 913; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "a read during a state change returns the old or the new state",
+      "timing": "the first access cycle of the read",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-006",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-008"
+      ],
+      "coverage_points": [
+        "COVBIN state change in the first access cycle of a read"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-400",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 915; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "phy_core_rst and lane disables leave the configuration, the flags and the counters as they are; presetn resets them",
+      "timing": "at any time",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-003",
+        "SVA-011"
+      ],
+      "coverage_points": [
+        "COVBIN phy_core_rst with flags and counters not 0",
+        "COVBIN lane disable with a configuration not at reset"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-441",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 917; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters"
+      ],
+      "observable_behavior": "a toggle at 1 at the release of presetn with phy_core_rst Low counts once; with phy_core_rst High it counts nothing",
+      "timing": "the edges after the release of presetn",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-012"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN presetn release with a toggle at 1 and phy_core_rst Low",
+        "COVBIN presetn release with phy_core_rst High"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-401",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1060; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-004: APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "an APB3 subordinate over 128 bytes of 32-bit registers",
+      "timing": "three pclk cycles per access",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-004",
+        "TC-005",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-001",
+        "SVA-006"
+      ],
+      "coverage_points": [
+        "COVBIN read of every unmapped word"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-402",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1069; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters"
+      ],
+      "observable_behavior": "presetn Low resets the block at once; the block runs again after its synchronous release",
+      "timing": "asynchronous assertion, synchronous release",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-012"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-012"
+      ],
+      "coverage_points": [
+        "COVBIN presetn asserted between clock edges during an access"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-403",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1071; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-004: APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing"
+      ],
+      "observable_behavior": "paddr bits 1:0 do not change the register accessed",
+      "timing": "every access",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-004",
+        "TC-005"
+      ],
+      "property_ids": [
+        "SVA-006",
+        "SVA-009"
+      ],
+      "coverage_points": [
+        "COVBIN access with paddr bits 1:0 at 1, 2 and 3"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-422",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1074; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-004: APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "three pclk cycles per access, pready Low then High, pslverr Low",
+      "timing": "setup cycle, first access cycle, second access cycle",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-004",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-001",
+        "SVA-002"
+      ],
+      "coverage_points": [
+        "COVBIN back-to-back accesses without idle cycle"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-423",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1077; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-004: APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "a write takes effect at the end of the first access cycle; a read returns the first access cycle",
+      "timing": "the edge that ends the first access cycle",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-004",
+        "TC-010",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-003",
+        "SVA-005",
+        "SVA-009",
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN counter change in the second access cycle of a read"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-406",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1079; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "an address without a register reads 0 and ignores the write",
+      "timing": "at the access",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-005",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-006"
+      ],
+      "coverage_points": [
+        "COVBIN read of every unmapped word",
+        "COVBIN write to every unmapped word"
+      ],
+      "assumptions": [
+        "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+      ],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-407",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1080; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters",
+        "TC-004: APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing",
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0",
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-010: clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "bit x or field x of every lane signal belongs to lane x",
+      "timing": null,
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-005",
+        "SVA-008",
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN event on every lane"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-424",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1089; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0"
+      ],
+      "observable_behavior": "cfg_hs_settle_cyc and cfg_clk_settle_cyc are the fields hs_settle_cyc and clk_settle_cyc",
+      "timing": "after the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "coverage_points": [],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-425",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1090; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0"
+      ],
+      "observable_behavior": "cfg_tinit_cyc is the field tinit_cyc",
+      "timing": "after the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "coverage_points": [],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-426",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1091; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0"
+      ],
+      "observable_behavior": "cfg_hs_rx_timeout_cyc and cfg_esc_timeout_cyc are the fields hs_rx_timeout_cyc and esc_timeout_cyc",
+      "timing": "after the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "coverage_points": [],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-427",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1092; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0"
+      ],
+      "observable_behavior": "cfg_eot_skip_bytes is the field eot_skip_bytes",
+      "timing": "after the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "coverage_points": [],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-428",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1093; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters"
+      ],
+      "observable_behavior": "field x of cfg_lane_map is the low PARA_LANE_SEL_W bits of lane_map field x, the bits chapter 6 does not keep at 0; 0 at 1 lane",
+      "timing": "after the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-003"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "coverage_points": [
+        "COVBIN every value of lane_map"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-429",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1094; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters"
+      ],
+      "observable_behavior": "cfg_lane_pol is the low PARA_NUM_LANES bits of lane_pol",
+      "timing": "after the write",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-003"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "coverage_points": [
+        "COVBIN every value of lane_pol"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-430",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1095; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0"
+      ],
+      "observable_behavior": "STS_STATE bits 3:0 show sts_cl_state",
+      "timing": "the first access cycle of the read",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-006"
+      ],
+      "property_ids": [
+        "SVA-008"
+      ],
+      "coverage_points": [
+        "COVBIN every clock-lane state code read"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-431",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1096; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0"
+      ],
+      "observable_behavior": "STS_STATE field x shows field x of sts_dl_state",
+      "timing": "the first access cycle of the read",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-006"
+      ],
+      "property_ids": [
+        "SVA-008"
+      ],
+      "coverage_points": [
+        "COVBIN every data-lane state code read on every lane"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-432",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1097; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "sts_errsoths_tgl, sts_errsotsynchs_tgl and sts_erreotsync_tgl bit x count on lane x",
+      "timing": "fixed latency after the change",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-011",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN event on every Block No. 4 channel"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-433",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1098; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "sts_hs_rx_timeout_tgl bit x counts on lane x",
+      "timing": "fixed latency after the change",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN event on every HS timeout channel"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-434",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1099; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "sts_erresc_tgl and sts_esc_timeout_tgl bit x count on lane x",
+      "timing": "fixed latency after the change",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN event on every escape channel"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-435",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1100; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "sts_cl_abort_tgl counts in cl_abort and CNT_CL_ABORT",
+      "timing": "fixed latency after the change",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN event on the clock-lane channel"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-436",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1101; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-012: resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "phy_core_rst High clears every destination half at once",
+      "timing": "asynchronous assertion",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN phy_core_rst pulse of one cycle"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-437",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1102; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "cl_enable Low clears the Block No. 4 destination halves of every lane",
+      "timing": "after the 2-flop synchronizer and the register",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-011",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN cl_enable Low with toggles at 1"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-438",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1103; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-011: destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "dl_enable bit x Low clears the Block No. 4 destination halves of lane x only",
+      "timing": "after the 2-flop synchronizer and the register",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-011",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN dl_enable_x Low on every lane"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-408",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1111; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+        "TC-005: address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing"
+      ],
+      "observable_behavior": "32-bit registers; unlisted bits and fields of absent lanes read 0 and ignore writes, after reset too",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-005",
+        "TC-009"
+      ],
+      "property_ids": [
+        "SVA-007"
+      ],
+      "coverage_points": [
+        "COVBIN all-ones write to every register",
+        "COVBIN write of 1 to a flag of an absent lane"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-409",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1119; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0"
+      ],
+      "observable_behavior": "the seven RW registers at their offsets with their reset values",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-009"
+      ],
+      "coverage_points": [
+        "COVBIN reset with every RW register not at reset"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-410",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1127; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-009: sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "STS_STICKY holds the flags at their bits, bit x for lane x, cl_abort at bit 24",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-009",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN every flag bit set"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-411",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1128; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "the counter registers at 0x24 to 0x3C, reset 0, read-only, PARA_CNT_WIDTH bits per lane",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-007",
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN every counter field read"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-412",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1140; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-002: read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0"
+      ],
+      "observable_behavior": "the configuration fields at their bits",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-002"
+      ],
+      "property_ids": [
+        "SVA-005",
+        "SVA-009"
+      ],
+      "coverage_points": [],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-413",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1146; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-001: reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+        "TC-003: lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters"
+      ],
+      "observable_behavior": "CFG_LANE lane_map masked to log2(PARA_NUM_LANES) bits per field, identity map at reset; lane_pol",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-001",
+        "TC-003"
+      ],
+      "property_ids": [
+        "SVA-004",
+        "SVA-009"
+      ],
+      "coverage_points": [
+        "COVBIN every value of CFG_LANE bits 11:0"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-414",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1148; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0"
+      ],
+      "observable_behavior": "STS_STATE cl_state at 3:0, dl_state_x at 5x+12 to 5x+8",
+      "timing": "the first access cycle of the read",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-006"
+      ],
+      "property_ids": [
+        "SVA-008"
+      ],
+      "coverage_points": [],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-439",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1157; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "cnt_x at bits 8x+7 to 8x; the low PARA_CNT_WIDTH bits count and saturate, the others 0",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-007",
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN counter saturated on every channel kind"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-440",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1163; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access",
+        "two changes of one status toggle at least three pclk cycles apart (§4.1, REQ-061)",
+        "a source toggle is cleared to 0 only when the receiver core clears it: with phy_core_rst, and for the three Block No. 4 toggles of a lane also while the lane is disabled (§4.10)"
+      ],
+      "stimulus": [
+        "TC-007: single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+        "TC-008: saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+        "TC-013: random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench"
+      ],
+      "observable_behavior": "CNT_CL_ABORT cnt at 7:0, the low PARA_CNT_WIDTH bits count and saturate",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "property_ids": [
+        "SVA-007",
+        "SVA-010"
+      ],
+      "coverage_points": [
+        "COVBIN clock-lane counter saturated"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    },
+    {
+      "req_id": "REQ-415",
+      "sources": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1169; spec of the unit, part 2"
+      ],
+      "preconditions": [
+        "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
+        "each test runs at the three configurations of Gate 2: (PARA_NUM_LANES, PARA_CNT_WIDTH) = (4, 8), (2, 3), (1, 1), PARA_LANE_SEL_W derived",
+        "the APB manager follows AMBA APB version 3: psel, paddr, pwrite and pwdata stable during an access"
+      ],
+      "stimulus": [
+        "TC-006: lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0"
+      ],
+      "observable_behavior": "STS_STATE shows the codes of Table 6-3 as the inputs carry them",
+      "timing": "at the reads",
+      "error_recovery": [],
+      "test_ids": [
+        "TC-006"
+      ],
+      "property_ids": [
+        "SVA-008"
+      ],
+      "coverage_points": [
+        "COVBIN every state code read"
+      ],
+      "assumptions": [],
+      "status": "reviewed",
+      "disposition": null
+    }
+  ],
+  "approval": {
+    "status": "approved",
+    "approved_at": "2026-12-01",
+    "decision_note": "Gate 3a, approved by the user"
+  }
+}

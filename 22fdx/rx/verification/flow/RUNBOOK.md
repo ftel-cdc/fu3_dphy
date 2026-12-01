@@ -32,9 +32,13 @@ cd $FTEL_RTL_WORK/<unit> && bash -lc 'source work/flow_env.sh && make help'
 `make_root.py` makes a worktree of the flow on the branch `dphy/<unit>` (never pushed) in `$FTEL_RTL_WORK/<unit>`.
 It copies `verification/<unit>/flow/` into it and gives back the paths that the import replaced by
 `$FTEL_RTL_ROOT`, `$FTEL_RTL_RULE` and `$FTEL_VER_RULE`. It also:
-- gives the cells of the IP that `src/rtl/filelist.f` names (`m_ftel_dphy_rx_sync`, `_tsync`, `_rst_sync`, `_cg`,
-  `_clk_inv`) into `src/reuse/`, read-only, byte for byte from `digital/logical/`;
-- gives the generated register file into `src/rtl/`, read-only;
+- gives the cells of the IP (`m_ftel_dphy_rx_sync`, `_tsync`, `_rst_sync`, `_cg`, `_clk_inv`) into `src/reuse/`,
+  read-only, byte for byte from `digital/logical/`: those that `src/rtl/filelist.f` names, or for a new unit those
+  that the manifest of its block file names under `reuse` (module names);
+- gives the generated register file (`m_ftel_dphy_rx_csr`, `_csr_sync`) into `src/reuse/` as well, read-only: for a
+  new unit whose manifest names it under `given`, generated afresh by `csr_gen.py`; for an imported unit, the file
+  of `digital/logical/`, equal to the sha256 of the record. In `src/reuse/`, the rule check, the inspection and the
+  mutation of the flow leave it out (`RULE_DELTA.md` RD-16);
 - for a unit already imported, brings back the RTL, the bench, the checker and the adapter, and checks each one by
   the rewrite of the import;
 - makes the specification of the unit with `flow_spec.py`, from the HAS that holds its block file:
@@ -82,10 +86,13 @@ $PY verification/flow/probe/csr_probe.py   # measure the generated file on VCS a
 ```
 
 - Change the HAS first, then the register map; `--check` compares every register and field.
-- The generator is APB version 4; the HAS says APB version 3 without wait states. The probe lists the differences
-  (findings F1 to F9 of `PLAN_FLOW_KIT.md`, section 6), decided in Phase 0 of the unit.
-- The generated file enters `digital/logical/` with the import of Block No. 8 only. Until then it stays in
-  `verification/work/csr/`.
+- The generator is APB version 4 with one wait state. The HAS follows it since v0.21; Block No. 8 covers the other
+  differences around the register file (`verification/PLAN_CFG_STATUS.md`, section 1). The probe lists, for each
+  difference of the generated file alone, where Block No. 8 covers it.
+- Register map keys: `per_bit` makes a W1C field of lane flags one field per flag (the generator gives the hardware
+  the priority per field); `event_sideband: 1` gives the register events `o_reg_wr_en` and `o_reg_rd_en`.
+- The generated file enters the design root through `make_root.py` (`src/reuse/`), and `digital/logical/` with the
+  import of Block No. 8 only, once it equals a fresh generation. Until then it stays in `verification/work/csr/`.
 
 ## 4. Import
 
@@ -100,8 +107,18 @@ $PY verification/flow/probe/csr_probe.py   # measure the generated file on VCS a
 - The import turns the simulation macro of the flow into `FTEL_SIGNOFF` (`RULE_DELTA.md` RD-13). Every flow that is
   not a simulation must define it for the files of the flow, without switching the two clock cells to the cells
   of the SoC library where that library is not read (`RULE_DELTA.md` section 4).
-- After the import: `flow_import.py <unit> --check`, the scans (`L0-dash`, `L0-tokens`, `L0-names`), then the smoke
-  tier.
+- The import also removes a suffix " (user)" after the Author of an RTL header (`RULE_DELTA.md` RD-11); never edit
+  the signed RTL by hand.
+- `digital/req_flow/check_rtl_rules.py` (and P3a of the req flow) skips the files of an imported record and says how
+  many; `flow_import.py <unit> --rules` checks the same files with `rule_check.py` of the flow, the generated files
+  aside (`digital/doc/rtl_rule.md` 1.8, `RULE_DELTA.md` section 4). Both run in `L0-import`, with `--check`.
+- The unit is regressed from the repository alone by `flow/unit_regress.py <unit>` (a detached root in a temporary
+  folder, the unit restored by `make_root.py`, every test at every verification configuration; `--full` adds
+  mutation, coverage, inspection, report and the negative elaboration, compared with the record of the import),
+  tests `L1-<unit>` and `L1-<unit>-full`.
+- After the import: `flow_import.py <unit> --check` and `--rules`, the scans (`L0-dash`, `L0-tokens`, `L0-names`),
+  `L0-vcs-lint` (`digital/sim/vcs_lint.sh` lints Block No. 8 at its three configurations once
+  `logical/filelist_cfg_status.f` exists), then the smoke tier.
 
 ## 5. The kit itself
 

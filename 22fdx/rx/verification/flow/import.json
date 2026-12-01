@@ -1,0 +1,90 @@
+{
+  "cfg_status": {
+    "unit": "cfg_status",
+    "target": "digital",
+    "stage": "imported",
+    "flow_commit": "b786e33",
+    "flow_branch": "dphy/cfg_status",
+    "token_patterns_used": 17,
+    "files": {
+      "digital/logical/filelist_cfg_status.f": "d96c227fda85c1ff28e4faf13162cf37e58ad4225ffdc1757ea37598d3f6a256",
+      "digital/logical/m_ftel_dphy_rx_cfg_status.sv": "38031a0142029b6d41d6d7c8fc9ebe6e45a48b3e76d4069a0c971407d6ed844f",
+      "digital/logical/m_ftel_dphy_rx_cfg_status_clr.sv": "e85cf8db750a617a6a8f0382d648f4e845be89cc952d6296b6527470e91e229e",
+      "digital/logical/m_ftel_dphy_rx_cfg_status_evt.sv": "c69509e939f06e5aa13eb053d7f9d4977a2cca6a70bf4441b3d75f1ed7fe8a3c",
+      "digital/logical/m_ftel_dphy_rx_csr.sv": "80ec4a70cd1d3fe561959d1cff5f48ddd295a6fd6304d20d001d39be8ac60abb",
+      "digital/logical/m_ftel_dphy_rx_csr_sync.sv": "778aef50f0c2e541fd3ecef9e9558f72481e85956b9a358a2bd8f16cf6c1cb0e",
+      "verification/cfg_status/cfg_status_sva.sv": "979062761916e20b4501829596f5c8298def9db0fa58385789dc5451a5c2dbdd",
+      "verification/cfg_status/dut_adapter.sv": "c1813991d8228cc0465ee19cef5b558fb2305803331945bab4e2a9bb80f0b81e",
+      "verification/cfg_status/flow/Makefile": "02740931135e208843689638b16c1a2d557fc0cb3a6885a195449e770fab6e1b",
+      "verification/cfg_status/flow/rtl.mk": "e897cca201440f5496d177e47e7889adc2b02cb05b7653eeb08b29729fe14ea0",
+      "verification/cfg_status/flow/schemas/final_config.json": "a6937db86e08decd012793c7e0439d1f71781954014bd9d9b86358dee43f3ded",
+      "verification/cfg_status/flow/schemas/rtm.json": "e9127547f82f7f9e1198ef35ce7a695668cb996c02d3ee137607fc2fe1b2f596",
+      "verification/cfg_status/flow/schemas/selected_testplan.json": "f9b5098ff899fa28e57fab16f023023dd9ec21059041967d9d81e34916238447",
+      "verification/cfg_status/flow/schemas/structured_spec.json": "bd63409bed8c6fdeb4fe1cbcea1bbfed619d378370c31bbcf276ba7403d95fbb",
+      "verification/cfg_status/flow/schemas/verification_contract.json": "01acb435a0a88d9677096e28c89810c146947696126259bc7fbd34d2ac4dc7ec",
+      "verification/cfg_status/flow/schemas/verification_report.json": "7bf8766375d3927c08f25d85c221c8a1ad51f9761e5daa1aced7c20dd24ba856",
+      "verification/cfg_status/flow/src/rtl/README.md": "36118cfda8c1f481ded0e4ad70aac64caf7eb01d3dc014cc3b2989540e02359d",
+      "verification/cfg_status/flow/src/verification/cm_hier.cfg": "a28fd7fb1da866465135a2205d58b9f9f773cfd958057a461eb461decef1754b",
+      "verification/cfg_status/flow/src/verification/contract_if.sv": "53879e08236df38f52eb0350b729c4c4a3b71e112d9670b75a26520aa88b11a5",
+      "verification/cfg_status/flow/src/verification/filelist_adapter.f": "71a1c7e379ba46bd44dd80ad0c720ff15b8e11e4f3531a03dba37da7e3986712",
+      "verification/cfg_status/flow/src/verification/filelist_contract.f": "9a7f1c6caf064e0395195297092fda662d4dbff4d984201aba757d59e73949fa",
+      "verification/cfg_status/flow/src/verification/mutation_equivalent.json": "4b3b77fa244434e11a88a27e6f04b7070701f7224f6c0f9e118579b4ff0754a3",
+      "verification/cfg_status/flow/verif.mk": "239ad9f8ad787374031c48297bc88c5b47aa35aa64b87d29d955ee53ed307a0a",
+      "verification/cfg_status/flow/work/build_config.py": "03a4831b68a4304a3fcb86598361e7ab4ca3c08d68ad6b1ec997b9e1a1e7ee9c",
+      "verification/cfg_status/flow/work/build_contract.py": "72e1c7bffaedd14e62a33e8567a9eb62a239cb84f9a31ecc90bac14a62e7c44e",
+      "verification/cfg_status/flow/work/build_structured_spec.py": "ba5ac78ae1ee3f1209e5a356c4910e662d71ec2c3fe94ae762db9cbca9b3334e",
+      "verification/cfg_status/flow/work/explore/neg_elab.sh": "c6a50c220086196e722be7a3510ccf522f967deb5ff1ab6d4aab05955d8da948",
+      "verification/cfg_status/flow/work/gate5_dashboard.md": "a401334c31d59ab6f9471cd133eb004994ea48b1e2e87dc87d6256c86f58cd98",
+      "verification/cfg_status/flow/work/gate5_evidence.md": "d65b8789be8d25331d18a267c12c44522ac43c5d5d0990534f84000b85a23114",
+      "verification/cfg_status/flow/work/gate5_signoff.json": "bb95883c69f4e8a1d90a9a7bc67184e91ffc23d20353928452c2475cae27ac67",
+      "verification/cfg_status/tb_cfg_status.sv": "668a083abf1a338bc3df73a042d7e8d7b3fbc3ca3b2c5579acd712cfc25160ee",
+      "verification/cfg_status/tests/tc_001.svh": "5e4d4be5f26aab2f96a16bbc623f8bd143b95235ae85e5d2a870f0d733c5d903",
+      "verification/cfg_status/tests/tc_002.svh": "b5f77c1ac61b3536a8d4fb355573959dc89d992cad0f9421cfaebf38c3fb0ac4",
+      "verification/cfg_status/tests/tc_003.svh": "fff94aa3d7030b2c59eb26e010d0ae577f7309fe6f4a33a57ba7304d9552f29a",
+      "verification/cfg_status/tests/tc_004.svh": "0689893fff81ce607529b6eabf855014e30be6032e29c22df408654a9bded85c",
+      "verification/cfg_status/tests/tc_005.svh": "f476bf1b7e795ea5cb61c4a82e659038312c141c33879c4b72bff85a9e02eefb",
+      "verification/cfg_status/tests/tc_006.svh": "4e7aade2040b93561395b40955435691d64c00ebdfa26d1375de4ba1a3d91a51",
+      "verification/cfg_status/tests/tc_007.svh": "2e46ae8f83d0cd7def0c4745ebd0cc19547ef1398ece7ab4bb42102406479256",
+      "verification/cfg_status/tests/tc_008.svh": "e02d5e473116f9d609f0bc6181a35da2496b5375f8b30fab87da8f39232b552c",
+      "verification/cfg_status/tests/tc_009.svh": "72fc25813973c53c1385fd0fcca7bea0d391f67ae6c036581ff3fa09a5df94a1",
+      "verification/cfg_status/tests/tc_010.svh": "627928dbe1ecdc1b1f3445ce4510f45f360943c9b01a9973c67caf6b1f7f8351",
+      "verification/cfg_status/tests/tc_011.svh": "6c181982e63bd95d803422ba80d2f57db266961ab978f5b68e8bf4a385732f99",
+      "verification/cfg_status/tests/tc_012.svh": "bec97d6164164801d1ed95c2c28dceb2edce916b30f2d166d449615f58de0bdc",
+      "verification/cfg_status/tests/tc_013.svh": "605f9fde4b10e4cc2944c973595df4e81f1e857742e4dc319ec13eaa88ed9c91"
+    },
+    "reuse": {
+      "m_ftel_dphy_rx_sync": "6362392c16fe8548199f8f89c9394d2a2a55a2533134b0a730f742cc03485d39",
+      "m_ftel_dphy_rx_rst_sync": "a1575d8e601ac805825caac77419989c2c99fdd707c61ec2940cbe07c760b243"
+    },
+    "given": {
+      "m_ftel_dphy_rx_csr_sync": "778aef50f0c2e541fd3ecef9e9558f72481e85956b9a358a2bd8f16cf6c1cb0e",
+      "m_ftel_dphy_rx_csr": "80ec4a70cd1d3fe561959d1cff5f48ddd295a6fd6304d20d001d39be8ac60abb"
+    },
+    "spec": {
+      "file": "spec/ftel_dphy_rx_cfg_status_spec.md",
+      "sha256": "df5246a230933f7fc60ce2f2a7c287185fa1296de3ba3a13c5c69db2c492895b",
+      "sha256_body": "3c69735b184a6608aa53dc25ebe23b3406873e0a828c17ccaac2bbe60a414185"
+    },
+    "gates": {
+      "1": "approved",
+      "3a": "approved",
+      "3b": true,
+      "5": true,
+      "note": "HW owner: the user, who answers the gates in the session; the RTL (Phase 3R) and the checker and bench (Phase 3b, 4) are written by separate agents that never read the other side. Gate 5 signed by the HW owner on 2026-12-01; Phase 6 not run in the flow: synthesis is done by the syn/ and PD flows of the IP after the import of the unit (text proposed by the session before the signature; the HW owner signed without changing it and named no requirement to exclude)."
+    },
+    "results": {
+      "tests": "13/13 pass",
+      "sva_violations": 0,
+      "mutation_global_score": 1.0,
+      "mutation_killed": "30/30",
+      "code_coverage": {
+        "status": "baseline_only",
+        "metric": "condition",
+        "baseline_pct": 94.21
+      },
+      "eligible_for_signoff": 57,
+      "requirements": 57,
+      "signed_off": 57
+    }
+  }
+}

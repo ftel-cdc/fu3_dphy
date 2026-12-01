@@ -18,14 +18,17 @@ script copies:
                                               (+ logical/filelist_<unit>.f; the filelists of the IP are not touched)
   src/reuse/*.sv named by src/rtl/filelist.f -> not copied: each is a cell of the IP (REUSE), byte for byte its file
                                               in digital/logical/; the record keeps its sha256 under "reuse"
-  generated files (GIVEN)                 -> not copied: made outside the flow (verification/flow/csr_gen.py)
+  src/reuse/ generated files (GIVEN)       -> digital/logical/ byte for byte, once each equals a fresh generation of
+                                              verification/flow/csr_gen.py; first in filelist_<unit>.f; the record
+                                              keeps its sha256 under "given"
   src/tb, src/sva, src/verification sources -> verification/<unit>/ (its Makefile is kept here, never imported)
   the sources of the flow itself           -> verification/<unit>/flow/ (build scripts, records of gates)
 With --sources-only only the last line, before the last gate, so that a unit can be resumed from the repository;
 a full import without Gate 5 approved in schemas/rtm.json stops and writes nothing (PLAN_VERIF_FLOW.md, rule 5).
 On the way:
-  - the values of the header lines "AI Flow" and "AI Flow Page" name the flow of this repository, and the
-    repository copyright is put above the header of every RTL file;
+  - the values of the header lines "AI Flow" and "AI Flow Page" name the flow of this repository, a suffix
+    " (user)" after the Author is removed (RULE_DELTA RD-11), and the repository copyright is put above the header
+    of every RTL file;
   - the simulation macro of the flow becomes FTEL_SIGNOFF, the define of the PD flow;
   - every written file is scanned with the private token list of verification/token_scan.py (case-insensitive,
     with the values of the .env files), given by --tokens or $FTEL_PRIVATE_TOKENS; a hit stops the import and
@@ -38,6 +41,10 @@ Usage:
   flow_import.py <unit> --flow-root DIR [--tokens FILE]    import
   flow_import.py <unit> --flow-root DIR --sources-only     sources of the flow only, before the last gate
   flow_import.py <unit> --check                            the files in the repository match the record
+  flow_import.py <unit> --rules                            verification/flow/rule_check.py on its imported RTL, as
+                                                           the repository holds it, generated files aside: the
+                                                           rules of the flow stand in for check_rtl_rules.py of the
+                                                           IP, which skips imported files (RULE_DELTA section 4)
   flow_import.py <unit> --rewrite [--tokens FILE]          the rewrites applied again to its imported RTL
   flow_import.py selftest                                  planted cases on a scratch repository and root
   --repo DIR: another copy of 22fdx/rx (default: this one), for the selftest and the toy unit of L1-flow-kit.
@@ -76,9 +83,12 @@ FLOW_SRC = ["Makefile", "rtl.mk", "verif.mk", "work/*.py", "work/gate5_signoff.j
             "work/gate5_evidence.md", "src/rtl/README.md", "src/verification/*", "schemas/*.json",
             "work/explore/*.sh", "work/explore/*.log"]
 FLOW_SKIP = {"src/verification/dut_adapter.sv"}
-# Generated outside the flow by verification/flow/csr_gen.py into digital/logical/, given to the design root of
-# Block No. 8: listed in its filelist, never copied back.
-GIVEN = (f"m_{PREFIX}_csr.sv", f"m_{PREFIX}_csr_sync.sv")
+# Generated outside the flow by verification/flow/csr_gen.py from digital/config/ftel_dphy_rx_regmap.yaml (the
+# register file of Block No. 8): given read-only to src/reuse/ of the design root by make_root.py (a fresh
+# generation, or the file of digital/logical/ once imported), so that the rule check, the inspection and the
+# mutation of the flow, which read src/rtl/, leave it out (RULE_DELTA RD-16). The import copies it byte for byte
+# into digital/logical/ once it equals a fresh generation, and lists it first in filelist_<unit>.f.
+GIVEN = (f"m_{PREFIX}_csr_sync.sv", f"m_{PREFIX}_csr.sv")
 # Cells of the IP that a unit instantiates (rtl_rule K10): given read-only to src/reuse/ of the root by make_root.py,
 # byte for byte the file of digital/logical/, never copied back.
 REUSE_DIR = "src/reuse"
@@ -120,6 +130,8 @@ def rewrite(text, rtl):
     """Header values and simulation macro of the flow replaced; copyright on top of the RTL files."""
     text = re.sub(r"(?m)^(\s*\*\s*AI Flow\s*:).*$", rf"\1 {FLOW_NAME}", text)
     text = re.sub(r"(?m)^(\s*\*\s*AI Flow Page\s*:).*$", rf"\1 {FLOW_PAGE}", text)
+    # the Author is the name of the person (RULE_DELTA RD-11); the RTL agent of the flow adds a suffix " (user)"
+    text = re.sub(r"(?m)^(\s*\*\s*Author\s*:.*?\S)\s*\(user\)[ \t]*$", r"\1", text)
     text = re.sub(r"\b[A-Z][A-Z0-9]*_SYNTHESIS\b", "FTEL_SIGNOFF", text)
     for pat, var in RULES.items():
         text = re.sub(pat, f"${var}", text)
@@ -208,25 +220,51 @@ def rtl_files(unit, root, target):
     held = sorted(os.path.basename(p) for p in glob.glob(os.path.join(root, "src", "rtl", "*.sv")))
     if not names or sorted(names) != held:
         fail(f"src/rtl/filelist.f lists {names}, the folder holds {held}")
-    reuse = {}
+    in_rtl = [n for n in names if n in GIVEN]
+    if in_rtl:
+        fail(f"src/rtl/ holds {in_rtl}: a generated file is given read-only in {REUSE_DIR}/ by make_root.py")
+    reuse, given, fresh = {}, {}, None
+    out = {}
     for n in reused:
         p, ip = os.path.join(root, REUSE_DIR, n), os.path.join(REPO, "digital", "logical", n)
+        if n in GIVEN:
+            fresh = fresh or generated()
+            if not os.path.isfile(p) or open(p, encoding="utf-8").read() != fresh.get(n):
+                fail(f"{REUSE_DIR}/{n} is not the file that verification/flow/csr_gen.py generates from the register "
+                     "map now (edited in the root, or the register map changed: make the root again with --update)")
+            given[n[:-3]] = sha(fresh[n])
+            out[f"{target}/logical/{n}"] = fresh[n]
+            continue
         if n not in REUSE or not os.path.isfile(p) or not os.path.isfile(ip) or \
                 open(p, "rb").read() != open(ip, "rb").read():
             fail(f"{REUSE_DIR}/{n} is not a cell of the IP, byte for byte its file in digital/logical/")
         reuse[n[:-3]] = sha(open(ip, "rb").read())
-    out = {}
     for n in names:
-        if n not in GIVEN:
-            out[f"{target}/logical/{n}"] = rewrite(open(os.path.join(root, "src", "rtl", n), encoding="utf-8").read(), True)
-    out[f"{target}/logical/filelist_{unit}.f"] = "".join(f"{TARGET_VAR[target]}/logical/{n}\n" for n in names
-                                                         if n not in GIVEN)
+        out[f"{target}/logical/{n}"] = rewrite(open(os.path.join(root, "src", "rtl", n), encoding="utf-8").read(), True)
+    out[f"{target}/logical/filelist_{unit}.f"] = "".join(
+        f"{TARGET_VAR[target]}/logical/{n}\n" for n in [g for g in reused if g in GIVEN] + names)
     for sub, pats in VERIF.items():
         for pat in pats:
             for p in sorted(glob.glob(os.path.join(root, sub, pat))):
                 rel = os.path.relpath(p, os.path.join(root, sub))
                 out[f"verification/{unit}/{rel}"] = rewrite(open(p, encoding="utf-8").read(), False)
-    return out, reuse, [n for n in names if n in GIVEN]
+    return out, reuse, given
+
+
+def generated():
+    """{file name: text} of the register file that verification/flow/csr_gen.py generates from the register map now
+    (the pinned generator, run by $FTEL_PYTHON into a temporary folder)."""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import csr_gen
+    with tempfile.TemporaryDirectory() as t:
+        try:
+            bad, _, _, paths = csr_gen.generate(csr_gen.load_map(), t)
+        except csr_gen.Fail as e:
+            fail(f"the register file cannot be generated to compare the given files: {e}", 2)
+        if bad:
+            fail(f"the generated register file fails the checks of csr_gen.py: {bad}")
+        return {os.path.basename(p): open(p, encoding="utf-8").read() for p in paths}
 
 
 def record_gates(root):
@@ -319,14 +357,59 @@ def do_check(unit):
           + (f"; {len(rec['reuse'])} cell(s) of the IP unchanged" if rec.get("reuse") else ""))
 
 
-def do_rewrite(unit, tokens):
-    """The rewrites applied again, in place, to the RTL of the record, and the record updated."""
+def imported(unit):
+    """(every record, the imported record of unit) of verification/flow/import.json."""
     if not os.path.isfile(record_path()):
         fail("verification/flow/import.json not found", 2)
     allrec = json.load(open(record_path(), encoding="utf-8"))
     rec = allrec.get(unit)
     if not rec or rec.get("stage") != "imported":
         fail(f"verification/flow/import.json has no imported record of {unit}", 2)
+    return allrec, rec
+
+
+def rule_findings(unit):
+    """(files, findings, total line) of verification/flow/rule_check.py on the imported RTL of unit, as it is in the
+    repository now: the files of <target>/logical/filelist_<unit>.f but the generated ones (GIVEN, RULE_DELTA RD-16),
+    copied into src/rtl/ of a temporary root in the order of the filelist, so that the top stays last."""
+    _, rec = imported(unit)
+    logical = os.path.join(REPO, rec["target"], "logical")
+    fl = os.path.join(logical, f"filelist_{unit}.f")
+    if not os.path.isfile(fl):
+        fail(f"{rec['target']}/logical/filelist_{unit}.f not found", 2)
+    names = [os.path.basename(ln.strip()) for ln in open(fl, encoding="utf-8") if ln.strip()]
+    names = [n for n in names if n not in GIVEN]
+    absent = [n for n in names if f"{rec['target']}/logical/{n}" not in rec["files"]]
+    if not names or absent:
+        fail(f"filelist_{unit}.f names {absent or 'no file'} outside the record of the import")
+    with tempfile.TemporaryDirectory() as t:
+        os.makedirs(os.path.join(t, "src", "rtl"))
+        for n in names:
+            shutil.copy(os.path.join(logical, n), os.path.join(t, "src", "rtl", n))
+        with open(os.path.join(t, "src", "rtl", "filelist.f"), "w", encoding="utf-8") as fh:
+            fh.write("".join(f"src/rtl/{n}\n" for n in names))
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "rule_check.py"), t],
+                           capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    if not lines or not lines[-1].startswith("rule_check:"):
+        fail(f"rule_check.py gave no total: {(r.stderr or r.stdout).strip()[-400:]}", 2)
+    return names, lines[:-1], lines[-1]
+
+
+def do_rules(unit):
+    """The rules of the flow on the imported RTL (RULE_DELTA section 4, item 1): check_rtl_rules.py of the IP skips the
+    files of an imported record, and this check stands in for it."""
+    names, finds, total = rule_findings(unit)
+    for x in finds:
+        print(x)
+    if finds:
+        fail(f"{total} on the imported RTL of {unit} {names}")
+    print(f"PASS {total} on the imported RTL of {unit} {names}")
+
+
+def do_rewrite(unit, tokens):
+    """The rewrites applied again, in place, to the RTL of the record, and the record updated."""
+    allrec, rec = imported(unit)
     pats, _ = load_tokens(tokens)
     changed = []
     for k in sorted(rec["files"]):
@@ -473,6 +556,75 @@ def selftest():
             open(os.path.join(root, "src", "reuse", "m_ftel_dphy_rx_sync.sv"), "a").write("// edited in the root\n")
             r = attempt(do_import, "toy", root, None)
             expect("a cell of the IP edited in the root is refused", r and "cell of the IP" in r)
+        try:
+            fresh = generated()
+        except Stop as e:
+            fresh = None
+            print(f"  N/A  given files (the register file): {e}")
+        if fresh:
+            def with_given(t):
+                repo, root = scratch(t)
+                for n in GIVEN:
+                    open(os.path.join(root, REUSE_DIR, n), "w").write(fresh[n])
+                open(os.path.join(root, "src", "rtl", "filelist.f"), "w").write(
+                    "".join(f"{REUSE_DIR}/{n}\n" for n in GIVEN)
+                    + "src/reuse/m_ftel_dphy_rx_sync.sv\nsrc/rtl/m_ftel_dphy_rx_toy.sv\n")
+                return repo, root
+            with tempfile.TemporaryDirectory() as t:
+                REPO, root = with_given(t)
+                r = attempt(do_import, "toy", root, None)
+                fl = open(os.path.join(REPO, "digital", "logical", "filelist_toy.f")).read().split() if r is None else []
+                rec = json.load(open(record_path()))["toy"] if r is None else {}
+                expect("a generated file given in src/reuse/ is imported byte for byte, first in the filelist, its "
+                       "sha256 in the record, and --check passes",
+                       r is None and all(open(os.path.join(REPO, "digital", "logical", n)).read() == fresh[n]
+                                         for n in GIVEN)
+                       and fl[:2] == [f"$DPHY_RX_PATH/logical/{n}" for n in GIVEN]
+                       and sorted(rec.get("given", {})) == sorted(n[:-3] for n in GIVEN)
+                       and attempt(do_check, "toy") is None)
+            with tempfile.TemporaryDirectory() as t:
+                REPO, root = with_given(t)
+                open(os.path.join(root, REUSE_DIR, GIVEN[1]), "a").write("// edited in the root\n")
+                r = attempt(do_import, "toy", root, None)
+                expect("a generated file edited in the root is refused and nothing is written",
+                       r and "generates from the register map now" in r
+                       and not os.path.exists(os.path.join(REPO, "digital", "logical", GIVEN[1])))
+            with tempfile.TemporaryDirectory() as t:
+                REPO, root = with_given(t)
+                shutil.copy(os.path.join(root, REUSE_DIR, GIVEN[1]), os.path.join(root, "src", "rtl", GIVEN[1]))
+                open(os.path.join(root, "src", "rtl", "filelist.f"), "a").write(f"src/rtl/{GIVEN[1]}\n")
+                r = attempt(do_import, "toy", root, None)
+                expect("a generated file in src/rtl/ is refused", r and "a generated file is given" in r)
+        with tempfile.TemporaryDirectory() as t:
+            REPO, root = scratch(t)
+            toy = os.path.join(HERE, "selftest", "toy", "unit", "src", "rtl")   # RTL with 0 findings of rule_check
+            os.remove(os.path.join(root, "src", "rtl", "m_ftel_dphy_rx_toy.sv"))
+            for n in ("m_ftel_dphy_rx_toy_cnt.sv", "m_ftel_dphy_rx_toy.sv"):
+                text = open(os.path.join(toy, n)).read()
+                if n == "m_ftel_dphy_rx_toy.sv":
+                    text = re.sub(r"(?m)^(\s*\*\s*Author\s*:.*\S)\s*$", r"\1 (user)", text, count=1)
+                open(os.path.join(root, "src", "rtl", n), "w").write(text)
+            shutil.copy(os.path.join(toy, "filelist.f"), os.path.join(root, "src", "rtl", "filelist.f"))
+            src_author = re.search(r"(?m)^\s*\*\s*Author\s*:.*$",
+                                   open(os.path.join(root, "src", "rtl", "m_ftel_dphy_rx_toy.sv")).read()).group(0)
+            r = attempt(do_import, "toy", root, None)
+            top = os.path.join(REPO, "digital", "logical", "m_ftel_dphy_rx_toy.sv")
+            got = re.search(r"(?m)^\s*\*\s*Author\s*:.*$", open(top).read()).group(0) if r is None else ""
+            expect(f"planted '{src_author.strip()}': the import writes the Author without the suffix",
+                   r is None and src_author.endswith("(user)") and got and "(user)" not in got
+                   and got == src_author[:-len(" (user)")])
+            clean = attempt(rule_findings, "toy") if r is None else "no import"
+            res = rule_findings("toy") if clean is None else ([], ["x"], "")
+            expect("--rules on clean imported RTL: 0 findings, the top last, PASS",
+                   clean is None and res[1] == [] and res[0][-1] == "m_ftel_dphy_rx_toy.sv"
+                   and attempt(do_rules, "toy") is None)
+            leaf = os.path.join(REPO, "digital", "logical", "m_ftel_dphy_rx_toy_cnt.sv")
+            text = re.sub(r"^\);\s*$", ");\n  always_comb begin : p_com_planted\n    casex (1'b0)\n"
+                          "      default: ;\n    endcase\n  end", open(leaf).read(), count=1, flags=re.M)
+            open(leaf, "w").write(text)
+            r = attempt(do_rules, "toy")
+            expect("planted: a casex in an imported file makes --rules fail on P3 casex",
+                   r and "on the imported RTL" in r and any(": P3 casex:" in x for x in rule_findings("toy")[1]))
         with tempfile.TemporaryDirectory() as t:
             REPO, root = scratch(t)
             open(os.path.join(root, "work", "build_contract.py"), "w").write(
@@ -495,6 +647,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--sources-only", action="store_true", help="sources of the flow only, before the last gate")
     ap.add_argument("--rewrite", action="store_true", help="the rewrites applied again to the imported RTL, in place")
+    ap.add_argument("--rules", action="store_true", help="rule_check.py of the flow on the imported RTL")
     a = ap.parse_args()
     if a.unit == "selftest":
         sys.exit(0 if selftest() else 1)
@@ -503,12 +656,14 @@ def main():
     try:
         if a.check:
             do_check(a.unit)
+        elif a.rules:
+            do_rules(a.unit)
         elif a.rewrite:
             do_rewrite(a.unit, a.tokens)
         elif a.flow_root:
             do_import(a.unit, a.flow_root, a.tokens, a.sources_only)
         else:
-            ap.error("give --flow-root DIR or --check")
+            ap.error("give --flow-root DIR, --check, --rules or --rewrite")
     except Stop as e:
         print(f"FAIL {e}")
         sys.exit(e.code)

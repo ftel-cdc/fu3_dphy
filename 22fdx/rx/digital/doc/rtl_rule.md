@@ -3,8 +3,8 @@
 | Mục | Giá trị |
 |---|---|
 | Ngôn ngữ | SystemVerilog-2012, synthesizable subset |
-| Áp dụng cho | Mọi file trong `logical/` (RTL của IP), trừ khối sinh bằng flow nội bộ: khối đó theo rule của flow và `22fdx/rx/verification/flow/RULE_DELTA.md` (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`) |
-| Phiên bản | 1.7 (2026-12-01), bỏ `` `default_nettype `` khỏi RTL (bản 1.4.1 của nhánh `dev` gộp vào). Lịch sử ở cuối tài liệu |
+| Áp dụng cho | Mọi file trong `logical/` (RTL của IP), trừ khối sinh bằng flow nội bộ: khối đó theo rule của flow và `22fdx/rx/verification/flow/RULE_DELTA.md` (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`). `check_rtl_rules.py` bỏ qua file có trong `22fdx/rx/verification/flow/import.json` (stage `imported`) và báo số file bỏ qua; `flow_import.py <unit> --rules` kiểm chính các file đó bằng rule của flow (test `L0-import`) |
+| Phiên bản | 1.8 (2026-12-01), file import từ flow nội bộ được kiểm bằng rule của flow, không bằng checker này. Lịch sử ở cuối tài liệu |
 | Kiểm bằng máy | Luật có nhãn **[M]** được `req_flow/check_rtl_rules.py` kiểm |
 
 Tài liệu này quy định **hình thức** của RTL. **Hành vi** do HAS (`doc/spec.md`) quy định. Khi RTL
@@ -235,3 +235,4 @@ giải thích trong `rtl_notes.md`; header đủ trường.
 | 1.5 | 2026-11-27 | Block No. 8 cạnh wrapper (HAS v0.19, ADR-005 B): §2.3 port cấu hình và trạng thái nối 1-1 với Block No. 8, bus APB ở Block No. 8; K1 domain `cfg` không dùng. Phạm vi: khối sinh bằng flow nội bộ (Block No. 8 trước tiên) theo rule của flow, không theo tài liệu này (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`). Checker không đổi |
 | 1.6 | 2026-11-27 | Tên module về tiền tố FX1 `m_ftel` và define `FTEL_SIGNOFF`, theo flow PD của fu3 bản 2026-11-25 (`22fdx/rx/verification/PLAN_RENAME_FTEL.md`): nguồn 2, N1, K10 (nhánh sign-off gọi `m_ftel_lib_cg`, `m_ftel_lib_clk_inv`), mọi tên và ví dụ trong tài liệu; `MODULE_RE` của checker. Tên cell lib fu2 (`m_fpt_lib_*`) giữ nguyên |
 | 1.7 | 2026-12-01 | Gộp bản 1.4.1 của nhánh `dev` (F2, P5, checker, generator của package) vào nhánh này; nội dung luật như 1.4.1, tên theo tiền tố `m_ftel` của 1.6 |
+| 1.8 | 2026-12-01 | Import Block No. 8 (`22fdx/rx/verification/PLAN_CFG_STATUS.md`, S4): `check_rtl_rules.py` bỏ qua file của record import ở stage `imported` (option `--import-record`, selftest thêm 4 ca), P3a của req flow cũng vậy; `flow_import.py <unit> --rules` chạy rule của flow trên các file đó (test `L0-import`). Các luật lệch giữa hai bên: `RULE_DELTA.md` RD-1 tới RD-19. Không đổi luật nào cho RTL viết tay |

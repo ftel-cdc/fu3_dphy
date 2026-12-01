@@ -2,15 +2,21 @@
 # and 6-2) for verification/flow/csr_gen.py, which writes from it the workbook of the in-house APB register generator.
 # csr_gen.py --check compares every register and field with the tables of the HAS: change the HAS first, then this file.
 #
-# access: RW (software writes), RO (hardware drives, read only), W1C (hardware sets, software writes 1 to clear;
-#         the hardware wins in the same cycle, HAS 4.10). Register access in Table 6-1: RW1C for a W1C register.
-# bits:   msb:lsb. A field of Table 6-2 written per lane (dl_state_x at 5x+12 to 5x+8) is one field per lane here,
-#         for the 4 lanes of the widest configuration (PARA_NUM_LANES 4).
-# The counter registers (CNT_*) have no rows in Table 6-2: their fields follow the description of Table 6-1
-# (PARA_CNT_WIDTH bits per lane at bits 8x+7 to 8x), named lane_x here.
+# access:   RW (software writes), RO (hardware drives, read only), W1C (hardware sets, software writes 1 to clear;
+#           the hardware wins in the same cycle, HAS 4.10). Register access in Table 6-1: RW1C for a W1C register.
+# bits:     msb:lsb. A field of Table 6-2 written per lane (dl_state_x at 5x+12 to 5x+8) is one field per lane here,
+#           for the 4 lanes of the widest configuration (PARA_NUM_LANES 4).
+# per_bit:  a W1C field of Table 6-2 whose bit x is the flag of lane x (errsoths at 3:0) becomes one field of one
+#           bit per lane for the generator (errsoths_0 to errsoths_3): the generator gives the hardware the priority
+#           per field, so one field per flag keeps the priority per flag (HAS 4.10). csr_gen.py refuses a W1C field
+#           wider than one bit without it.
+# lanes_of: a counter register (CNT_*): one RO field cnt_x of 8 bits per lane at 8x+7 to 8x (Table 6-2).
+# event_sideband: 1 asks the generator for the one-cycle register events o_reg_wr_en and o_reg_rd_en with their
+#           address; Block No. 8 clears the counters of the flags that a write to STS_STICKY clears (HAS 4.10).
 module: m_ftel_dphy_rx_csr
 address_width: 7
 lanes: 4
+event_sideband: 1
 registers:
   - {name: CFG_HS_SETTLE, offset: 0x00, fields: [{name: hs_settle_cyc, bits: "7:0", access: RW, reset: 0x13}]}
   - {name: CFG_CLK_SETTLE, offset: 0x04, fields: [{name: clk_settle_cyc, bits: "7:0", access: RW, reset: 0x21}]}
@@ -34,17 +40,17 @@ registers:
   - name: STS_STICKY
     offset: 0x20
     fields:
-      - {name: errsoths, bits: "3:0", access: W1C, reset: 0x0}
-      - {name: errsotsynchs, bits: "7:4", access: W1C, reset: 0x0}
-      - {name: erreotsync, bits: "11:8", access: W1C, reset: 0x0}
-      - {name: hs_rx_timeout, bits: "15:12", access: W1C, reset: 0x0}
-      - {name: erresc, bits: "19:16", access: W1C, reset: 0x0}
-      - {name: esc_timeout, bits: "23:20", access: W1C, reset: 0x0}
+      - {name: errsoths, bits: "3:0", access: W1C, reset: 0x0, per_bit: true}
+      - {name: errsotsynchs, bits: "7:4", access: W1C, reset: 0x0, per_bit: true}
+      - {name: erreotsync, bits: "11:8", access: W1C, reset: 0x0, per_bit: true}
+      - {name: hs_rx_timeout, bits: "15:12", access: W1C, reset: 0x0, per_bit: true}
+      - {name: erresc, bits: "19:16", access: W1C, reset: 0x0, per_bit: true}
+      - {name: esc_timeout, bits: "23:20", access: W1C, reset: 0x0, per_bit: true}
       - {name: cl_abort, bits: "24:24", access: W1C, reset: 0x0}
-  - {name: CNT_ERRSOTHS, offset: 0x24, lanes_of: lane_x}
-  - {name: CNT_ERRSOTSYNCHS, offset: 0x28, lanes_of: lane_x}
-  - {name: CNT_ERREOTSYNC, offset: 0x2C, lanes_of: lane_x}
-  - {name: CNT_HS_RX_TIMEOUT, offset: 0x30, lanes_of: lane_x}
-  - {name: CNT_ERRESC, offset: 0x34, lanes_of: lane_x}
-  - {name: CNT_ESC_TIMEOUT, offset: 0x38, lanes_of: lane_x}
-  - {name: CNT_CL_ABORT, offset: 0x3C, fields: [{name: count, bits: "7:0", access: RO, reset: 0x0}]}
+  - {name: CNT_ERRSOTHS, offset: 0x24, lanes_of: cnt_x}
+  - {name: CNT_ERRSOTSYNCHS, offset: 0x28, lanes_of: cnt_x}
+  - {name: CNT_ERREOTSYNC, offset: 0x2C, lanes_of: cnt_x}
+  - {name: CNT_HS_RX_TIMEOUT, offset: 0x30, lanes_of: cnt_x}
+  - {name: CNT_ERRESC, offset: 0x34, lanes_of: cnt_x}
+  - {name: CNT_ESC_TIMEOUT, offset: 0x38, lanes_of: cnt_x}
+  - {name: CNT_CL_ABORT, offset: 0x3C, fields: [{name: cnt, bits: "7:0", access: RO, reset: 0x0}]}

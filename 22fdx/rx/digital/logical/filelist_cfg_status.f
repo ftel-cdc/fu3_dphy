@@ -1,0 +1,5 @@
+$DPHY_RX_PATH/logical/m_ftel_dphy_rx_csr_sync.sv
+$DPHY_RX_PATH/logical/m_ftel_dphy_rx_csr.sv
+$DPHY_RX_PATH/logical/m_ftel_dphy_rx_cfg_status_evt.sv
+$DPHY_RX_PATH/logical/m_ftel_dphy_rx_cfg_status_clr.sv
+$DPHY_RX_PATH/logical/m_ftel_dphy_rx_cfg_status.sv

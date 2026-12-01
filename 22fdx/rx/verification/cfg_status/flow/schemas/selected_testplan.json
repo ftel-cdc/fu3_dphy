@@ -1,0 +1,478 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cfg_status",
+    "contract_revision": "0.1",
+    "approved_at": "2026-12-01",
+    "configurations": [
+      {
+        "PARA_NUM_LANES": 4,
+        "PARA_CNT_WIDTH": 8,
+        "PARA_LANE_SEL_W": 2,
+        "role": "primary: default of Table 3-1; regression, coverage, mutation"
+      },
+      {
+        "PARA_NUM_LANES": 2,
+        "PARA_CNT_WIDTH": 3,
+        "PARA_LANE_SEL_W": 1,
+        "role": "regression: 2 lanes, a counter of 3 bits saturating at 7"
+      },
+      {
+        "PARA_NUM_LANES": 1,
+        "PARA_CNT_WIDTH": 1,
+        "PARA_LANE_SEL_W": 1,
+        "role": "regression: 1 lane (no lane-map bit), a counter of 1 bit"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "tc_id": "TC-001",
+      "file": "src/tb/tests/tc_001.svh",
+      "title": "reset: every word address 0x00 to 0x7C read after the release of presetn; cfg_* outputs at the reset values of Table 6-1 for the configuration",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-395",
+        "REQ-210",
+        "REQ-407",
+        "REQ-424",
+        "REQ-425",
+        "REQ-426",
+        "REQ-427",
+        "REQ-428",
+        "REQ-429",
+        "REQ-408",
+        "REQ-409",
+        "REQ-411",
+        "REQ-413"
+      ]
+    },
+    {
+      "tc_id": "TC-002",
+      "file": "src/tb/tests/tc_002.svh",
+      "title": "read-write registers: all-ones, all-zeros, walking-one and random writes to the seven RW registers, each read back; cfg_* outputs follow at the end of the first access cycle; bits not listed in Table 6-2 read 0",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-057",
+        "REQ-395",
+        "REQ-210",
+        "REQ-420",
+        "REQ-214",
+        "REQ-407",
+        "REQ-424",
+        "REQ-425",
+        "REQ-426",
+        "REQ-427",
+        "REQ-408",
+        "REQ-409",
+        "REQ-412"
+      ]
+    },
+    {
+      "tc_id": "TC-003",
+      "file": "src/tb/tests/tc_003.svh",
+      "title": "lane map and polarity: CFG_LANE written with every value of bits 11:0 and random upper bits; the read value masked for the configuration; cfg_lane_map and cfg_lane_pol per the parameters",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-419",
+        "REQ-395",
+        "REQ-210",
+        "REQ-407",
+        "REQ-428",
+        "REQ-429",
+        "REQ-413"
+      ]
+    },
+    {
+      "tc_id": "TC-004",
+      "file": "src/tb/tests/tc_004.svh",
+      "title": "APB timing: reads and writes back to back and with idle cycles between them; pready Low in the first and High in the second access cycle; a write takes effect at the end of the first access cycle; a read returns the first access cycle; paddr bits 1:0 at 0, 1, 2 and 3",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-395",
+        "REQ-401",
+        "REQ-403",
+        "REQ-422",
+        "REQ-423",
+        "REQ-407"
+      ]
+    },
+    {
+      "tc_id": "TC-005",
+      "file": "src/tb/tests/tc_005.svh",
+      "title": "address map: a read and a write at every byte address 0x00 to 0x7F; an address without a register reads 0 and ignores the write; a write to a read-only register changes nothing",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-395",
+        "REQ-420",
+        "REQ-401",
+        "REQ-403",
+        "REQ-406",
+        "REQ-407",
+        "REQ-408"
+      ]
+    },
+    {
+      "tc_id": "TC-006",
+      "file": "src/tb/tests/tc_006.svh",
+      "title": "lane states: every code of Table 6-3 and every other value of the state inputs on the clock lane and on each data lane, read in STS_STATE; a state change in the first access cycle of the read; fields of lanes at or above PARA_NUM_LANES read 0",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-055",
+        "REQ-395",
+        "REQ-212",
+        "REQ-216",
+        "REQ-407",
+        "REQ-430",
+        "REQ-431",
+        "REQ-414",
+        "REQ-415"
+      ]
+    },
+    {
+      "tc_id": "TC-007",
+      "file": "src/tb/tests/tc_007.svh",
+      "title": "single events: each of the 6 x PARA_NUM_LANES + 1 status toggles changed once in each direction: only its own flag and counter move; flag 1, counter 1, then 2",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-393",
+        "REQ-054",
+        "REQ-059",
+        "REQ-060",
+        "REQ-061",
+        "REQ-395",
+        "REQ-212",
+        "REQ-215",
+        "REQ-407",
+        "REQ-432",
+        "REQ-433",
+        "REQ-434",
+        "REQ-435",
+        "REQ-410",
+        "REQ-411",
+        "REQ-439",
+        "REQ-440"
+      ]
+    },
+    {
+      "tc_id": "TC-008",
+      "file": "src/tb/tests/tc_008.svh",
+      "title": "saturation: 2^PARA_CNT_WIDTH + 3 events on every channel, three cycles apart: each counter stops at all ones, the bits above PARA_CNT_WIDTH read 0, the flags stay set",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-393",
+        "REQ-054",
+        "REQ-059",
+        "REQ-060",
+        "REQ-061",
+        "REQ-395",
+        "REQ-212",
+        "REQ-215",
+        "REQ-407",
+        "REQ-411",
+        "REQ-439",
+        "REQ-440"
+      ]
+    },
+    {
+      "tc_id": "TC-009",
+      "file": "src/tb/tests/tc_009.svh",
+      "title": "sticky clear: writes of 1 to single flags, to groups and to every flag, and writes of 0; each flag and its counter clear alone at the end of the first access cycle; the other flags and counters keep their values; a write of 1 to a flag of a lane at or above PARA_NUM_LANES changes nothing",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-054",
+        "REQ-059",
+        "REQ-060",
+        "REQ-061",
+        "REQ-395",
+        "REQ-399",
+        "REQ-421",
+        "REQ-407",
+        "REQ-408",
+        "REQ-410"
+      ]
+    },
+    {
+      "tc_id": "TC-010",
+      "file": "src/tb/tests/tc_010.svh",
+      "title": "clear against event: an event on a channel at every cycle offset from -4 to +4 around the cycle where a clear of its flag takes effect, on every channel kind: the event in that cycle wins (flag 1, counter 1), an earlier one is cleared, a later one counts from 0",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-054",
+        "REQ-059",
+        "REQ-060",
+        "REQ-061",
+        "REQ-395",
+        "REQ-399",
+        "REQ-423",
+        "REQ-407"
+      ]
+    },
+    {
+      "tc_id": "TC-011",
+      "file": "src/tb/tests/tc_011.svh",
+      "title": "destination clears: phy_core_rst pulses and lane disables (dl_enable_x Low, cl_enable Low) while the source toggles are cleared to 0 at the time the receiver core clears them (at the assertion of phy_core_rst; for the three Block No. 4 toggles of a lane, in the cycle where the lane clear starts); no event counted; events of the other channels during a lane disable count; the flags and the counters keep their values; events after the release count; enables changed at random times",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-054",
+        "REQ-394",
+        "REQ-059",
+        "REQ-060",
+        "REQ-061",
+        "REQ-395",
+        "REQ-396",
+        "REQ-397",
+        "REQ-398",
+        "REQ-400",
+        "REQ-407",
+        "REQ-432",
+        "REQ-436",
+        "REQ-437",
+        "REQ-438"
+      ]
+    },
+    {
+      "tc_id": "TC-012",
+      "file": "src/tb/tests/tc_012.svh",
+      "title": "resets: presetn asserted at random times, also between clock edges and during an access; presetn released with a source toggle at 1 and phy_core_rst Low (counted once) and with phy_core_rst High (nothing counted); phy_core_rst and lane disables during traffic never reset the configuration, the flags or the counters",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-054",
+        "REQ-394",
+        "REQ-059",
+        "REQ-060",
+        "REQ-061",
+        "REQ-395",
+        "REQ-398",
+        "REQ-400",
+        "REQ-441",
+        "REQ-402",
+        "REQ-407",
+        "REQ-436"
+      ]
+    },
+    {
+      "tc_id": "TC-013",
+      "file": "src/tb/tests/tc_013.svh",
+      "title": "random: 50000 cycles of random APB accesses at random byte addresses, random events on every channel at least three cycles apart, random clears, state changes, phy_core_rst pulses and lane enables, one presetn; every read and every cfg_* output checked against the reference model of the bench",
+      "req_ids": [
+        "REQ-029",
+        "REQ-030",
+        "REQ-393",
+        "REQ-054",
+        "REQ-055",
+        "REQ-394",
+        "REQ-057",
+        "REQ-059",
+        "REQ-060",
+        "REQ-061",
+        "REQ-395",
+        "REQ-212",
+        "REQ-214",
+        "REQ-215",
+        "REQ-396",
+        "REQ-397",
+        "REQ-398",
+        "REQ-399",
+        "REQ-421",
+        "REQ-216",
+        "REQ-400",
+        "REQ-401",
+        "REQ-422",
+        "REQ-423",
+        "REQ-406",
+        "REQ-407",
+        "REQ-432",
+        "REQ-433",
+        "REQ-434",
+        "REQ-435",
+        "REQ-436",
+        "REQ-437",
+        "REQ-438",
+        "REQ-410",
+        "REQ-411",
+        "REQ-439",
+        "REQ-440"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "SVA-001",
+      "check": "an APB access is a setup cycle, a first access cycle with pready Low and a second with pready High",
+      "req_ids": [
+        "REQ-029",
+        "REQ-395",
+        "REQ-401",
+        "REQ-422"
+      ]
+    },
+    {
+      "id": "SVA-002",
+      "check": "pslverr is Low at every cycle",
+      "req_ids": [
+        "REQ-422"
+      ]
+    },
+    {
+      "id": "SVA-003",
+      "check": "a cfg_* output changes only at the edge that ends the first access cycle of a write to its register, or while presetn is Low",
+      "req_ids": [
+        "REQ-057",
+        "REQ-214",
+        "REQ-400",
+        "REQ-423"
+      ]
+    },
+    {
+      "id": "SVA-004",
+      "check": "while presetn is Low and at the first edge after its release, the cfg_* outputs hold the reset values of Table 6-1 for the configuration",
+      "req_ids": [
+        "REQ-402",
+        "REQ-424",
+        "REQ-425",
+        "REQ-426",
+        "REQ-427",
+        "REQ-428",
+        "REQ-429",
+        "REQ-409",
+        "REQ-413"
+      ]
+    },
+    {
+      "id": "SVA-005",
+      "check": "after the edge that ends the first access cycle of a write, the cfg_* outputs of that register hold its written fields, the lane fields masked for the configuration",
+      "req_ids": [
+        "REQ-419",
+        "REQ-210",
+        "REQ-214",
+        "REQ-423",
+        "REQ-407",
+        "REQ-424",
+        "REQ-425",
+        "REQ-426",
+        "REQ-427",
+        "REQ-428",
+        "REQ-429",
+        "REQ-412"
+      ]
+    },
+    {
+      "id": "SVA-006",
+      "check": "a read of an address without a register returns 0",
+      "req_ids": [
+        "REQ-401",
+        "REQ-403",
+        "REQ-406"
+      ]
+    },
+    {
+      "id": "SVA-007",
+      "check": "a read returns 0 in every bit not listed in Table 6-2 and in the lane and counter bits outside the configuration",
+      "req_ids": [
+        "REQ-030",
+        "REQ-393",
+        "REQ-420",
+        "REQ-408",
+        "REQ-411",
+        "REQ-439",
+        "REQ-440"
+      ]
+    },
+    {
+      "id": "SVA-008",
+      "check": "a read of STS_STATE returns in each field the state input of the first access cycle or of the cycle before it",
+      "req_ids": [
+        "REQ-055",
+        "REQ-212",
+        "REQ-216",
+        "REQ-407",
+        "REQ-430",
+        "REQ-431",
+        "REQ-414",
+        "REQ-415"
+      ]
+    },
+    {
+      "id": "SVA-009",
+      "check": "a read of a read-write register returns its last written value, masked, or its reset value",
+      "req_ids": [
+        "REQ-210",
+        "REQ-403",
+        "REQ-423",
+        "REQ-409",
+        "REQ-412",
+        "REQ-413"
+      ]
+    },
+    {
+      "id": "SVA-010",
+      "check": "a read of STS_STICKY or of a counter register equals the model of the checker, built from the toggles, the clears of the destination halves and the writes with the timing of Part 4",
+      "req_ids": [
+        "REQ-393",
+        "REQ-054",
+        "REQ-394",
+        "REQ-059",
+        "REQ-060",
+        "REQ-212",
+        "REQ-215",
+        "REQ-396",
+        "REQ-397",
+        "REQ-398",
+        "REQ-399",
+        "REQ-421",
+        "REQ-441",
+        "REQ-423",
+        "REQ-407",
+        "REQ-432",
+        "REQ-433",
+        "REQ-434",
+        "REQ-435",
+        "REQ-436",
+        "REQ-437",
+        "REQ-438",
+        "REQ-410",
+        "REQ-411",
+        "REQ-439",
+        "REQ-440"
+      ]
+    },
+    {
+      "id": "SVA-011",
+      "check": "a flag that reads 1 reads 1 at every later read until a write of 1 to its bit or presetn; a counter never reads less than before without a clear of its flag or presetn",
+      "req_ids": [
+        "REQ-215",
+        "REQ-398",
+        "REQ-399",
+        "REQ-421",
+        "REQ-400"
+      ]
+    },
+    {
+      "id": "SVA-012",
+      "check": "no output is X or Z after the release of presetn",
+      "req_ids": [
+        "REQ-029",
+        "REQ-402"
+      ]
+    },
+    {
+      "id": "SVA-013",
+      "check": "environment: two changes of one status toggle are at least three cycles apart (reported as a fault of the bench, not of the design)",
+      "req_ids": [
+        "REQ-061"
+      ]
+    }
+  ]
+}

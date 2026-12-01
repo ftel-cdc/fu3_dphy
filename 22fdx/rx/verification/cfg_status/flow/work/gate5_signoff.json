@@ -1,0 +1,7 @@
+{
+  "signed_by": "HW owner",
+  "words": "ký gate 5",
+  "at": "2026-12-01",
+  "excluded": [],
+  "phase_6": "not run in the flow: synthesis is done by the syn/ and PD flows of the IP after the import of the unit (text proposed by the session before the signature; the HW owner signed without changing it and named no requirement to exclude)"
+}

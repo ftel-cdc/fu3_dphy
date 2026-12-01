@@ -36,9 +36,10 @@ Kinds of file in LOCK.json:
             reason of each change are kept; any other change fails the check
   new       written for this repository, no source
 
-Checks, every run: the sha256 of every file of LOCK.json, and no file of the kit outside LOCK.json. With the source
-(the two variables set): the source as recorded (else a NOTE: the source moved since the copy, the proof is that of
-the record), then the proof of each copy and adapted file.
+Checks, every run: the sha256 of every file of LOCK.json, and no file of the kit outside LOCK.json (import.json,
+the record of the imports, is not a file of the kit). With the source (the two variables set): the source as
+recorded (else a NOTE: the source moved since the copy, the proof is that of the record), then the proof of each
+copy and adapted file.
 
 Usage:
   lock.py                          check (exit 0 PASS, 1 FAIL)
@@ -62,7 +63,9 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 VER = os.path.dirname(HERE)
 LOCK = os.path.join(HERE, 'LOCK.json')
-SKIP = {'LOCK.json', '__pycache__'}
+# import.json is the record that flow_import.py writes (verification/flow/import.json), not a file of the kit:
+# flow_import.py --check (test L0-import) checks it, file by file
+SKIP = {'LOCK.json', 'import.json', '__pycache__'}
 
 
 def env(key):

@@ -19,9 +19,12 @@
 2. Generation (no option): the workbook of the generator, version 3.4 (path in $FTEL_CSR_GEN, never kept here;
    the sha256 of its two files are pinned below), run by $FTEL_PYTHON with openpyxl; its header replaced by the
    header of this repository with a fixed date, its synchronizer renamed m_ftel_dphy_rx_csr_sync; then the ports,
-   the offsets, the mode (PARA_ASYNCHRONOUS 0) and the priority of the hardware in every W1C field checked
-   against the register map. Output in verification/work/csr/ only (gitignored): the register file enters
-   digital/logical/ with the import of Block No. 8 (P4).
+   the offsets, the mode (PARA_ASYNCHRONOUS 0), the register events (o_reg_wr_en, o_reg_rd_en and their address,
+   with event_sideband 1) and the priority of the hardware in every W1C field checked against the register map.
+   A W1C field of the HAS whose bits are the flags of the lanes is one field per bit for the generator (per_bit),
+   since the generator gives the hardware the priority per field. Output in verification/work/csr/ only
+   (gitignored): the register file enters the design root of Block No. 8 as a given file, and digital/logical/
+   with its import (P4).
 
 Usage:
   csr_gen.py --check       the register map against the HAS (no generator needed)
@@ -86,7 +89,9 @@ def load_map(path=REGMAP, doc=None):
     regs = []
     for r in m["registers"]:
         if r.get("lanes_of"):
-            fields = [{"name": f"lane_{x}", "msb": 8 * x + 7, "lsb": 8 * x, "access": "RO", "reset": 0}
+            if not str(r["lanes_of"]).endswith("_x"):
+                raise Fail(f"{r['name']}: lanes_of {r['lanes_of']}: the name of a per-lane field, ending in _x")
+            fields = [{"name": f"{r['lanes_of'][:-2]}_{x}", "msb": 8 * x + 7, "lsb": 8 * x, "access": "RO", "reset": 0}
                       for x in range(m["lanes"])]
         else:
             fields = []
@@ -96,6 +101,17 @@ def load_map(path=REGMAP, doc=None):
                     raise Fail(f"{r['name']}.{f['name']}: access {f['access']} not one of {', '.join(CSR_TYPE)}")
                 if f["reset"] >> (msb - lsb + 1):
                     raise Fail(f"{r['name']}.{f['name']}: reset 0x{f['reset']:X} wider than the field")
+                if f["access"] == "W1C" and msb > lsb and not f.get("per_bit"):
+                    raise Fail(f"{r['name']}.{f['name']}: a W1C field of {msb - lsb + 1} bits: the generator gives the "
+                               f"hardware the priority over the whole field, so a clear of one flag is lost when "
+                               f"another flag of the field is set in the same cycle; mark it per_bit")
+                if f.get("per_bit"):
+                    if f["access"] != "W1C":
+                        raise Fail(f"{r['name']}.{f['name']}: per_bit is for W1C fields only")
+                    fields += [{"name": f"{f['name']}_{k}", "msb": lsb + k, "lsb": lsb + k, "access": "W1C",
+                                "reset": (f["reset"] >> k) & 1, "group": (f["name"], msb, lsb)}
+                               for k in range(msb - lsb + 1)]
+                    continue
                 fields.append({"name": f["name"], "msb": msb, "lsb": lsb, "access": f["access"], "reset": f["reset"]})
         used = 0
         for f in fields:
@@ -104,7 +120,10 @@ def load_map(path=REGMAP, doc=None):
                 raise Fail(f"{r['name']}: field {f['name']} overlaps another")
             used |= mask
         regs.append({"name": r["name"], "offset": r["offset"], "fields": fields, "lanes_of": r.get("lanes_of")})
-    return {"module": m["module"], "address_width": m["address_width"], "lanes": m["lanes"], "registers": regs}
+    if m.get("event_sideband", 0) not in (0, 1):
+        raise Fail(f"event_sideband {m['event_sideband']}: 0 or 1")
+    return {"module": m["module"], "address_width": m["address_width"], "lanes": m["lanes"], "registers": regs,
+            "event_sideband": m.get("event_sideband", 0)}
 
 
 def reg_access(r):
@@ -139,9 +158,9 @@ def has_rows(doc):
     for row in rows:
         c = flow_spec.cells(row)
         reg, field, b = flow_spec.key_of(c[i_reg]), flow_spec.key_of(c[i_field]), c[i_bits].replace(" ", "")
-        lane = re.fullmatch(r"(\d+)x\+(\d+)to(\d+)x\+(\d+)", b)
+        lane = re.fullmatch(r"(\d+)x\+(\d+)to(\d+)x(?:\+(\d+))?", b)
         if lane:
-            a1, b1, a2, b2 = map(int, lane.groups())
+            a1, b1, a2, b2 = (int(g) if g else 0 for g in lane.groups())
             if not field.endswith("_x"):
                 raise Fail(f"Table 6-2: {reg} {field}: bits per lane, but the field name does not end in _x")
             for x in range(4):
@@ -195,12 +214,18 @@ def check_has(m, doc):
             notes.append(f"{r['name']}: no row in Table 6-2; its {len(r['fields'])} field(s) follow the register map "
                          f"({'per lane, ' + r['lanes_of'] if r['lanes_of'] else 'as written'})")
             continue
+        seen = set()
         for f in r["fields"]:
-            got = want.pop((r["name"], f["name"]), None)
+            # a per_bit field is compared as the group of Table 6-2 it comes from (errsoths at 3:0)
+            name, bits = (f["group"][0], f["group"][1:]) if f.get("group") else (f["name"], (f["msb"], f["lsb"]))
+            if name in seen:
+                continue
+            seen.add(name)
+            got = want.pop((r["name"], name), None)
             if got is None:
-                bad.append(f"{r['name']}.{f['name']}: in the register map, not in Table 6-2")
-            elif got != (f["msb"], f["lsb"]):
-                bad.append(f"{r['name']}.{f['name']}: bits {got[0]}:{got[1]} in Table 6-2, {f['msb']}:{f['lsb']} in the map")
+                bad.append(f"{r['name']}.{name}: in the register map, not in Table 6-2")
+            elif got != bits:
+                bad.append(f"{r['name']}.{name}: bits {got[0]}:{got[1]} in Table 6-2, {bits[0]}:{bits[1]} in the map")
     for (reg, f) in sorted(want):
         if reg in mine:
             bad.append(f"{reg}.{f}: in Table 6-2, not in the register map")
@@ -219,7 +244,8 @@ def xlsx(m, path):
     for row in (("Table - Configuration",), ("Config", "Value", "Description"),
                 ("Module Name", m["module"], "generated from digital/config/ftel_dphy_rx_regmap.yaml"),
                 ("Protocol", "APB", ""), ("Data Width", 32, ""), ("Address Width", m["address_width"], ""),
-                ("Write Strobe", 4, ""), ("Asynchronous", 0, "the registers run on the clock of the APB port"), (),
+                ("Write Strobe", 4, ""), ("Asynchronous", 0, "the registers run on the clock of the APB port"),
+                ("Register Event Sideband", m["event_sideband"], "one-cycle register events with their address"), (),
                 ("Table - Register Definition",),
                 ("REGISTER", "OFFSET", "BIT NAME", "FIELD WIDTH", "BIT TYPE", "RESET VALUE", "DESCRIPTION")):
         ws.append(row)
@@ -258,6 +284,9 @@ def expected_ports(m):
              "i_apb_pwdata": ("input", 32), "i_apb_pstrb": ("input", 4), "i_apb_pprot": ("input", 3),
              "o_apb_pready": ("output", 1), "o_apb_pslverr": ("output", 1), "o_apb_prdata": ("output", 32),
              "i_protect_en": ("input", 1), "i_slverr_en": ("input", 1)}
+    if m["event_sideband"]:
+        ports.update({"o_reg_rd_en": ("output", 1), "o_reg_rd_addr": ("output", m["address_width"]),
+                      "o_reg_wr_en": ("output", 1), "o_reg_wr_addr": ("output", m["address_width"])})
     for r in m["registers"]:
         for f in r["fields"]:
             n, w = f"{r['name'].lower()}_{f['name']}", f["msb"] - f["lsb"] + 1
@@ -338,7 +367,9 @@ def generate(m, out=BUILD):
                       f" *                GENERATED by verification/flow/csr_gen.py from digital/config/ftel_dphy_rx_regmap.yaml\n"
                       f" *                with the {GEN_FLOW.split(',')[0]}: do not edit by hand. One clock for the bus\n"
                       f" *                and the registers (PARA_ASYNCHRONOUS 0). In every W1C field the update of the\n"
-                      f" *                hardware wins over the clear of the software in the same cycle (HAS 4.10).")
+                      f" *                hardware wins over the clear of the software in the same cycle (HAS 4.10);\n"
+                      f" *                each sticky flag is a field of its own, so this holds per flag. o_reg_wr_en\n"
+                      f" *                and o_reg_rd_en mark each register write and read, with its address.")
     sync_head = header(sync, f"Synchronizer of the register file {mod}: one bit, PARA_LEVELS stages.\n"
                        f" *                GENERATED by verification/flow/csr_gen.py: do not edit by hand. Not\n"
                        f" *                instantiated while PARA_ASYNCHRONOUS is 0.")
@@ -388,6 +419,10 @@ def selftest():
     planted("a register left out is caught", lambda r: r["registers"].remove(reg(r, "CNT_CL_ABORT")),
             "CNT_CL_ABORT: in Table 6-1, not in")
     planted("overlapping fields are caught", lambda r: reg(r, "CFG_LANE")["fields"][1].update(bits="8:7"), "overlaps")
+    planted("a per_bit group moved is caught", lambda r: reg(r, "STS_STICKY")["fields"][5].update(bits="28:25"),
+            "STS_STICKY.esc_timeout: bits")
+    planted("a W1C field of several bits without per_bit is refused",
+            lambda r: reg(r, "STS_STICKY")["fields"][0].pop("per_bit"), "mark it per_bit")
     spec = doc.spec.replace("| 0x08 | `CFG_TINIT` | RW | 0x0000_4E20 |", "| 0x08 | `CFG_TINIT` | RW | 0x0000_4E21 |")
     d2 = copy.copy(doc)
     d2.spec = spec
@@ -404,7 +439,9 @@ def selftest():
                                  "i_hw_wdata_sts_sticky_cl_abort\n"), "W1C fields"),
                     ("a moved offset in the RTL is caught", csr.replace("LPARA_CFG_TINIT_OFFSET = 32'h0008",
                                                                        "LPARA_CFG_TINIT_OFFSET = 32'h0009"), "offset of CFG_TINIT"),
-                    ("a word of the generator left after the header is caught", csr + "// Generator\n", "Generator")):
+                    ("a word of the generator left after the header is caught", csr + "// Generator\n", "Generator"),
+                    ("a register event port missing in the RTL is caught",
+                     re.sub(r"(output logic +)o_reg_wr_en,", r"\1o_reg_wx_en,", csr, count=1), "port o_reg_wr_en")):
                 b = check_csr(text, m, head)
                 expect(what, text != csr and any(want in x for x in b))
             # The generator with one byte added to its protocol module, in a copy of its Python files

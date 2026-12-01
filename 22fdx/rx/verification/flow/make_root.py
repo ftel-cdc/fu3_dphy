@@ -23,10 +23,12 @@ Steps, each reported on one line:
      on top removed), the bench, the checker and the adapter from verification/<unit>/ back to src/tb, src/sva and
      src/verification, their filelists, and the shared rule check at work/rtl/selfcheck/rule_check.py; every
      restored file is checked by applying the rewrite of the import again: it must give the file of the repository;
-     for an imported unit and for one in progress alike, the cells of the IP that the filelist names (REUSE of the
-     import: sync, tsync, rst_sync, cg, clk_inv) are copied from digital/logical/ byte for byte, read-only, into
-     src/reuse/ (an imported unit: each equal to the sha256 of its record), and the generated files (GIVEN: the
-     register file) from digital/logical/ into src/rtl/, read-only;
+     for an imported unit, one in progress and a new one alike, the cells of the IP (REUSE of the import: sync,
+     tsync, rst_sync, cg, clk_inv) are copied from digital/logical/ byte for byte, read-only, into src/reuse/ (an
+     imported unit: each equal to the sha256 of its record), and so are the generated files (GIVEN: the register
+     file of Block No. 8): from digital/logical/ for an imported unit (equal to the sha256 of its record), else
+     generated afresh by verification/flow/csr_gen.py. Which ones: those of the filelist of the unit, or for a new
+     unit those that the manifest of its block file names under reuse and given (module names);
   4. the specification of the unit made again by verification/flow/flow_spec.py into spec/, compared with the
      sha256 recorded by Phase 1;
   5. verif.mk of the root replaced by an include of verification/flow/verif.mk when the unit has a unit.json or no
@@ -141,19 +143,43 @@ def read_only_copy(src, dst):
 
 
 def give_cells(root, names, rec=None):
-    """Cells of the IP into src/reuse/ and generated files into src/rtl/, byte for byte from digital/logical/."""
-    bad, out = [], []
+    """Cells of the IP and generated files, read-only, into src/reuse/: the cells byte for byte from digital/logical/;
+    the generated files from digital/logical/ for an imported unit (rec), else a fresh generation of csr_gen.py."""
+    bad, out, fresh = [], [], None
     for n in names:
         src = os.path.join(imp.REPO, "digital", "logical", n)
         if n in imp.REUSE:
             if rec is not None and sha(open(src, encoding="utf-8").read()) != rec.get("reuse", {}).get(n[:-3]):
                 bad.append(f"digital/logical/{n} (cell of the IP, changed since the import)")
             read_only_copy(src, os.path.join(root, imp.REUSE_DIR, n))
-            out.append(f"{imp.REUSE_DIR}/{n}")
         elif n in imp.GIVEN:
-            read_only_copy(src, os.path.join(root, "src", "rtl", n))
-            out.append(f"src/rtl/{n}")
+            if rec is not None:
+                if not os.path.isfile(src) or sha(open(src, encoding="utf-8").read()) != rec.get("given", {}).get(n[:-3]):
+                    bad.append(f"digital/logical/{n} (generated file, changed since the import)")
+                    continue
+            else:
+                fresh = fresh or imp.generated()
+                src = os.path.join(root, "work", "given", n)
+                os.makedirs(os.path.dirname(src), exist_ok=True)
+                open(src, "w", encoding="utf-8").write(fresh[n])
+            read_only_copy(src, os.path.join(root, imp.REUSE_DIR, n))
+        else:
+            continue
+        out.append(f"{imp.REUSE_DIR}/{n}")
     return out, bad
+
+
+def manifest_cells(unit):
+    """The cells of the IP and the generated files that the manifest of the block file of a new unit names."""
+    folder, path = flow_spec.find_block(unit) if imp.REPO == flow_spec.RX else scratch_block(unit)
+    man, _ = flow_spec.split_front(open(path, encoding="utf-8").read(), os.path.basename(path))
+    names = [f"{m}.sv" for key in ("reuse", "given") for m in man.get(key, [])]
+    wrong = [n for n in names[:len(man.get("reuse", []))] if n not in imp.REUSE] + \
+            [n for n in names[len(man.get("reuse", [])):] if n not in imp.GIVEN]
+    if wrong:
+        fail(f"the manifest of {unit} names {wrong}: reuse takes {list(imp.REUSE)}, given takes {list(imp.GIVEN)} "
+             "(module names, without .sv)")
+    return names
 
 
 def restore(unit, rec, root, u):
@@ -161,6 +187,8 @@ def restore(unit, rec, root, u):
     files, target = rec["files"], rec["target"]
     flist = os.path.join(imp.REPO, target, "logical", f"filelist_{unit}.f")
     names = [os.path.basename(ln.strip()) for ln in open(flist) if ln.strip() and not ln.startswith("//")]
+    given = [n for n in names if n in imp.GIVEN]
+    names = [n for n in names if n not in imp.GIVEN]
     bad, out = [], []
     os.makedirs(os.path.join(root, "src", "rtl"), exist_ok=True)
     for n in names:
@@ -172,12 +200,11 @@ def restore(unit, rec, root, u):
         open(os.path.join(root, "src", "rtl", n), "w", encoding="utf-8").write(flow)
         out.append(f"src/rtl/{n}")
     reuse = [f"{m}.sv" for m in rec.get("reuse", {})]
-    given = list(rec.get("given", []))
-    got, cell_bad = give_cells(root, reuse + given, rec)
+    got, cell_bad = give_cells(root, given + reuse, rec)
     out += got
     bad += cell_bad
     open(os.path.join(root, "src", "rtl", "filelist.f"), "w").write(
-        "".join(f"{imp.REUSE_DIR}/{n}\n" for n in reuse) + "".join(f"src/rtl/{n}\n" for n in given + names))
+        "".join(f"{imp.REUSE_DIR}/{n}\n" for n in given + reuse) + "".join(f"src/rtl/{n}\n" for n in names))
     sva = {os.path.basename(p): p for p in (u["sva_files"] if u else [])}
     pre = f"verification/{unit}/"
     for key in sorted(files):
@@ -280,10 +307,12 @@ def build_root(unit, update=False, commit=None, detach=False, flow=None, work=No
             "import checked on every one)")
     else:
         wip = os.path.join(root, "src", "rtl", "filelist.f")
-        listed = [os.path.basename(x) for x in open(wip).read().split()] if os.path.isfile(wip) else []
-        got, _ = give_cells(root, [n for n in imp.REUSE + imp.GIVEN if n in listed])
+        listed = [os.path.basename(x) for x in open(wip).read().split()] if os.path.isfile(wip) else \
+            manifest_cells(unit)
+        got, _ = give_cells(root, [n for n in imp.GIVEN + imp.REUSE if n in listed])
         if got:
-            say("given", f"{', '.join(got)} from digital/logical/, byte for byte, read-only")
+            say("given", f"{', '.join(got)}, read-only: the cells of the IP byte for byte from digital/logical/, the "
+                "generated files from csr_gen.py")
 
     folder, path = flow_spec.find_block(unit) if imp.REPO == flow_spec.RX else scratch_block(unit)
     try:
@@ -402,7 +431,39 @@ def selftest():
             expect("a root that exists is refused without --update", e and "exists" in e)
             r, e = attempt(build_root, "regs", flow=flow, work=os.path.join(repo, "w"), commit=fc, detach=True)
             expect("FTEL_RTL_WORK inside the repository is refused", e and "inside this repository" in e)
+            # A new unit whose manifest names a cell of the IP and the generated register file
+            cells = "reuse: [m_ftel_dphy_rx_sync]\ngiven: [m_ftel_dphy_rx_csr_sync, m_ftel_dphy_rx_csr]\n"
+            open(os.path.join(doc, "blocks", f"{flow_spec.PREFIX}_csr8.md"), "w").write(
+                flow_spec.SELF_BLOCK.replace("block: regs\n", "block: csr8\n" + cells))
+            try:
+                fresh = imp.generated()
+            except Stop as exc:
+                fresh = None
+                print(f"  N/A  a new unit with the generated register file: {exc}")
+            if fresh:
+                r, e = attempt(build_root, "csr8", flow=flow, work=work, commit=fc, detach=True)
+                ru = os.path.join(work, "csr8", "src", "reuse")
+                held = sorted(os.listdir(ru)) if os.path.isdir(ru) else []
+                expect("a new unit gets the cell and the generated files that its manifest names, read-only in "
+                       "src/reuse/, the generated files equal to a fresh generation",
+                       e is None and held == sorted(["m_ftel_dphy_rx_sync.sv"] + list(imp.GIVEN))
+                       and all(not os.access(os.path.join(ru, n), os.W_OK) for n in held)
+                       and all(open(os.path.join(ru, n)).read() == fresh[n] for n in imp.GIVEN)
+                       and not glob.glob(os.path.join(work, "csr8", "src", "rtl", "*.sv")))
+                run(["git", "-C", flow, "worktree", "remove", "--force", os.path.join(work, "csr8")])
+            open(os.path.join(doc, "blocks", f"{flow_spec.PREFIX}_csr9.md"), "w").write(
+                flow_spec.SELF_BLOCK.replace("block: regs\n", "block: csr9\nreuse: [m_ftel_dphy_rx_fifo]\n"))
+            r, e = attempt(build_root, "csr9", flow=flow, work=work, commit=fc, detach=True)
+            expect("a manifest that names a file that is no cell of the IP is refused", e and "reuse takes" in e)
+            if os.path.isdir(os.path.join(work, "csr9")):
+                run(["git", "-C", flow, "worktree", "remove", "--force", os.path.join(work, "csr9")])
             open(os.path.join(root0, "work", "build_contract.py"), "w").write('print("built")\n')
+            if fresh:                           # the toy imported with the generated register file given
+                for n in imp.GIVEN:
+                    open(os.path.join(root0, imp.REUSE_DIR, n), "w").write(fresh[n])
+                fl0 = os.path.join(root0, "src", "rtl", "filelist.f")
+                old = open(fl0).read()                  # read first: open(..., "w") empties the file
+                open(fl0, "w").write("".join(f"{imp.REUSE_DIR}/{n}\n" for n in imp.GIVEN) + old)
             imp.do_import("toy", root0, None)
             r, e = attempt(build_root, "toy", flow=flow, work=work, commit=fc, detach=True)
             rt = os.path.join(work, "toy")
@@ -411,9 +472,16 @@ def selftest():
                    e is None and restored == imp.rewrite(open(os.path.join(root0, "src", "rtl",
                                                                "m_ftel_dphy_rx_toy.sv")).read(), False))
             cell = os.path.join(rt, "src", "reuse", "m_ftel_dphy_rx_sync.sv")
+            fl = open(os.path.join(rt, "src", "rtl", "filelist.f")).read().split() if e is None else []
+            first = [f"{imp.REUSE_DIR}/{n}" for n in (list(imp.GIVEN) if fresh else [])] + ["src/reuse/m_ftel_dphy_rx_sync.sv"]
             expect("the cell of the IP is given read-only into src/reuse/ and listed first",
-                   os.path.isfile(cell) and not os.access(cell, os.W_OK)
-                   and open(os.path.join(rt, "src", "rtl", "filelist.f")).read().split()[0] == "src/reuse/m_ftel_dphy_rx_sync.sv")
+                   os.path.isfile(cell) and not os.access(cell, os.W_OK) and fl[:len(first)] == first)
+            if fresh:
+                ru = os.path.join(rt, imp.REUSE_DIR)
+                expect("the generated files of an imported unit come back read-only into src/reuse/ from "
+                       "digital/logical/, listed before the cells",
+                       all(os.path.isfile(os.path.join(ru, n)) and not os.access(os.path.join(ru, n), os.W_OK)
+                           and open(os.path.join(ru, n)).read() == fresh[n] for n in imp.GIVEN))
             run(["git", "-C", flow, "worktree", "remove", "--force", rt])
             p = os.path.join(repo, "digital", "logical", "m_ftel_dphy_rx_toy.sv")
             keep_rtl = open(p).read()
@@ -423,9 +491,19 @@ def selftest():
             open(p, "w").write(keep_rtl)
             run(["git", "-C", flow, "worktree", "remove", "--force", rt])
             c = os.path.join(repo, "digital", "logical", "m_ftel_dphy_rx_sync.sv")
+            keep_cell = open(c).read()
             open(c, "a").write("// changed cell\n")
             r, e = attempt(build_root, "toy", flow=flow, work=work, commit=fc, detach=True)
             expect("a cell of the IP changed since the import stops the restore", e and "cell of the IP" in e)
+            if fresh:
+                open(c, "w").write(keep_cell)
+                run(["git", "-C", flow, "worktree", "remove", "--force", rt])
+                gp = os.path.join(repo, "digital", "logical", imp.GIVEN[1])
+                os.chmod(gp, 0o644)
+                open(gp, "a").write("// edited in the repository\n")
+                r, e = attempt(build_root, "toy", flow=flow, work=work, commit=fc, detach=True)
+                expect("a generated file changed in digital/logical/ since the import stops the restore",
+                       e and "generated file, changed since the import" in e)
             for w in glob.glob(os.path.join(work, "*")):
                 run(["git", "-C", flow, "worktree", "remove", "--force", w])
             left = run(["git", "-C", flow, "worktree", "list"]).stdout.strip().splitlines()

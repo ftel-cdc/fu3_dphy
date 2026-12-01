@@ -25,7 +25,9 @@
 # VCS lint of the ftel_dphy_rx RTL (doc/rtl_rule.md L1), in the form of ftel_intctl/sim/compile_rtl.sh.
 #
 #   vcs_lint.sh                    wrapper m_ftel_dphy_rx_wrap with PARA_NUM_LANES = 1, 2 and 4, and with
-#                                  PARA_STOP_DRAIN_EN = 1 (4 lanes);
+#                                  PARA_STOP_DRAIN_EN = 1 (4 lanes); once Block No. 8 is imported
+#                                  (logical/filelist_cfg_status.f), m_ftel_dphy_rx_cfg_status at (lanes,
+#                                  counter width) = (4, 8), (2, 3), (1, 1);
 #                                  writes sim/vcs_lint/manifest.json (sha256 of the RTL linted, counts per run)
 #   vcs_lint.sh --module <name>    one module or package: the files of logical/filelist_rtl.f up to its own
 #                                  (compile order), top = <name>; writes sim/vcs_lint/module_<name>.json
@@ -107,6 +109,30 @@ for n in 1 2 4; do
 done
 # stopstate_x after the drain of the delay line (PARA_STOP_DRAIN_EN = 1, HAS Table 3-1)
 run "wrap_lanes4_drain" m_ftel_dphy_rx_wrap "-pvalue+m_ftel_dphy_rx_wrap.PARA_STOP_DRAIN_EN=1" || status=1
+# Block No. 8 (cfg_status), imported from the in-house RTL flow: outside filelist_rtl.f until the RX top takes it
+# in, so linted here on its own, at the three configurations of its verification (lanes, counter width, lane-select
+# width). Sources: the cells of the IP it instantiates ("reuse" of its record in verification/flow/import.json),
+# from filelist_rtl.f, then logical/filelist_cfg_status.f. Without that filelist (not imported) nothing more runs.
+CFS_LIST="$IP/logical/filelist_cfg_status.f"
+if [ -f "$CFS_LIST" ]; then
+  mapfile -t CELLS < <(python3 -c 'import json,sys; print("\n".join(json.load(open(sys.argv[1]))["cfg_status"]["reuse"]))' \
+                       "$IP/../verification/flow/import.json")
+  [ "${#CELLS[@]}" -gt 0 ] || { echo "no cells of cfg_status in verification/flow/import.json"; exit 2; }
+  SRC=()
+  for c in "${CELLS[@]}"; do
+    hit=""; for f in "${FILES[@]}"; do [ "$(basename "$f" .sv)" = "$c" ] && hit="$f"; done
+    [ -n "$hit" ] || { echo "cell $c of cfg_status not in logical/filelist_rtl.f"; exit 2; }
+    SRC+=("$hit")
+  done
+  mapfile -t -O "${#SRC[@]}" SRC < <(grep -v '^\s*//' "$CFS_LIST" | grep '\.sv\s*$' \
+                                     | sed "s#\${DPHY_RX_PATH}#$IP#; s#\$DPHY_RX_PATH#$IP#" | tr -d ' ')
+  T=m_ftel_dphy_rx_cfg_status
+  for cfg in "4 8 2" "2 3 1" "1 1 1"; do
+    read -r n w s <<< "$cfg"
+    run "cfg_status_n${n}_w${w}" "$T" "-pvalue+$T.PARA_NUM_LANES=$n" "-pvalue+$T.PARA_CNT_WIDTH=$w" \
+        "-pvalue+$T.PARA_LANE_SEL_W=$s" || status=1
+  done
+fi
 manifest "$OUT/manifest.json"
 echo "=== VCS lint: $([ $status -eq 0 ] && echo PASS || echo FAIL) (manifest: sim/vcs_lint/manifest.json) ==="
 exit $status

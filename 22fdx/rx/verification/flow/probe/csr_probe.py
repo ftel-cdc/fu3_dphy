@@ -65,11 +65,17 @@ def testbench(m):
     unmapped = [a for a in range(0, 1 << aw, 4) if a not in mapped]
     sticky = next(r for r in regs if r["name"] == STICKY)
     _, cl_abort = field(m, STICKY, "cl_abort")
-    _, errsoths = field(m, STICKY, "errsoths")
+    # The SoT error flags of the lanes: one field of one bit per lane (per_bit in the register map)
+    es = [f"sts_sticky_errsoths_{x}" for x in range(m["lanes"])]
+    lo, hi = field(m, STICKY, "errsoths_0")[1]["lsb"], field(m, STICKY, f"errsoths_{m['lanes'] - 1}")[1]["msb"]
     tinit, tinit_f = field(m, "CFG_TINIT", "tinit_cyc")
     lane = next(r for r in regs if r["name"] == "CFG_LANE")
-    cnt, cnt_f = field(m, "CNT_CL_ABORT", "count")
+    state = next(r for r in regs if r["name"] == "STS_STATE")
+    cnt, cnt_f = field(m, "CNT_CL_ABORT", "cnt")
     decl, conn, outs = [], [], []
+    if m["event_sideband"]:
+        decl.append(f"  wire ev_rd, ev_wr; wire [{aw - 1}:0] ev_rd_addr, ev_wr_addr;")
+        conn.append("    .o_reg_rd_en(ev_rd), .o_reg_rd_addr(ev_rd_addr), .o_reg_wr_en(ev_wr), .o_reg_wr_addr(ev_wr_addr)")
     for r, f, n, w, acc in names(m):
         rng = f"[{w - 1}:0] " if w > 1 else ""
         if acc == "RO":
@@ -87,7 +93,6 @@ def testbench(m):
     a = lambda off: f"{aw}'h{off:02X}"
     clr = f"32'h{1 << cl_abort['lsb']:08X}"
     cl = f"sts_sticky_{cl_abort['name']}"
-    es = f"sts_sticky_{errsoths['name']}"
     L = []
     w = L.append
     w("`timescale 1ns/1ps")
@@ -114,6 +119,13 @@ def testbench(m):
     w(f"  always @(posedge pclk) ro_cnt_cl_abort_{cnt_f['name']} <= run_cnt ? 8'(($time - 5) / 10) : 8'd0;")
     w("  int err_tied = 0;                           // pslverr High while i_slverr_en is 0")
     w("  always @(posedge pclk) if (!slverr_en && pslverr) err_tied++;")
+    w("  // Register events: the edge that samples a write event, its address, and the counts")
+    w(f"  int n_wev = 0, n_rev = 0; longint t_wev = 0; logic [{aw - 1}:0] a_wev = '0, a_rev = '0;")
+    if m["event_sideband"]:
+        w("  always @(posedge pclk) begin")
+        w("    if (ev_wr) begin n_wev++; t_wev = $time; a_wev = ev_wr_addr; end")
+        w("    if (ev_rd) begin n_rev++; a_rev = ev_rd_addr; end")
+        w("  end")
     w("  longint t_setup, t_end, t_chg;")
     w("  int n_last; logic [31:0] rd_last; logic err_last;")
     w(f"  always @(q_cfg_tinit_{tinit_f['name']}) t_chg = $time;")
@@ -155,11 +167,19 @@ def testbench(m):
     w(f"    run_cnt <= 1'b1; idle(2); rd({a(cnt['offset'])});")
     w("    $display(\"PROBE read_sample %0d %0d\", (rd_last[7:0] - 8'((t_setup - 5) / 10)) & 8'hFF, n_last);")
     w("    run_cnt <= 1'b0; idle(2);")
-    w("    // Edge of the write effect")
-    w(f"    wr({a(tinit['offset'])}, 32'h0000_1234);")
+    w("    // Edge of the write effect, and the write event of that write")
+    w(f"    n_wev = 0; wr({a(tinit['offset'])}, 32'h0000_1234); idle(1);")
     w("    n_wr = n_last;")
     w("    $display(\"PROBE write_effect %0d %0d\", (t_chg - t_setup) / 10, (t_end - t_setup) / 10);")
+    w("    $display(\"PROBE wev_rw %0d %0d %0h %0d\", (t_wev - t_setup) / 10, (t_chg - t_setup) / 10, a_wev, n_wev);")
     w("    c_clr = (t_chg - t_setup) / 10 - 1;   // the cycle whose ending edge applies a write")
+    w("    // Write events of a write to STS_STICKY, to a read-only register and to an address without a register;")
+    w("    // read event of a read")
+    w(f"    idle(1); n_wev = 0; wr({a(sticky['offset'])}, {clr}); idle(1);")
+    w("    $display(\"PROBE wev_sticky %0h %0d\", a_wev, n_wev);")
+    w(f"    idle(1); n_wev = 0; wr({a(state['offset'])}, 32'hFFFF_FFFF); idle(1); wr({a(unmapped[0])}, 32'hFFFF_FFFF);")
+    w("    idle(1); $display(\"PROBE wev_none %0d\", n_wev);")
+    w(f"    idle(1); n_rev = 0; rd({a(tinit['offset'])}); idle(1); $display(\"PROBE rev %0h %0d\", a_rev, n_rev);")
     w("    // Read back of every RW register written with all ones")
     for r in rw:
         w(f"    idle(1); wr({a(r['offset'])}, 32'hFFFF_FFFF); idle(1); rd({a(r['offset'])});")
@@ -188,20 +208,20 @@ def testbench(m):
     w("    // W1C: event of the hardware in cycle d of the clear")
     w("    for (int d = -1; d <= 4; d++) begin w1c_case(d, flag); $display(\"PROBE w1c %0d %0d\", d, flag); end")
     w("    $display(\"PROBE w1c_clear_cycle %0d\", c_clr);")
-    w("    // W1C per lane: lane 1 set; clear lane 1 while lane 0 has an event in the clear cycle;")
-    w("    // the hardware drives the whole field as its value OR its events")
+    w("    // W1C per lane: the flag of lane 1 set, then cleared alone; set again, then cleared while lane 0 has an")
+    w("    // event in the cycle of the clear (one field of one bit per flag)")
     w(f"    idle(2); wr({a(sticky['offset'])}, 32'h{CLEAR_ALL:08X}); idle(2);")
-    w(f"    hwe_{es} <= 1'b1; hwd_{es} <= q_{es} | 4'b0010; @(posedge pclk); hwe_{es} <= 1'b0; idle(2);")
-    w(f"    wr({a(sticky['offset'])}, 32'h{1 << (errsoths['lsb'] + 1):08X}); idle(2); rd({a(sticky['offset'])});")
-    w(f"    $display(\"PROBE w1c_lane_alone %0h\", rd_last[{errsoths['msb']}:{errsoths['lsb']}]);")
-    w(f"    hwe_{es} <= 1'b1; hwd_{es} <= q_{es} | 4'b0010; @(posedge pclk); hwe_{es} <= 1'b0; idle(2);")
+    w(f"    hwe_{es[1]} <= 1'b1; hwd_{es[1]} <= 1'b1; @(posedge pclk); hwe_{es[1]} <= 1'b0; idle(2);")
+    w(f"    wr({a(sticky['offset'])}, 32'h{1 << (lo + 1):08X}); idle(2); rd({a(sticky['offset'])});")
+    w(f"    $display(\"PROBE w1c_lane_alone %0h\", rd_last[{hi}:{lo}]);")
+    w(f"    hwe_{es[1]} <= 1'b1; hwd_{es[1]} <= 1'b1; @(posedge pclk); hwe_{es[1]} <= 1'b0; idle(2);")
     w("    fork")
-    w(f"      begin @(posedge pclk); wr({a(sticky['offset'])}, 32'h{1 << (errsoths['lsb'] + 1):08X}); end")
-    w(f"      begin repeat (c_clr + 1) @(posedge pclk); hwe_{es} <= 1'b1; hwd_{es} <= q_{es} | 4'b0001;")
-    w(f"            @(posedge pclk); hwe_{es} <= 1'b0; end")
+    w(f"      begin @(posedge pclk); wr({a(sticky['offset'])}, 32'h{1 << (lo + 1):08X}); end")
+    w(f"      begin repeat (c_clr + 1) @(posedge pclk); hwe_{es[0]} <= 1'b1; hwd_{es[0]} <= 1'b1;")
+    w(f"            @(posedge pclk); hwe_{es[0]} <= 1'b0; end")
     w("    join")
     w(f"    idle(2); rd({a(sticky['offset'])});")
-    w(f"    $display(\"PROBE w1c_lane_event %0h\", rd_last[{errsoths['msb']}:{errsoths['lsb']}]);")
+    w(f"    $display(\"PROBE w1c_lane_event %0h\", rd_last[{hi}:{lo}]);")
     w("    // Lane fields: all ones written to CFG_LANE")
     w(f"    idle(1); wr({a(lane['offset'])}, 32'hFFFF_FFFF); idle(1); rd({a(lane['offset'])});")
     w("    $display(\"PROBE lane_all_ones %08h\", rd_last);")
@@ -241,80 +261,129 @@ def vcs_lint(m, srcs, name):
             "ids": sorted(set(re.findall(r"^(?:Error|Warning|Lint)-\[([^\]]+)\]", text, re.M)))}
 
 
-def rows(m, p, lint, unmapped, rw, long_names):
-    """(item, HAS rule, measured, equal) for the report."""
+def rows(m, p, lint, unmapped, rw, rc):
+    """(item, HAS rule, measured, equal, handled by) for the report. The HAS rules are those of HAS v0.21 (the
+    access of the generator, one wait state); "handled by" names where Block No. 8 covers a difference of the
+    generated file alone (verification/PLAN_CFG_STATUS.md, section 1)."""
     regs = {r["name"]: r for r in m["registers"]}
     R = []
     n_rd, n_wr = int(p["n_rd"]), int(p["n_wr"])
-    R.append(("Cycles of a read, a write", "5.3: two `pclk` cycles, setup and access, no wait state",
-              f"read {n_rd}, write {n_wr} (setup cycle included)", n_rd == 2 and n_wr == 2))
+    R.append(("Cycles of a read, a write", "5.3: three `pclk` cycles: setup, then two access cycles with `pready` "
+              "Low in the first", f"read {n_rd}, write {n_wr} (setup cycle included)", n_rd == 3 and n_wr == 3, ""))
     off, n = map(int, p["read_sample"].split())
-    R.append(("Cycle a read samples", "5.3: the cycle of its access phase",
-              f"cycle {off} after the setup cycle, of an access of {n - 1} cycle(s)", off == 1 and n == 2))
+    R.append(("Cycle a read samples", "5.3: the first access cycle",
+              f"cycle {off} after the setup cycle, of an access of {n - 1} cycle(s)", off == 1 and n == 3, ""))
     chg, end = map(int, p["write_effect"].split())
-    R.append(("Edge a write takes effect", "5.3: the end of its access phase",
-              f"edge {chg} after the start of the setup, the access ends at edge {end}", chg == end))
+    R.append(("Edge a write takes effect", "5.3: the end of the first access cycle (edge 2 after the start of the "
+              "setup); the access ends at edge 3",
+              f"edge {chg} after the start of the setup, the access ends at edge {end}", chg == 2 and end == 3, ""))
     bad = []
     for name, r in regs.items():
         v, _, err = p[f"reset {name}"].split()
         want = csr_gen.reg_reset(r) if all(f["access"] != "RO" for f in r["fields"]) else 0
         if int(v, 16) != want or err != "0":
             bad.append(f"{name} {v} (want {want:08x})")
-    R.append(("Reset values", "Table 6-1 (the RO inputs held 0)", "all 16 equal" if not bad else "; ".join(bad),
-              not bad))
+    R.append(("Reset values", "Table 6-1 at 4 lanes (the RO inputs held 0)",
+              f"all {len(regs)} equal" if not bad else "; ".join(bad), not bad, ""))
     ob = int(p["out_reset_bad_n"])
-    R.append(("Outputs after reset", "Table 6-2 resets on the `cfg_*` outputs", f"{ob} output(s) differ", ob == 0))
+    R.append(("Outputs after reset", "Table 6-2 resets on the `cfg_*` outputs", f"{ob} output(s) differ", ob == 0, ""))
     bad = [f"{r['name']} {p['rw_all_ones ' + r['name']]} (want {mask_of(r):08x})" for r in rw
            if int(p["rw_all_ones " + r["name"]], 16) != mask_of(r)]
     R.append(("Bits not listed", "chapter 6: read 0, ignore writes (all ones written to every RW register)",
-              "all equal the field masks" if not bad else "; ".join(bad), not bad))
+              "all equal the field masks" if not bad else "; ".join(bad), not bad, ""))
     ub = int(p["unmapped_read_bad_n"])
     R.append(("Read without a register", "5.3: returns 0, `pslverr` Low",
-              f"{len(unmapped)} addresses 0x{unmapped[0]:02X} to 0x{unmapped[-1]:02X}: {ub} differ", ub == 0))
+              f"{len(unmapped)} addresses 0x{unmapped[0]:02X} to 0x{unmapped[-1]:02X}: {ub} differ", ub == 0, ""))
     uw = int(p["unmapped_write_changed"])
-    R.append(("Write without a register", "5.3: ignored", f"{uw} RW register(s) changed", uw == 0))
+    R.append(("Write without a register", "5.3: ignored", f"{uw} RW register(s) changed", uw == 0, ""))
     got = [p["addr10 rd01"], p["addr10 rd02"], p["addr10 rd03"]]
     ok = all(int(x, 16) == 0x55 for x in got)
     R.append(("`paddr` bits 1:0, read", "Table 5-3: ignored (0x01 to 0x03 read `CFG_HS_SETTLE`, written 0x55)",
-              ", ".join(f"0x0{i + 1}: {x}" for i, x in enumerate(got)), ok))
+              ", ".join(f"0x0{i + 1}: {x}" for i, x in enumerate(got)), ok, "" if ok else
+              "Block No. 8: `paddr[1:0]` tied 0 before the register file (F2)"))
     w0a = int(p["addr10 wr0a"], 16)
     R.append(("`paddr` bits 1:0, write", "Table 5-3: ignored (0x0A written 0xABC reaches `CFG_TINIT`)",
-              f"`CFG_TINIT` reads {w0a:08x}", w0a == 0xABC))
+              f"`CFG_TINIT` reads {w0a:08x}", w0a == 0xABC, "" if w0a == 0xABC else "as above (F2)"))
     et = int(p["err_tied"])
-    R.append(("`pslverr`, `i_slverr_en` tied 0", "Table 5-3: Low", f"High in {et} cycle(s)", et == 0))
+    R.append(("`pslverr`, `i_slverr_en` tied 0", "Table 5-3: Low", f"High in {et} cycle(s)", et == 0, ""))
     sweep = {int(k.split()[1]): int(v) for k, v in p.items() if k.startswith("w1c ")}
     c = int(p["w1c_clear_cycle"])
     want = {d: int(d >= c) for d in sweep}
     R.append(("W1C, event in the cycle of the clear", "4.10: the event wins, the flag stays set",
               f"clear applied in cycle {c}; flag after an event in cycle d = "
-              + ", ".join(f"{d}: {v}" for d, v in sorted(sweep.items())), sweep == want and sweep.get(c) == 1))
+              + ", ".join(f"{d}: {v}" for d, v in sorted(sweep.items())), sweep == want and sweep.get(c) == 1, ""))
     alone, ev = int(p["w1c_lane_alone"], 16), int(p["w1c_lane_event"], 16)
     R.append(("W1C per flag", "4.10, Table 6-2: one flag per lane bit; a clear of lane 1 with an event of "
               "lane 0 in the same cycle leaves 0b0001",
-              f"clear of lane 1 alone: 0b{alone:04b}; with the event of lane 0: 0b{ev:04b} (the hardware drives "
-              f"the whole 4-bit field, as its value OR its events)", alone == 0 and ev == 0b0001))
-    R.append(("Counter cleared with its flag", "4.10: writing 1 to a flag clears its counter",
-              "the generated file has no output for a bus write: the counters (RO inputs) cannot see the clear", False))
+              f"clear of lane 1 alone: 0b{alone:04b}; with the event of lane 0: 0b{ev:04b} (one field per flag)",
+              alone == 0 and ev == 0b0001, ""))
+    if m["event_sideband"]:
+        e_at, f_at, e_addr, e_n = p["wev_rw"].split()
+        s_addr, s_n = p["wev_sticky"].split()
+        r_addr, r_n = p["rev"].split()
+        none = int(p["wev_none"])
+        st = regs["STS_STICKY"]["offset"]
+        ok = (e_at == f_at and int(e_n) == 1 and int(e_addr, 16) == regs["CFG_TINIT"]["offset"]
+              and int(s_addr, 16) == st and int(s_n) == 1 and none == 0)
+        R.append(("Write event for the clear of the counters", "4.10: writing 1 to a flag clears the flag and its "
+                  "counter in the same cycle",
+                  f"write event sampled at edge {e_at}, the field changes at edge {f_at}; {e_n} event, address "
+                  f"0x{int(e_addr, 16):02X}; write to `STS_STICKY`: {s_n} event at 0x{int(s_addr, 16):02X}; writes to "
+                  f"a read-only register and to an address without a register: {none} event(s); a read: {r_n} read "
+                  f"event at 0x{int(r_addr, 16):02X}", ok,
+                  "Block No. 8 clears the counters of the flags written 1 on this event (F4)"))
+    else:
+        R.append(("Write event for the clear of the counters", "4.10: writing 1 to a flag clears its counter",
+                  "event_sideband is 0: the generated file has no output for a bus write", False, "none"))
     la = int(p["lane_all_ones"], 16)
-    R.append(("Lane fields at or above `PARA_NUM_LANES`", "chapter 6: read 0; `CFG_LANE` reset 0x0000_00E4",
+    R.append(("Lane fields at or above `PARA_NUM_LANES`", "chapter 6: read 0; `CFG_LANE` reset by the lane count",
               f"no lane parameter in the generated file: all ones written read {la:08x} at any lane count; the "
-              f"reset 0xE4 names lanes 2 and 3", False))
+              f"reset 0xE4 names lanes 2 and 3", False,
+              "Block No. 8: inputs of the lanes at or above `PARA_NUM_LANES` tied 0, mask on the read of `CFG_LANE` (F5)"))
     extra = "`i_clk_reg`, `i_rst_n_reg`, `i_apb_pstrb`, `i_apb_pprot`, `i_protect_en`, `i_slverr_en`"
+    events = "; outputs `o_reg_wr_en`, `o_reg_wr_addr`, `o_reg_rd_en`, `o_reg_rd_addr`" if m["event_sideband"] else ""
     R.append(("Ports beyond Table 5-3", "Table 5-3: the APB version 3 signals only",
-              f"{extra}: tied in the probe; Block No. 8 must tie them", False))
+              f"inputs {extra}, tied in the probe{events}", False,
+              "Block No. 8 ties the inputs inside, uses the write event (F4) and leaves the read event open (F6)"))
     e1, e1n = p["slverr_en1_misaligned"].split()
     R.append(("`pslverr` with `i_slverr_en` 1 (information)", "not used: tied 0",
               f"misaligned read: `pslverr` {e1}, {e1n} cycles; unmapped read: `pslverr` {p['slverr_en1_unmapped']}; "
-              f"after `i_slverr_en` falls, the next read answers `pslverr` {p['slverr_after_en0']}", None))
+              f"after `i_slverr_en` falls, the next read answers `pslverr` {p['slverr_after_en0']}", None, ""))
     R.append(("Lint of the generated file", "rtl_rule L1: 0 error, 0 warning, 0 lint message",
               f"{lint['errors']} error(s), {lint['warnings']} warning(s), {lint['lint']} lint message(s)"
               + (f": {', '.join(lint['ids'])}" if lint["ids"] else "")
               + f" (exit {lint['rc']}; a planted width mismatch is reported; the synchronizer is not elaborated "
               f"while `PARA_ASYNCHRONOUS` is 0)",
-              lint["rc"] == 0 and lint["errors"] + lint["warnings"] + lint["lint"] == 0))
-    R.append(("Name length", "NAM-07 of the RTL rules: at most 30 characters",
-              f"{len(long_names)} name(s) longer", not long_names))
+              lint["rc"] == 0 and lint["errors"] + lint["warnings"] + lint["lint"] == 0, ""))
+    R.append(("Rule check of the flow on the generated files", "RTL design rules of the flow: 0 findings",
+              f"{rc['findings']} finding(s): " + (", ".join(f"{k} {v}" for k, v in sorted(rc["rules"].items())) or "none"),
+              rc["findings"] == 0, "" if rc["findings"] == 0 else
+              "the generated files go read-only to `src/reuse/` of the design root, outside the files that "
+              "`rule_check.py`, inspection and mutation read (RD-16, F7)"))
     return R
+
+
+def rule_check_of(srcs):
+    """The rule check of the flow on the generated files alone: findings per rule."""
+    root = os.path.join(OUT, "rule_root")
+    rtl = os.path.join(root, "src", "rtl")
+    os.makedirs(rtl)
+    for s in srcs:
+        shutil.copy(s, rtl)
+    open(os.path.join(rtl, "filelist.f"), "w").write("".join(f"src/rtl/{os.path.basename(s)}\n" for s in srcs))
+    run = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(HERE), "rule_check.py"), root],
+                         capture_output=True, text=True)
+    text = run.stdout + run.stderr
+    open(os.path.join(OUT, "rule_check.log"), "w").write(text)
+    total = re.search(r"^rule_check: (\d+) files, (\d+) findings$", text, re.M)
+    if not total:
+        raise csr_gen.Fail(f"rule_check gave no total line: {os.path.relpath(OUT, RX)}/rule_check.log")
+    rules = {}
+    for rule in re.findall(r"^[^:\s]+:\d+: ([^:]+): ", text, re.M):
+        rules[rule] = rules.get(rule, 0) + 1
+    if sum(rules.values()) != int(total.group(2)):
+        raise csr_gen.Fail(f"rule_check: {total.group(2)} findings, {sum(rules.values())} read by rule")
+    return {"findings": int(total.group(2)), "rules": rules}
 
 
 def main():
@@ -372,10 +441,12 @@ def main():
         print(f"csr_probe: FAIL the simulation did not end ({'timeout' if 'timeout' in p else 'no done line'}): "
               f"{os.path.relpath(slog, RX)}")
         sys.exit(1)
-    _, notes = csr_gen.check_has(m, csr_gen.flow_spec.Doc(os.path.join(RX, "digital", "doc")))
-    long_names = [n for n in csr_gen.rtl_names(m) if len(n) > csr_gen.NAME_MAX]
     try:
-        R = rows(m, p, lint, unmapped, rw, long_names)
+        rc = rule_check_of(srcs)
+        R = rows(m, p, lint, unmapped, rw, rc)
+    except csr_gen.Fail as e:
+        print(f"csr_probe: FAIL {e}")
+        sys.exit(1)
     except (KeyError, ValueError) as e:
         print(f"csr_probe: FAIL an item has no value ({e}): {os.path.relpath(slog, RX)}")
         sys.exit(1)
@@ -383,17 +454,19 @@ def main():
     md = ["# Probe of the generated register file of Block No. 8", "",
           f"Generator {csr_gen.TOOL_VERSION}, register map digital/config/ftel_dphy_rx_regmap.yaml, HAS "
           f"digital/doc/spec.md. Bus tied as APB version 3. Not evidence of a gate.", "",
-          "| # | Item | HAS | Measured | Result |", "|---|---|---|---|---|"]
-    md += [f"| {i} | {a} | {b} | {c} | {mark[d]} |" for i, (a, b, c, d) in enumerate(R, 1)]
+          "| # | Item | HAS | Measured | Result | Handled by |", "|---|---|---|---|---|---|"]
+    md += [f"| {i} | {a} | {b} | {c} | {mark[d]} | {h} |" for i, (a, b, c, d, h) in enumerate(R, 1)]
     open(os.path.join(OUT, "probe.md"), "w").write("\n".join(md) + "\n")
-    json.dump({"generator": csr_gen.TOOL_VERSION, "values": p, "lint": lint, "long_names": long_names,
-               "rows": [{"item": a, "has": b, "measured": c, "result": mark[d]} for a, b, c, d in R]},
+    json.dump({"generator": csr_gen.TOOL_VERSION, "values": p, "lint": lint, "rule_check": rc,
+               "rows": [{"item": a, "has": b, "measured": c, "result": mark[d], "handled_by": h}
+                        for a, b, c, d, h in R]},
               open(os.path.join(OUT, "probe.json"), "w"), indent=1)
-    for i, (a, _, c, d) in enumerate(R, 1):
-        print(f"{i:2d} {mark[d]:11s} {a}: {c}")
+    for i, (a, _, c, d, h) in enumerate(R, 1):
+        print(f"{i:2d} {mark[d]:11s} {a}: {c}" + (f" [handled by: {h}]" if h and d is False else ""))
     nd = sum(1 for r in R if r[3] is False)
-    print(f"csr_probe: measured {len(R)} items, {nd} differ from the HAS (findings, not failures): "
-          f"{os.path.relpath(os.path.join(OUT, 'probe.md'), RX)}")
+    nh = sum(1 for r in R if r[3] is False and r[4] and r[4] != "none")
+    print(f"csr_probe: measured {len(R)} items, {nd} differ from the HAS, {nh} of them handled by Block No. 8 or "
+          f"RD-16 (findings, not failures): {os.path.relpath(os.path.join(OUT, 'probe.md'), RX)}")
     sys.exit(0)
 
 

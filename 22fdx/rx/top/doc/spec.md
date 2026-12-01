@@ -1,6 +1,6 @@
 # ftel_dphy_rx_top - MIPI D-PHY Receiver Macro High-Level Architecture Specification
 
-**DRAFT v0.2**: architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.3**: architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -9,6 +9,7 @@ default assumption used by this draft; they are tracked in chapter 9.
 |---|---|---|---|
 | v0.1 (draft) | 2026-11-26 | Ho Khanh Linh | First draft: the receiver macro with its high-speed pads, the receiver core, the configuration and status registers behind an SPI subordinate, and the debug output of the PPI on GPIO pins; macro pins, register map, decisions and open items |
 | v0.2 (draft) | 2026-11-27 | Ho Khanh Linh | Module names take the FX1 prefix of the SoC physical-design flow (`m_ftel_dphy_rx_top_wrap` and its blocks) and the sign-off define is `FTEL_SIGNOFF`; no technical change |
+| v0.3 (draft) | 2026-11-28 | Ho Khanh Linh | Block No. 3 takes the access of its generated register file: every APB access takes three `core_clk` cycles, with `pready` Low in the first access cycle; the SPI subordinate waits for `pready` (§4.5, §4.6). Chapter 6 as the receiver core: lane-map fields by the lane count, counter fields `cnt_x` with their low `PARA_CNT_WIDTH` bits; `PARA_CNT_WIDTH` 1 to 8 (Table 3-1) |
 
 ## Conventions
 
@@ -125,7 +126,7 @@ and nothing else **P1**.
 | 1 | `PARA_NUM_LANES` | 4 | Fixed | Data lanes of the macro; the pins of Table 5-1 are sized for 4. Passed to the receiver core |
 | 2 | `PARA_SYNC_STAGES` | 2 | Fixed | Flip-flops of every synchronizer of this macro (sections 4.1, 4.6) |
 | 3 | `PARA_PHY_RST_CYCLES` | 64 ⚠️ | Configurable | Width of the PHY reset that `PHY_RST` requests, in `core_clk` cycles; at least 40 |
-| 4 | `PARA_CNT_WIDTH` | 8 ⚠️ | Configurable | Width of each error counter of Block No. 3; the counters saturate |
+| 4 | `PARA_CNT_WIDTH` | 8 ⚠️ | Configurable | Width of each error counter of Block No. 3, 1 to 8 (a counter field has 8 bits); the counters saturate |
 | 5 | `PARA_ID` | 0x4452_0001 ⚠️ | Fixed | Value of register `ID`: "DR" and the version of the register map |
 
 The receiver core keeps its own parameters at their defaults, except `PARA_NUM_LANES`.
@@ -232,7 +233,8 @@ APB subordinate at base address 0x080 (Table 6-1), clocked by `core_clk`.
   (`phy_core_rst_n` inverted), `cl_enable` and `dl_enable_x` from Block No. 5 and holds the matching
   toggle synchronizers in reset at the same time, so these clears are not counted; flags and counters
   keep their values.
-- Every access completes in two `core_clk` cycles (no wait state, `pready` = 1, `pslverr` = 0). A read of
+- Every access takes three `core_clk` cycles: the setup cycle, then two access cycles, with `pready` Low in
+  the first and High in the second; `pslverr` = 0. A read of
   an address that holds no register returns 0; a write to it is ignored ⚠️.
 
 ### 4.6 SPI Subordinate (Block No. 4) and Top Registers (Block No. 5)
@@ -243,9 +245,9 @@ APB subordinate at base address 0x080 (Table 6-1), clocked by `core_clk`.
 - A frame starts at the falling edge of the synchronized `spi_cs_n`, which clears the bit counter.
 - On each detected rising edge of `spi_sck`, it shifts in `spi_mosi`, then shifts out the next bit to
   `spi_miso`.
-- After the command byte of a read, it issues the APB read. The data goes out on `spi_miso` after the
-  eight turnaround bits.
-- After the 32nd data bit of a write, it issues the APB write.
+- After the command byte of a read, it issues the APB read and ends it when `pready` is High. The data goes
+  out on `spi_miso` after the eight turnaround bits.
+- After the 32nd data bit of a write, it issues the APB write and ends it when `pready` is High.
 - A frame that ends before its last bit, when `spi_cs_n` rises early, issues no write. Bits after the
   last bit of a frame are ignored and `spi_miso` stays Low.
 - `spi_miso_oe` is High while the synchronized `spi_cs_n` is Low: MIPI-TOP drives the MISO pad only
@@ -451,7 +453,7 @@ not listed reads 0 and ignores writes.
 | `CFG_HS_RX_TIMEOUT` | 19:0 | `hs_rx_timeout_cyc` | `core_clk` cycles | HS receive timeout |
 | `CFG_ESC_TIMEOUT` | 19:0 | `esc_timeout_cyc` | `core_clk` cycles | Escape mode timeout |
 | `CFG_EOT_SKIP` | 5:0 | `eot_skip_bytes` | bytes | Newest delay-line entries discarded before the EoT search |
-| `CFG_LANE` | 7:0 | `lane_map` | - | Bits 2x+1 to 2x: physical lane of logical lane x; reset 0xE4, each logical lane on the physical lane of the same number |
+| `CFG_LANE` | 7:0 | `lane_map` | - | Bits 2x+1 to 2x: physical lane of logical lane x. Each field keeps its low log2(`PARA_NUM_LANES`) bits (2 at 4 lanes, 1 at 2 lanes, none at 1 lane); the other bits read 0. Reset: each logical lane on the physical lane of the same number (0xE4 at 4 lanes, 0x04 at 2, 0x00 at 1) |
 | `CFG_LANE` | 11:8 | `lane_pol` | - | Bit x: P/N polarity of physical lane x inverted |
 
 The values for a line rate come with the receiver core; the bring-up sequence is in section 8.
@@ -469,8 +471,8 @@ The values for a line rate come with the receiver core; the bring-up sequence is
 | `STS_STICKY` | 19:16 | `erresc` | Bit x: escape error |
 | `STS_STICKY` | 23:20 | `esc_timeout` | Bit x: escape timeout |
 | `STS_STICKY` | 24 | `cl_abort` | Aborted clock-lane request |
-| `CNT_*` (per lane) | 8x+7 to 8x | count of lane x | Number of events since the last clear, saturating |
-| `CNT_CL_ABORT` | 7:0 | count | Number of aborted clock-lane requests |
+| `CNT_*` (per lane) | 8x+7 to 8x | `cnt_x` | Events of lane x since the last clear: the low `PARA_CNT_WIDTH` bits count and saturate, the other bits read 0 |
+| `CNT_CL_ABORT` | 7:0 | `cnt` | Aborted clock-lane requests since the last clear, as above |
 
 **Table 6-5: Codes of the lane FSM states**
 

@@ -1,0 +1,659 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cfg_status",
+    "spec_revision": "0.21",
+    "verification_contract_revision": "0.1",
+    "golden_baseline_hashes": {
+      "spec/ftel_dphy_rx_cfg_status_spec.md": "df5246a230933f7fc60ce2f2a7c287185fa1296de3ba3a13c5c69db2c492895b",
+      "schemas/final_config.json": "f4d0d5b0193980566073927f44494db12d55e7f0757704b91ea91b955e04273d"
+    },
+    "dut_sha256": "52be05e07bf1e01c8bb804a6ed0c0dca8e8bca6795c139ee9c155443a548f096",
+    "phase": 5,
+    "gate_5_approved": true,
+    "approved_at": "2026-12-01"
+  },
+  "tool_versions": {
+    "vcs": "X-2025.06_Full64",
+    "yosys": "not installed",
+    "pdk": "none (synthesis not run)",
+    "riscv_gcc": "not used"
+  },
+  "sim_summary": {
+    "total_tc": 13,
+    "pass": 13,
+    "fail": 0,
+    "timeout": 0,
+    "sva_violations": 0,
+    "tc_results": [
+      {
+        "tc_id": "TC-001",
+        "name": "tc_001",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_001.log"
+      },
+      {
+        "tc_id": "TC-002",
+        "name": "tc_002",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_002.log"
+      },
+      {
+        "tc_id": "TC-003",
+        "name": "tc_003",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_003.log"
+      },
+      {
+        "tc_id": "TC-004",
+        "name": "tc_004",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_004.log"
+      },
+      {
+        "tc_id": "TC-005",
+        "name": "tc_005",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_005.log"
+      },
+      {
+        "tc_id": "TC-006",
+        "name": "tc_006",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_006.log"
+      },
+      {
+        "tc_id": "TC-007",
+        "name": "tc_007",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_007.log"
+      },
+      {
+        "tc_id": "TC-008",
+        "name": "tc_008",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_008.log"
+      },
+      {
+        "tc_id": "TC-009",
+        "name": "tc_009",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_009.log"
+      },
+      {
+        "tc_id": "TC-010",
+        "name": "tc_010",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_010.log"
+      },
+      {
+        "tc_id": "TC-011",
+        "name": "tc_011",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_011.log"
+      },
+      {
+        "tc_id": "TC-012",
+        "name": "tc_012",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_012.log"
+      },
+      {
+        "tc_id": "TC-013",
+        "name": "tc_013",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_013.log"
+      }
+    ]
+  },
+  "code_coverage": {
+    "status": "baseline_only",
+    "metric": "condition",
+    "baseline_pct": 94.21,
+    "final_pct": 94.21,
+    "target_pct": null,
+    "covered_points": 2200,
+    "coverable_points": 2268,
+    "scope": "tb_cfg_status.u_dut (the modules of src/rtl at the primary configuration (4, 8); the generated register file and the cells of src/reuse/ are outside the score); merged over 39 runs (13 tests x seeds 1,2,3)",
+    "exclusions": [],
+    "simulator": "VCS",
+    "simulator_version": "X-2025.06_Full64",
+    "iterations": 1,
+    "added_test_ids": [],
+    "added_test_files": [],
+    "make_targets": [
+      "make coverage"
+    ],
+    "raw_database": "work/sim/cov.vdb",
+    "report_file": "$FTEL_RTL_ROOT/work/sim/cov_report/dashboard.txt",
+    "log_files": [
+      "work/sim/urg.log",
+      "work/sim/compile.log"
+    ],
+    "note": "Every metric, merged: score 97.42, line 100.0, condition 94.21, toggle 95.46, FSM None, branch 100.0 (percent). Per instance: 97.42 100.00  94.21  95.46 --     100.00 u_dut. First baseline of cfg_status."
+  },
+  "mutation_summary": {
+    "threshold": 0.85,
+    "total_req_ids": 57,
+    "above_threshold": 21,
+    "below_threshold": 0,
+    "na": 36,
+    "total_mutations": 30,
+    "total_killed": 30,
+    "global_score": 1.0,
+    "per_req_id": [
+      {
+        "req_id": "REQ-029",
+        "total": 5,
+        "killed": 5,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-030",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-393",
+        "total": 6,
+        "killed": 6,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-419",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-054",
+        "total": 6,
+        "killed": 6,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-055",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-394",
+        "total": 6,
+        "killed": 6,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-057",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-059",
+        "total": 5,
+        "killed": 5,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-060",
+        "total": 10,
+        "killed": 10,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-061",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-395",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-210",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-420",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-212",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-214",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-215",
+        "total": 10,
+        "killed": 10,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-396",
+        "total": 4,
+        "killed": 4,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-397",
+        "total": 2,
+        "killed": 2,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-398",
+        "total": 14,
+        "killed": 14,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-399",
+        "total": 9,
+        "killed": 9,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-421",
+        "total": 8,
+        "killed": 8,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-216",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-400",
+        "total": 9,
+        "killed": 9,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-441",
+        "total": 8,
+        "killed": 8,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-401",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-402",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-403",
+        "total": 1,
+        "killed": 1,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-422",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-423",
+        "total": 1,
+        "killed": 1,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-406",
+        "total": 1,
+        "killed": 1,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-407",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-424",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-425",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-426",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-427",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-428",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-429",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-430",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-431",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-432",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-433",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-434",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-435",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-436",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-437",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-438",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-408",
+        "total": 1,
+        "killed": 1,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-409",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-410",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-411",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-412",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-413",
+        "total": 1,
+        "killed": 1,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-414",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-439",
+        "total": 6,
+        "killed": 6,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-440",
+        "total": 6,
+        "killed": 6,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-415",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      }
+    ],
+    "injected": 36,
+    "equivalent": 6,
+    "survived_test_gap": 0,
+    "raw_score": 0.8333,
+    "tool": "text mutant schema (mutate.py) run on VCS (run_mutation.py)",
+    "equivalence_file": "src/verification/mutation_equivalent.json"
+  },
+  "rtm_summary": {
+    "total_req_ids": 57,
+    "signed_off": 57,
+    "pending": 0,
+    "locked": 0,
+    "sign_off_pct": 100.0,
+    "gap_report": {
+      "no_spec": [],
+      "no_standard": [],
+      "no_oracle": [],
+      "no_sva": [],
+      "no_tc": [],
+      "sim_fail": [],
+      "low_mut": []
+    }
+  },
+  "synth_sign_off": {
+    "status": "not_run",
+    "cell_count": null,
+    "area_um2": null,
+    "pdk": "none",
+    "corner": "none"
+  },
+  "sva_hits": {
+    "SVA-001": 28780,
+    "SVA-002": 106337,
+    "SVA-003": 7730,
+    "SVA-004": 1169,
+    "SVA-005": 7909,
+    "SVA-006": 833,
+    "SVA-007": 18093,
+    "SVA-008": 714,
+    "SVA-009": 8808,
+    "SVA-010": 7738,
+    "SVA-011": 7738,
+    "SVA-012": 106285,
+    "SVA-013": 30682
+  },
+  "functional_coverage_bins": [
+    "access with paddr bits 1:0 at 1, 2 and 3",
+    "all-ones write to every register",
+    "back-to-back accesses without idle cycle",
+    "cl_enable Low with toggles at 1",
+    "clear of one flag while other lanes hold flags",
+    "clock-lane counter saturated",
+    "counter change in the second access cycle of a read",
+    "counter saturated on every channel kind",
+    "dl_enable_x Low on every lane",
+    "event in the same cycle as the clear of its flag",
+    "event on a core-clear channel during a lane disable",
+    "event on every Block No. 4 channel",
+    "event on every HS timeout channel",
+    "event on every channel",
+    "event on every escape channel",
+    "event on every lane",
+    "event on the clock-lane channel",
+    "event one cycle before and after the clear of its flag",
+    "every clock-lane state code read",
+    "every counter field read",
+    "every data-lane state code read on every lane",
+    "every flag bit set",
+    "every state code read",
+    "every value of CFG_LANE bits 11:0",
+    "every value of lane_map",
+    "every value of lane_pol",
+    "lane disable with Block No. 4 toggles at 1",
+    "lane disable with a configuration not at reset",
+    "lane enable changed close to an event",
+    "phy_core_rst pulse of one cycle",
+    "phy_core_rst with flags and counters not 0",
+    "phy_core_rst with source toggles at 1",
+    "presetn asserted between clock edges during an access",
+    "presetn release with a toggle at 1 and phy_core_rst Low",
+    "presetn release with phy_core_rst High",
+    "read of every unmapped word",
+    "reset with every RW register not at reset",
+    "rising and falling toggle",
+    "state change in the first access cycle of a read",
+    "two events of one channel exactly three cycles apart",
+    "write of every RW register",
+    "write to every unmapped word"
+  ]
+}

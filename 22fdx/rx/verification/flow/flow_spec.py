@@ -30,7 +30,10 @@ are the list items "[n]" of the section titled References; the id families are t
 Manifest keys: block, block_no, title, top_module, version, date, clock, reset (one mapping or a list; a clock or
 reset that enters by a pin names it with pin:), reset_out (optional), has: function, tables, interfaces,
 links_section (the section that holds the rules of the link tables, optional), pins, requirements, decisions,
-parameters, registers, references, context, external.
+parameters, registers, references, context, external, pin_prefix (per pin table, the protocol tag that the ports
+of its pins take after their direction, PRT-01 of the RTL design rules: {"Table 5-3": apb} makes psel i_apb_psel).
+Read by make_root.py only: reuse (cells of the IP) and given
+(generated files) that a new unit receives read-only in src/reuse/, as module names.
 
 Usage:
   flow_spec.py <block> --out DIR      write DIR/ftel_dphy_rx_<block>_spec.md and DIR/figures/
@@ -114,6 +117,15 @@ def section(doc, num):
             end = i
             break
     return "\n".join(lines[start:end]).rstrip() + "\n"
+
+
+def nested(doc, num):
+    """Section num as a part of a Part: a chapter (level 2) and its headings go one level down, so that the
+    copied text stays under the '## Part' heading that holds it."""
+    text = section(doc, num)
+    if heading_numbers(doc.spec)[num][1] > 2:
+        return text
+    return re.sub(r"^(#{2,5}) ", r"#\1 ", text, flags=re.M)
 
 
 def table(doc, name):
@@ -311,7 +323,7 @@ def port_of(pin, d):
     return pin if pin.startswith(pre) else pre + pin
 
 
-def link_ports(doc, names, nos, clock, reset, pins=(), reset_out=()):
+def link_ports(doc, names, nos, clock, reset, pins=(), reset_out=(), prefix=None):
     """Port table of the design, from its link tables and pin tables (see the reference rules in the docstring)."""
     out = ["| Port | Direction | Width | Signal of the HAS | Other block |", "|---|---|---|---|---|"]
     for c in as_list(clock):
@@ -327,11 +339,15 @@ def link_ports(doc, names, nos, clock, reset, pins=(), reset_out=()):
     seen, n_int = {r["port"] for r in (as_list(reset_out) if reset_out else [])}, 0
     link_row = {}
     clock_pins = {c["pin"] for c in as_list(clock) if c.get("pin")} | {r["pin"] for r in as_list(reset) if r.get("pin")}
+    prefix = prefix or {}
+    odd = sorted(set(prefix) - {name for name, _ in pins})
+    if odd:
+        raise Fail(f"pin_prefix names {odd}, which are not pin tables of the manifest")
     for name, only in pins:
         for pin, d, w, _ in pin_rows(doc, name, only):
             if pin in clock_pins:
                 continue
-            port = port_of(pin, d)
+            port = port_of(f"{prefix[name]}_{pin}" if name in prefix else pin, d)
             if port in seen or len(port) > 30:
                 raise Fail(f"{doc.rel}: {name}: pin {pin} listed twice, or port {port} longer than 30 characters")
             seen.add(port)
@@ -439,7 +455,7 @@ def build(block, folder=None, path=None):
     nos = [str(x) for x in (no if isinstance(no, list) else [no])]
     who = "this block" if len(nos) == 1 else "these blocks"
 
-    function = "\n".join(section(doc, n) for n in has["function"])
+    function = "\n".join(nested(doc, n) for n in has["function"])
     for name in has.get("tables", []):
         cap, head, rows = table(doc, name)
         function += "\n" + "\n".join([cap, ""] + head + rows) + "\n"
@@ -458,7 +474,7 @@ def build(block, folder=None, path=None):
             continue
         links += "\n".join([cap, ""] + head + rows) + "\n\n"
     ports, port_names, internal = link_ports(doc, has.get("interfaces", []), nos, man["clock"], man["reset"], pins,
-                                             man.get("reset_out"))
+                                             man.get("reset_out"), has.get("pin_prefix"))
     if "\n## " not in body:
         raise Fail(f"{rel}: the body has no '## ' section")
     design = re.sub(r"^(#{2,5}) ", r"#\1 ", body[body.index("\n## "):].strip() + "\n", flags=re.M)
@@ -507,7 +523,7 @@ def build(block, folder=None, path=None):
         references(doc, has.get("references", [])),
         "## Part 6. Context of the IP (informative)\n",
         "#" + section_plain(doc, "## Conventions"),
-        "\n".join(section(doc, n) for n in has.get("context", [])),
+        "\n".join(nested(doc, n) for n in has.get("context", [])),
         "## Part 7. Named above, outside this document\n",
         "\n".join(f"- {k}: {v}" for k, v in has.get("external", {}).items()) + "\n",
     ]
@@ -732,6 +748,16 @@ def selftest():
         expect(f"{what} is caught", isinstance(r, str) and want in r)
     r = run(spec=SELF_SPEC.replace("| PARA_N |\n", "| 8, 8, 8 |\n"))
     expect("signals and widths that do not pair are caught", isinstance(r, str) and "do not pair" in r)
+    r = run(blk=SELF_BLOCK.replace('  pins: ["Table 5-1"]\n', '  pins: ["Table 5-1"]\n  pin_prefix: {"Table 5-1": apb}\n'))
+    expect("pin_prefix gives the ports of a pin table their protocol tag (i_apb_psel, o_apb_prdata), the clock pin "
+           "left out", isinstance(r, tuple) and r[3] == ["i_apb_penable", "i_apb_psel", "i_sts_b", "i_sts_c", "o_apb_prdata",
+                                                         "o_cfg_a"])
+    r = run(blk=SELF_BLOCK.replace('  pins: ["Table 5-1"]\n', '  pins: ["Table 5-1"]\n  pin_prefix: {"Table 5-9": apb}\n'))
+    expect("pin_prefix on a table that is not a pin table of the manifest is caught",
+           isinstance(r, str) and "not pin tables" in r)
+    r = run(blk=SELF_BLOCK.replace('function: ["4.1"]', 'function: ["4.1", "6"]'))
+    expect("a chapter copied into a Part goes one level down (### 6. Registers)",
+           isinstance(r, tuple) and "\n### 6. Registers\n" in r[1] and "\n## 6. Registers\n" not in r[1])
     r = run(spec=SELF_SPEC.replace("| `pclk` | In |", "| `pclk` | Sideways |"))
     expect("a pin without direction is caught", isinstance(r, str) and "no direction" in r)
     r = run(blk=SELF_BLOCK.replace("## 1. Clauses\n\nNone.", "## 1. Clauses\n\nSee T9."))

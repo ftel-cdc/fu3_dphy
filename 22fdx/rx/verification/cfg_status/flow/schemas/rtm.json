@@ -1,0 +1,2488 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cfg_status",
+    "spec_revision": "0.21",
+    "gate_3a_approved": true,
+    "gate_3a_at": "2026-12-01",
+    "gate_3b_approved": true,
+    "gate_3b_at": "2026-12-01",
+    "gate_5_approved": true,
+    "gate_5_at": "2026-12-01",
+    "last_updated": "2026-12-01",
+    "note": "HW owner: the user, who answers the gates in the session; the RTL (Phase 3R) and the checker and bench (Phase 3b, 4) are written by separate agents that never read the other side. Gate 5 signed by the HW owner on 2026-12-01; Phase 6 not run in the flow: synthesis is done by the syn/ and PD flows of the IP after the import of the unit (text proposed by the session before the signature; the HW owner signed without changing it and named no requirement to exclude)."
+  },
+  "requirements": [
+    {
+      "req_id": "REQ-029",
+      "text": "Block No. 8 (Configuration & Status) shall run in core_clk, which is its APB clock pclk.",
+      "category": "timing",
+      "feature_id": "HAS-2.2",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 2.2 Top level, line 257; spec of the unit, part 1"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-001",
+        "SVA-012"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 5,
+        "killed": 5,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      },
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: lint_clean, rule_check, no_other_process",
+        "checks": [
+          {
+            "check": "lint of every module clean (VCS +lint=all, RTL branch)",
+            "pass": true,
+            "evidence": "{'lint_m_ftel_dphy_rx_cfg_status.rc': '0', 'lint_m_ftel_dphy_rx_cfg_status_clr.rc': '0', 'lint_m_ftel_dphy_rx_cfg_status_evt.rc': '0'}; modules without a lint result: none"
+          },
+          {
+            "check": "shared rule check verification/flow/rule_check.py (prohibited constructs, header, one module per file, names, case defaults and the other rules VCS lint does not check): 0 findings",
+            "pass": true,
+            "evidence": "rule_check: 3 files, 0 findings"
+          },
+          {
+            "check": "no other process (always @, always_latch, initial)",
+            "pass": true,
+            "evidence": "modules with one: none"
+          }
+        ],
+        "not_verified": [
+          "one clock for every flip-flop: the checks clock_edges, one_clock_domain and reset_all assume one reset, while Part 4 gives the destination halves their own clears; the clock is checked by the tests and the properties at the edges of pclk"
+        ],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-030",
+      "text": "PARA_NUM_LANES (default 4) shall set the number of data lane slices instantiated to 1, 2 or 4; lanes shall be enabled at run time by dl_enable_x.",
+      "category": "constraint",
+      "feature_id": "HAS-3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 269; spec of the unit, part 5"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "contract_disposition": "negative elaboration in Phase 5 (a script of work/explore of the root): an illegal value of the parameter must make elaboration fail"
+      }
+    },
+    {
+      "req_id": "REQ-393",
+      "text": "PARA_CNT_WIDTH shall set the width of each event counter of Block No. 8, from 1 to 8 (a counter field of chapter 6 has 8 bits), default 8, configurable at synthesis; the counters saturate.",
+      "category": "constraint",
+      "feature_id": "HAS-3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 280; spec of the unit, part 5"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007",
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 6,
+        "killed": 6,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      },
+      "implementation_audit": {
+        "contract_disposition": "negative elaboration in Phase 5 (a script of work/explore of the root): an illegal value of the parameter must make elaboration fail"
+      }
+    },
+    {
+      "req_id": "REQ-419",
+      "text": "PARA_LANE_SEL_W shall be derived from PARA_NUM_LANES, 1 when PARA_NUM_LANES <= 2 and 2 otherwise, as the width of one lane-map field at the configuration ports cfg_lane_map; the wrapper derives it and the integration passes the same value to Block No. 8.",
+      "category": "constraint",
+      "feature_id": "HAS-3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 281; spec of the unit, part 5"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-003"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-003": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "contract_disposition": "negative elaboration in Phase 5 (a script of work/explore of the root): an illegal value of the parameter must make elaboration fail"
+      }
+    },
+    {
+      "req_id": "REQ-054",
+      "text": "Each status event of Blocks No. 2, 3, 4 and 6 shall toggle a signal in its own domain; in Block No. 8 a 2-flop toggle synchronizer and an edge detector shall turn each toggle into one event, also for the events of the core_clk blocks.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 323; spec of the unit, part 6"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 6,
+        "killed": 6,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-055",
+      "text": "The lane FSM states shall be core_clk signals that Block No. 8 reads without a synchronizer.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 323; spec of the unit, part 6"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-006",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-006": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-394",
+      "text": "phy_core_rst, cl_enable and dl_enable_x shall reach Block No. 8 to clear the destination halves of the status toggle synchronizers: phy_core_rst through a reset synchronizer, the enables through 2-flop synchronizers and a register, as in Block No. 6, then a reset synchronizer.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 324; spec of the unit, part 6"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 6,
+        "killed": 6,
+        "survived": 0,
+        "equivalent": 2,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-057",
+      "text": "Timer values, lane map and polarity from Block No. 8 (core_clk) shall be treated as quasi-static into core_clk and rxbyteclkhs; software shall change them only while the affected lanes are disabled.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 326; spec of the unit, part 6"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-059",
+      "text": "A level synchronizer shall be a chain of flip-flops in the destination clock: PARA_LP_SYNC_STAGES for the LP-RX inputs and 2 for the other crossings.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 330; spec of the unit, part 6"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 5,
+        "killed": 5,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      },
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: instances",
+        "checks": [
+          {
+            "check": "m_ftel_dphy_rx_cfg_status instantiates its 3 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_cfg_status_clr', 'u_ftel_dphy_rx_cfg_status_clr'), ('m_ftel_dphy_rx_cfg_status_evt', 'u_ftel_dphy_rx_cfg_status_evt'), ('m_ftel_dphy_rx_cfg_status_evt', 'u_ftel_dphy_rx_cfg_status_evt'), ('m_ftel_dphy_rx_csr', 'u_ftel_dphy_rx_csr')]"
+          },
+          {
+            "check": "m_ftel_dphy_rx_cfg_status_evt instantiates its 1 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync')]"
+          },
+          {
+            "check": "m_ftel_dphy_rx_cfg_status_clr instantiates its 2 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_rst_sync', 'u_ftel_dphy_rx_rst_sync'), ('m_ftel_dphy_rx_rst_sync', 'u_ftel_dphy_rx_rst_sync'), ('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync'), ('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync')]"
+          }
+        ],
+        "not_verified": [
+          "the 2 levels of each synchronizer cell (PARA_LEVELS): checked by the latency of the events and of the clears in the tests, not by the inspection"
+        ],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-060",
+      "text": "A toggle synchronizer shall invert a flip-flop in the source clock on each one-cycle event, pass the level through two destination flip-flops, and turn each change into a one-cycle destination pulse with a third flip-flop and an XOR gate.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 332; spec of the unit, part 6"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 10,
+        "killed": 10,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      },
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: instances",
+        "checks": [
+          {
+            "check": "m_ftel_dphy_rx_cfg_status instantiates its 3 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_cfg_status_clr', 'u_ftel_dphy_rx_cfg_status_clr'), ('m_ftel_dphy_rx_cfg_status_evt', 'u_ftel_dphy_rx_cfg_status_evt'), ('m_ftel_dphy_rx_cfg_status_evt', 'u_ftel_dphy_rx_cfg_status_evt'), ('m_ftel_dphy_rx_csr', 'u_ftel_dphy_rx_csr')]"
+          },
+          {
+            "check": "m_ftel_dphy_rx_cfg_status_evt instantiates its 1 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync')]"
+          },
+          {
+            "check": "m_ftel_dphy_rx_cfg_status_clr instantiates its 2 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_rst_sync', 'u_ftel_dphy_rx_rst_sync'), ('m_ftel_dphy_rx_rst_sync', 'u_ftel_dphy_rx_rst_sync'), ('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync'), ('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync')]"
+          }
+        ],
+        "not_verified": [
+          "the third flip-flop and the XOR of the edge detector: checked by the latency and the single count of each change in the tests"
+        ],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-061",
+      "text": "Two events of one kind crossing a toggle synchronizer shall be at least three destination cycles apart; each event crossing this way occurs at most once per burst or per LP sequence.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 335; spec of the unit, part 6"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-013"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-395",
+      "text": "Block No. 8 shall be the module m_ftel_dphy_rx_cfg_status, an APB subordinate clocked by core_clk, outside the wrapper m_ftel_dphy_rx_wrap; the wrapper keeps the cfg_* and sts_* ports and the integration connects them to Block No. 8 one to one.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 873; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-001"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: module_files, instances, no_foreign_instance, port_names, internal_names, block_names, localparam_names",
+        "checks": [
+          {
+            "check": "3 files, file name = module name",
+            "pass": true,
+            "evidence": "['m_ftel_dphy_rx_cfg_status', 'm_ftel_dphy_rx_cfg_status_clr', 'm_ftel_dphy_rx_cfg_status_evt']"
+          },
+          {
+            "check": "m_ftel_dphy_rx_cfg_status instantiates its 3 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_cfg_status_clr', 'u_ftel_dphy_rx_cfg_status_clr'), ('m_ftel_dphy_rx_cfg_status_evt', 'u_ftel_dphy_rx_cfg_status_evt'), ('m_ftel_dphy_rx_cfg_status_evt', 'u_ftel_dphy_rx_cfg_status_evt'), ('m_ftel_dphy_rx_csr', 'u_ftel_dphy_rx_csr')]"
+          },
+          {
+            "check": "m_ftel_dphy_rx_cfg_status_evt instantiates its 1 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync')]"
+          },
+          {
+            "check": "m_ftel_dphy_rx_cfg_status_clr instantiates its 2 modules as u_<module without m_>",
+            "pass": true,
+            "evidence": "[('m_ftel_dphy_rx_rst_sync', 'u_ftel_dphy_rx_rst_sync'), ('m_ftel_dphy_rx_rst_sync', 'u_ftel_dphy_rx_rst_sync'), ('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync'), ('m_ftel_dphy_rx_sync', 'u_ftel_dphy_rx_sync')]"
+          },
+          {
+            "check": "no instance but the modules of the unit (no memory macro)",
+            "pass": true,
+            "evidence": "instances: ['m_ftel_dphy_rx_cfg_status_clr', 'm_ftel_dphy_rx_cfg_status_evt', 'm_ftel_dphy_rx_csr', 'm_ftel_dphy_rx_rst_sync', 'm_ftel_dphy_rx_sync']"
+          },
+          {
+            "check": "port names start with i_ or o_ and have at most 30 characters",
+            "pass": true,
+            "evidence": "too long: none"
+          },
+          {
+            "check": "internal signals named reg_ (flip-flop) or w_ (wire)",
+            "pass": true,
+            "evidence": "none"
+          },
+          {
+            "check": "named blocks p_ff_ and p_com_",
+            "pass": true,
+            "evidence": "none"
+          },
+          {
+            "check": "constants named LPARA_",
+            "pass": true,
+            "evidence": "none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-210",
+      "text": "Block No. 8 shall provide configuration fields for the timer values of Table 3-2, lane polarity inversion and lane mapping.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 878; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005",
+        "SVA-009"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-420",
+      "text": "In R1, Block No. 8 shall have no register field for the deskew bypass deskew_bypass.",
+      "category": "constraint",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 880; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-005"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-005": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-212",
+      "text": "Block No. 8 shall report the lane FSM states and a sticky flag with a counter for each of seven events: per data lane SoT errors (errsoths_x), SoT sync errors (errsotsynchs_x), EoT sync errors, HS RX timeouts, escape errors and escape timeouts; for the clock lane aborted clock-lane requests.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 883; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008",
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-214",
+      "text": "The configuration fields shall be registers of core_clk, used quasi-statically by the other blocks.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 889; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-215",
+      "text": "Each status event shall arrive as a toggle through a toggle synchronizer, set its sticky flag and add one to its counter, which is PARA_CNT_WIDTH bits wide and saturates.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 891; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 10,
+        "killed": 10,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-396",
+      "text": "Block No. 8 shall hold the destination halves of the toggle synchronizers of the SoT error, SoT sync error and EoT sync error events of lane x in reset while phy_core_rst is High or the lane is disabled (dl_enable_x or cl_enable Low); the enables pass 2-flop synchronizers and a register of their AND, as in Block No. 6, so the destination clear starts in the same core_clk cycle as the clear of Block No. 4.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 901; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 4,
+        "killed": 4,
+        "survived": 0,
+        "equivalent": 2,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-397",
+      "text": "Block No. 8 shall hold the destination halves of the other status toggle synchronizers (aborted clock-lane request, escape error, HS receive timeout, escape timeout) in reset while phy_core_rst is High.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 904; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 2,
+        "killed": 2,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-398",
+      "text": "Each clear of a destination half shall be asserted at once and released through a reset synchronizer of core_clk; a clear shall never count as an event, and the sticky flags and the counters keep their values.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 906; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 14,
+        "killed": 14,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-399",
+      "text": "Writing 1 to a sticky flag shall clear the flag and its counter at the end of the first access cycle of the write; an event in the same cycle as the clear wins: the flag stays set and the counter becomes 1.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 909; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-009",
+        "TC-010",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 9,
+        "killed": 9,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-421",
+      "text": "Each sticky flag shall be cleared on its own: a clear of the flag of one lane shall not wait for the events of the other lanes.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 911; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-009",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-009": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 8,
+        "killed": 8,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-216",
+      "text": "Block No. 8 shall read the lane FSM states without a synchronizer, so a read during a state change returns the old or the new state.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 913; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-006",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-006": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-400",
+      "text": "Block No. 8 shall be reset by the APB reset presetn, not by phy_core_rst: the configuration, the flags and the counters survive a reset of the receiver and a disabled lane.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 915; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 9,
+        "killed": 9,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-441",
+      "text": "presetn shall reset the destination halves of the status toggle synchronizers of Block No. 8: a source toggle that is 1 when presetn is released with phy_core_rst Low is counted once; when phy_core_rst is High at the release of presetn, the destination halves stay cleared and nothing is counted.",
+      "category": "functional",
+      "feature_id": "HAS-4.10",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 917; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-012"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-012": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 8,
+        "killed": 8,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-401",
+      "text": "Block No. 8 shall be an APB subordinate with the signals of AMBA APB version 3; its address space shall be 128 bytes of 32-bit registers.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1060; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-001",
+        "SVA-006"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-005",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-402",
+      "text": "presetn shall be the active-Low APB reset of Block No. 8, asserted asynchronously and released synchronized to pclk by the integration.",
+      "category": "functional",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1069; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-012"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-012"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-012": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-403",
+      "text": "paddr shall be a 7-bit byte address within Block No. 8 whose bits 1:0 are ignored.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1071; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-006",
+        "SVA-009"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-005"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-005": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 1,
+        "killed": 1,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-422",
+      "text": "Every APB access of Block No. 8 shall take three pclk cycles: the setup cycle, then two access cycles, with pready Low in the first access cycle and High in the second; pslverr shall be Low.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1074; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-001",
+        "SVA-002"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-423",
+      "text": "An APB write shall take effect at the end of the first access cycle; an APB read shall return the register values of the first access cycle.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1077; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005",
+        "SVA-009",
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-010",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-010": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 1,
+        "killed": 1,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-406",
+      "text": "A read of an address of Block No. 8 without a register shall return 0, and a write to it shall be ignored.",
+      "category": "functional",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1079; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-006"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-005",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-005": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 1,
+        "killed": 1,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-407",
+      "text": "Besides the APB, Block No. 8 shall have the cfg_* outputs and the sts_* inputs, connected one to one to the wrapper ports of the same names, and the inputs phy_core_rst, cl_enable and dl_enable_x, the same signals as the PPI inputs of the receiver core, as listed in Table 5-4; bit x, or field x, of a lane signal shall belong to lane x.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1080; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005",
+        "SVA-008",
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-424",
+      "text": "Block No. 8 shall drive the outputs cfg_hs_settle_cyc and cfg_clk_settle_cyc, 8 bits each, with the fields hs_settle_cyc and clk_settle_cyc.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1089; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-425",
+      "text": "Block No. 8 shall drive the 16-bit output cfg_tinit_cyc with the field tinit_cyc.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1090; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-426",
+      "text": "Block No. 8 shall drive the outputs cfg_hs_rx_timeout_cyc and cfg_esc_timeout_cyc, 20 bits each, with the fields hs_rx_timeout_cyc and esc_timeout_cyc.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1091; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-427",
+      "text": "Block No. 8 shall drive the 6-bit output cfg_eot_skip_bytes with the field eot_skip_bytes.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1092; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-428",
+      "text": "Block No. 8 shall drive the output cfg_lane_map, PARA_NUM_LANES fields of PARA_LANE_SEL_W bits, field x giving the physical lane of logical lane x from the field lane_map.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1093; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-003"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-003": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-429",
+      "text": "Block No. 8 shall drive the output cfg_lane_pol, PARA_NUM_LANES bits, with the field lane_pol.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1094; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-003"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-003": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-430",
+      "text": "Block No. 8 shall take the 4-bit input sts_cl_state, the state of the clock-lane FSM in the codes of Table 6-3.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1095; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-006"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-006": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-431",
+      "text": "Block No. 8 shall take the input sts_dl_state, PARA_NUM_LANES fields of 5 bits, field x being the state of the FSM of data lane x in the codes of Table 6-3.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1096; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-006"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-006": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-432",
+      "text": "Block No. 8 shall take the status toggles of Block No. 4, sts_errsoths_tgl, sts_errsotsynchs_tgl and sts_erreotsync_tgl, PARA_NUM_LANES bits each: SoT error, SoT sync error and EoT sync error.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1097; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-433",
+      "text": "Block No. 8 shall take the status toggle sts_hs_rx_timeout_tgl of the HS receive timeout, PARA_NUM_LANES bits.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1098; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-434",
+      "text": "Block No. 8 shall take the status toggles sts_erresc_tgl and sts_esc_timeout_tgl, PARA_NUM_LANES bits each: escape error and escape timeout.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1099; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-435",
+      "text": "Block No. 8 shall take the 1-bit status toggle sts_cl_abort_tgl of the aborted clock-lane request.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1100; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-436",
+      "text": "Block No. 8 shall take the 1-bit input phy_core_rst, the asynchronous active-High phy_core_rst of the PPI.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1101; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-437",
+      "text": "Block No. 8 shall take the 1-bit input cl_enable, the cl_enable of the PPI.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1102; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-438",
+      "text": "Block No. 8 shall take the input dl_enable, PARA_NUM_LANES bits, bit x being dl_enable_x of the PPI.",
+      "category": "interface",
+      "feature_id": "HAS-5.3",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1103; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-408",
+      "text": "Every register of Block No. 8 shall be 32 bits wide; a bit not listed in Table 6-2 shall read 0 and ignore writes; the lane fields of lanes at or above PARA_NUM_LANES shall read 0 and ignore writes, after reset too, the reset values of Table 6-1 being those of PARA_NUM_LANES = 4.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1111; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-005",
+        "TC-009"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-005": "pass",
+        "TC-009": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 1,
+        "killed": 1,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-409",
+      "text": "Block No. 8 shall hold the read-write registers CFG_HS_SETTLE (0x00, reset 0x13), CFG_CLK_SETTLE (0x04, 0x21), CFG_TINIT (0x08, 0x4E20), CFG_HS_RX_TIMEOUT (0x0C, 0x40000), CFG_ESC_TIMEOUT (0x10, 0x40000), CFG_EOT_SKIP (0x14, 0x0E) and CFG_LANE (0x18, 0xE4).",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1119; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-009"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-410",
+      "text": "STS_STICKY (0x20, RW1C, reset 0) shall hold the sticky flags errsoths at bits 3:0, errsotsynchs 7:4, erreotsync 11:8, hs_rx_timeout 15:12, erresc 19:16 and esc_timeout 23:20, bit x for lane x, and cl_abort at bit 24.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1127; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-009",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-009": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-411",
+      "text": "CNT_ERRSOTHS (0x24), CNT_ERRSOTSYNCHS (0x28), CNT_ERREOTSYNC (0x2C), CNT_HS_RX_TIMEOUT (0x30), CNT_ERRESC (0x34) and CNT_ESC_TIMEOUT (0x38) shall be read-only counters, reset 0, with PARA_CNT_WIDTH bits per lane at bits 8x+7 to 8x; CNT_CL_ABORT (0x3C) shall hold the aborted clock-lane request counter at bits 7:0.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1128; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007",
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-412",
+      "text": "The configuration fields shall sit at hs_settle_cyc 7:0, clk_settle_cyc 7:0, tinit_cyc 15:0, hs_rx_timeout_cyc 19:0, esc_timeout_cyc 19:0 and eot_skip_bytes 5:0 of their registers.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1140; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005",
+        "SVA-009"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-413",
+      "text": "CFG_LANE shall hold lane_map at bits 7:0, bits 2x+1 to 2x giving the physical lane of logical lane x, each field keeping its low log2(PARA_NUM_LANES) bits (2 at 4 lanes, 1 at 2 lanes, none at 1 lane) with the other bits reading 0, reset to the identity map (0xE4 at 4 lanes, 0x04 at 2, 0x00 at 1); and lane_pol at bits 11:8, bit x inverting the P/N polarity of physical lane x.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1146; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-009"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-003"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-003": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 1,
+        "killed": 1,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-414",
+      "text": "STS_STATE (0x1C, read only) shall read cl_state at bits 3:0 and dl_state_x at bits 5x+12 to 5x+8.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1148; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-006"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-006": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-439",
+      "text": "Each lane counter register (CNT_ERRSOTHS, CNT_ERRSOTSYNCHS, CNT_ERREOTSYNC, CNT_HS_RX_TIMEOUT, CNT_ERRESC, CNT_ESC_TIMEOUT) shall hold the counter of lane x in the field cnt_x at bits 8x+7 to 8x; the low PARA_CNT_WIDTH bits of the field count and saturate, the other bits read 0.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1157; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007",
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 6,
+        "killed": 6,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-440",
+      "text": "CNT_CL_ABORT shall hold the aborted clock-lane request counter in the field cnt at bits 7:0; its low PARA_CNT_WIDTH bits count and saturate, the other bits read 0.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1163; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007",
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-008",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 6,
+        "killed": 6,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-415",
+      "text": "The state codes read in STS_STATE shall be those of Table 6-3: CL_INIT 0 to CL_WAIT 10 for the clock lane and DL_INIT 0 to DL_ERR 16 for a data lane, in the order of Tables 4-4 and 4-5.",
+      "category": "functional",
+      "feature_id": "HAS-6",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1169; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cfg_status_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-006"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-006": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"ký gate 5\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-01",
+      "eligible_for_signoff": true
+    }
+  ],
+  "gap_report": {
+    "req_ids_no_spec": [],
+    "req_ids_no_standard": [],
+    "req_ids_no_oracle": [],
+    "req_ids_no_sva": [],
+    "req_ids_no_tc": [],
+    "req_ids_sim_fail": [],
+    "req_ids_low_mut": [],
+    "req_ids_unsigned": []
+  }
+}

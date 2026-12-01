@@ -1,6 +1,6 @@
 # ftel_dphy_rx - MIPI D-PHY Receiver High-Level Architecture Specification
 
-**DRAFT v0.20** - architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.21** - architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -27,6 +27,7 @@ default assumption used by this draft; they are tracked in chapter 9.
 | v0.18 (draft) | 2026-11-04 | Ho Khanh Linh | Module names take the prefix of the naming rules of the SoC physical-design flow: wrapper `m_fpt_dphy_rx_wrap` (K6 in Table 9-1); no technical change |
 | v0.19 (draft) | 2026-11-26 | Ho Khanh Linh | Configuration path decided (ADR-005, option B): Block No. 8 is an APB subordinate on `core_clk`, outside the wrapper, reset by the APB reset so that a reset of the receiver keeps the configuration, and a clear of a status toggle by a reset or a disabled lane is not counted (§4.10, §5.3, Table 4-2); register map (chapter 6); the configuration clock is `core_clk` (Table 2-2, §4.1, §4.7); new parameter `PARA_CNT_WIDTH` (Table 3-1). New ADR-008: the AFE pad pairs and this IP are placed and routed in one physical block, decided A. K3 is closed pending the confirmation of the CSI team (Table 9-1). Figure 4-13 updated and the event list corrected to seven events; Figures 1-3, 2-4 and 4-10 no longer show K3, and Figure 4-10 drops the reset synchronizer of the configuration clock |
 | v0.20 (draft) | 2026-11-27 | Ho Khanh Linh | Module names take the FX1 prefix again, which the SoC physical-design flow now also uses: wrapper `m_ftel_dphy_rx_wrap` (K6 in Table 9-1), Block No. 8 `m_ftel_dphy_rx_cfg_status` (section 4.10); no technical change |
+| v0.21 (draft) | 2026-11-28 | Ho Khanh Linh | The registers of Block No. 8 are generated from the register map of chapter 6, and the HAS follows the access of the generated register file: every access takes three `pclk` cycles, with `pready` Low in the first access cycle (§5.3, Table 5-3, Figure 4-13). New Table 5-4: the ports of Block No. 8 besides the APB. Chapter 6: rows of Table 6-2 for the counters, lane fields and their reset by the lane count, no field for the deskew bypass in R1. Table 3-1: range of `PARA_CNT_WIDTH` (1 to 8), new derived parameter `PARA_LANE_SEL_W`. §4.10: the cycle of the clear of a flag, and the count of a source toggle at the release of `presetn` |
 
 ## Conventions
 
@@ -276,7 +277,8 @@ Synthesis-time parameters. Values that depend on an open item show the default u
 | 9 | `PARA_SYNC_SEARCH_BYTES` | 16 ⚠️ | Configurable | Byte clocks searched for the sync sequence before `errsotsynchs_x` is raised, counted from the first non-zero word after the sync-search start ⚠️ (§4.6); a burst that ends earlier without a lock raises it at its end |
 | 10 | `PARA_DLY_TAP_WIDTH` | To be determined | Configurable | Width of the delay-tap control of a delay line in front of the samplers (R2, ADR-004; the AFE has none) |
 | 11 | `PARA_STOP_DRAIN_EN` | 0 | Configurable | Meaning of `stopstate_x` (§4.5). 0: the Stop state of the lane, as D-PHY [1] ✅ defines it. 1: Stop state, and no HS output of the burst left in Block No. 4, so `stopstate_x` rises after the last HS output of the burst at the PPI; it then gives no pulse between two bursts closer than the drain of the delay line and, like the tail of the burst, needs `rxbyteclkhs` after the last burst (S12). The lane FSM is the same with both values. Which one the CSI-2 Rx controller needs is OPEN ADR-006 |
-| 12 | `PARA_CNT_WIDTH` | 8 ⚠️ | Configurable | Width of each event counter of Block No. 8; the counters saturate (§4.10) |
+| 12 | `PARA_CNT_WIDTH` | 8 ⚠️ | Configurable | Width of each event counter of Block No. 8, 1 to 8 (a counter field of chapter 6 has 8 bits); the counters saturate (§4.10) |
+| 13 | `PARA_LANE_SEL_W` | 1 when `PARA_NUM_LANES` ≤ 2, else 2 | Derived | Width of one lane-map field at the configuration ports `cfg_lane_map` (Table 5-4): the wrapper derives it from `PARA_NUM_LANES`, the integration passes the same value to Block No. 8 |
 
 Run-time programmable timing values (reset defaults; software programs them through Block No. 8, chapter 6):
 
@@ -875,7 +877,8 @@ one. The receiver core is therefore independent of the bus.
 
 Configuration fields: the timer values of Table 3-2, lane polarity inversion and lane mapping (§4.3),
 and a run-time deskew bypass `deskew_bypass` (R2, present only when `PARA_DESKEW_EN` = 1; holds the
-taps at their reset value) ⚠️. Addresses, fields and reset values are in chapter 6.
+taps at their reset value; R1 has no register field for it) ⚠️. Addresses, fields and reset values are in
+chapter 6.
 
 Status: the lane FSM states, and a sticky flag with a counter for each of seven events ⚠️:
 - per data lane: SoT errors (`errsoths_x`), SoT sync errors (`errsotsynchs_x`), EoT sync errors, HS RX
@@ -903,12 +906,17 @@ Figure 4-13 shows the block.
   Each clear is asserted at once and released through a reset synchronizer of `core_clk`. The source
   stays 0 after its own release until the next event, which comes at the earliest with the next HS
   burst or LP sequence, so no event is lost. The sticky flags and the counters keep their values.
-- Writing 1 to a sticky flag clears the flag and its counter. An event in the same cycle as the clear
-  wins: the flag stays set and the counter becomes 1 ⚠️.
+- Writing 1 to a sticky flag clears the flag and its counter, at the end of the first access cycle of
+  the write (§5.3). An event in the same cycle as the clear wins: the flag stays set and the counter
+  becomes 1 ⚠️. Each flag is cleared on its own: a clear of one lane does not wait for the events of the
+  other lanes.
 - The lane FSM states are `core_clk` signals; Block No. 8 reads them without a synchronizer, so a read
   during a state change returns the old or the new state.
 - Block No. 8 is reset by the APB reset `presetn`, not by `phy_core_rst`: the configuration, the flags
-  and the counters survive a reset of the receiver and a disabled lane ⚠️.
+  and the counters survive a reset of the receiver and a disabled lane ⚠️. `presetn` resets the
+  destination halves as well. A source toggle that is 1 when `presetn` is released with `phy_core_rst`
+  Low is therefore counted once; when `phy_core_rst` is High at the release of `presetn`, the destination
+  halves stay cleared and the source toggles are 0, so nothing is counted ⚠️.
 
 ![Figure 4-13: Block No. 8, Configuration & Status](figures/ftel_dphy_rx_cfg_status.svg)
 
@@ -1049,8 +1057,9 @@ byte boundary (§4.6).
 
 ### 5.3 Configuration and status interface
 
-Block No. 8 is an APB subordinate with the signals of AMBA APB version 3, without wait states ⚠️. Its
-address space is 128 bytes of 32-bit registers (chapter 6).
+Block No. 8 is an APB subordinate with the signals of AMBA APB version 3 ⚠️. Every access takes three
+`pclk` cycles: the setup cycle, then two access cycles, with `pready` Low in the first and High in the
+second. Its address space is 128 bytes of 32-bit registers (chapter 6).
 
 **Table 5-3: APB subordinate of Block No. 8**
 
@@ -1062,15 +1071,36 @@ address space is 128 bytes of 32-bit registers (chapter 6).
 | `paddr` | In | 7 | Byte address within the block; bits 1:0 are ignored |
 | `pwdata` | In | 32 | Write data |
 | `prdata` | Out | 32 | Read data |
-| `pready` | Out | 1 | High: every access takes two `pclk` cycles |
+| `pready` | Out | 1 | Low in the first access cycle, High in the second: every access takes three `pclk` cycles |
 | `pslverr` | Out | 1 | Low |
 
-- A write takes effect at the end of its access phase. A read returns the register value of the cycle
-  of its access phase.
+- A write takes effect at the end of the first access cycle. A read returns the register values of the
+  first access cycle.
 - A read of an address without a register returns 0; a write to it is ignored ⚠️.
 - Besides the APB, Block No. 8 has the `cfg_*` outputs and the `sts_*` inputs, connected one to one to
   the ports of the wrapper of the same names, and the inputs `phy_core_rst`, `cl_enable` and
-  `dl_enable_x`, the same signals as the PPI inputs of the receiver core (§4.10).
+  `dl_enable_x`, the same signals as the PPI inputs of the receiver core (§4.10). Table 5-4 lists them;
+  bit x, or field x, of a lane signal belongs to lane x.
+
+**Table 5-4: Ports of Block No. 8 besides the APB**
+
+| Signal | Dir | Width | Description |
+|---|---|---|---|
+| `cfg_hs_settle_cyc`, `cfg_clk_settle_cyc` | Out | 8 each | `hs_settle_cyc`, `clk_settle_cyc` (Table 6-2) |
+| `cfg_tinit_cyc` | Out | 16 | `tinit_cyc` |
+| `cfg_hs_rx_timeout_cyc`, `cfg_esc_timeout_cyc` | Out | 20 each | `hs_rx_timeout_cyc`, `esc_timeout_cyc` |
+| `cfg_eot_skip_bytes` | Out | 6 | `eot_skip_bytes` |
+| `cfg_lane_map` | Out | `PARA_NUM_LANES` × `PARA_LANE_SEL_W` | `lane_map`: field x, physical lane of logical lane x |
+| `cfg_lane_pol` | Out | `PARA_NUM_LANES` | `lane_pol` |
+| `sts_cl_state` | In | 4 | State of the clock-lane FSM (Table 6-3) |
+| `sts_dl_state` | In | `PARA_NUM_LANES` × 5 | Field x: state of the FSM of data lane x (Table 6-3) |
+| `sts_errsoths_tgl`, `sts_errsotsynchs_tgl`, `sts_erreotsync_tgl` | In | `PARA_NUM_LANES` each | Status toggles of Block No. 4: SoT error, SoT sync error, EoT sync error |
+| `sts_hs_rx_timeout_tgl` | In | `PARA_NUM_LANES` | Status toggle of the HS receive timeout |
+| `sts_erresc_tgl`, `sts_esc_timeout_tgl` | In | `PARA_NUM_LANES` each | Status toggles: escape error, escape timeout |
+| `sts_cl_abort_tgl` | In | 1 | Status toggle: aborted clock-lane request |
+| `phy_core_rst` | In | 1 | `phy_core_rst` of the PPI (asynchronous, active High) |
+| `cl_enable` | In | 1 | `cl_enable` of the PPI |
+| `dl_enable` | In | `PARA_NUM_LANES` | `dl_enable_x` of the PPI |
 
 ---
 
@@ -1078,7 +1108,9 @@ address space is 128 bytes of 32-bit registers (chapter 6).
 
 All registers are 32 bits wide, at offsets from the base address of Block No. 8 that the integration
 assigns. Access: RO read only, RW read and write, RW1C read and write 1 to clear. A bit not listed reads
-0 and ignores writes. Lane fields of lanes at or above `PARA_NUM_LANES` read 0.
+0 and ignores writes. Lane fields of lanes at or above `PARA_NUM_LANES` read 0 and ignore writes, after
+reset too: the reset values of Table 6-1 are those of `PARA_NUM_LANES` = 4. R1 has no field for the
+deskew bypass `deskew_bypass` (R2, §4.10).
 
 **Table 6-1: Register map of Block No. 8**
 
@@ -1111,7 +1143,7 @@ assigns. Access: RO read only, RW read and write, RW1C read and write 1 to clear
 | `CFG_HS_RX_TIMEOUT` | 19:0 | `hs_rx_timeout_cyc` | HS receive timeout, `core_clk` cycles |
 | `CFG_ESC_TIMEOUT` | 19:0 | `esc_timeout_cyc` | Escape mode timeout, `core_clk` cycles |
 | `CFG_EOT_SKIP` | 5:0 | `eot_skip_bytes` | Newest delay-line entries discarded before the last-transition search |
-| `CFG_LANE` | 7:0 | `lane_map` | Bits 2x+1 to 2x: physical lane of logical lane x; reset: each logical lane on the physical lane of the same number |
+| `CFG_LANE` | 7:0 | `lane_map` | Bits 2x+1 to 2x: physical lane of logical lane x. Each field keeps its low log2(`PARA_NUM_LANES`) bits (2 at 4 lanes, 1 at 2 lanes, none at 1 lane); the other bits read 0. Reset: each logical lane on the physical lane of the same number (0xE4 at 4 lanes, 0x04 at 2, 0x00 at 1) |
 | `CFG_LANE` | 11:8 | `lane_pol` | Bit x: P/N polarity of physical lane x inverted |
 | `STS_STATE` | 3:0 | `cl_state` | State of the clock-lane FSM (Table 6-3) |
 | `STS_STATE` | 5x+12 to 5x+8 | `dl_state_x` | State of the FSM of data lane x (Table 6-3) |
@@ -1122,6 +1154,13 @@ assigns. Access: RO read only, RW read and write, RW1C read and write 1 to clear
 | `STS_STICKY` | 19:16 | `erresc` | Bit x: escape error |
 | `STS_STICKY` | 23:20 | `esc_timeout` | Bit x: escape timeout |
 | `STS_STICKY` | 24 | `cl_abort` | Aborted clock-lane request |
+| `CNT_ERRSOTHS` | 8x+7 to 8x | `cnt_x` | SoT error counter of lane x: its low `PARA_CNT_WIDTH` bits count and saturate, the other bits read 0 |
+| `CNT_ERRSOTSYNCHS` | 8x+7 to 8x | `cnt_x` | SoT sync error counter of lane x, as above |
+| `CNT_ERREOTSYNC` | 8x+7 to 8x | `cnt_x` | EoT sync error counter of lane x, as above |
+| `CNT_HS_RX_TIMEOUT` | 8x+7 to 8x | `cnt_x` | HS receive timeout counter of lane x, as above |
+| `CNT_ERRESC` | 8x+7 to 8x | `cnt_x` | Escape error counter of lane x, as above |
+| `CNT_ESC_TIMEOUT` | 8x+7 to 8x | `cnt_x` | Escape timeout counter of lane x, as above |
+| `CNT_CL_ABORT` | 7:0 | `cnt` | Aborted clock-lane request counter, as above |
 
 **Table 6-3: Codes of the lane FSM states in `STS_STATE`**
 

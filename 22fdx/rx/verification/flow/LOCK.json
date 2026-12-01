@@ -55,9 +55,14 @@
     },
     "inspect_rtl.py": {
       "source": "{kit}/sim/flow/inspect_rtl.py",
-      "kind": "copy",
-      "sha256": "07f5d6274d9dc11410444ccf7cf35aa3957fa3fd2c04e8c285fde26d28273a2f",
-      "source_sha256": "89b26081991e271a45290e1b73a214b61af0e492ebec183176987cac5e79a526"
+      "kind": "adapted",
+      "reasons": [
+        "no_foreign_instance compares the sets of modules, not the lists of instance statements: a module instantiated once explicitly and once in a generate block of one parent is one entry of the hierarchy, as the check instances reads it; with lists no unit.json passed both checks (cfg_status, 2026-12-01)"
+      ],
+      "sha256": "e65425805fc54bbc8afe38d6af9fbd2ac58fa74149ddf00e4d679c0dc60f6fcb",
+      "source_sha256": "1337ce335ec4e853adc836d31b8deef31c1a93bca6ef762792f498724ba890a0",
+      "diff_sha256": "db893d8eb0e6a4921558f32bf5c09eb31af30e6eadc8b77598b86f0077d6805c",
+      "diff_lines": 5
     },
     "rule_check.py": {
       "source": "{kit}/sim/flow/rule_check.py",
@@ -67,9 +72,14 @@
     },
     "build_report.py": {
       "source": "{kit}/sim/flow/build_report.py",
-      "kind": "copy",
-      "sha256": "6873910a3e7d18d1699158e61fa6bdd8d2264d229864fa7ef5a0beb15296f796",
-      "source_sha256": "51a51e55ece915dc12527a7198cbff5990e73a0590bbd01871e8d9463ea3512c"
+      "kind": "adapted",
+      "reasons": [
+        "an inspection that fails keeps the requirement from sign-off also when tests cover it; the source counted the inspection only for a requirement without tests (cfg_status REQ-395, 2026-12-01)"
+      ],
+      "sha256": "04de00e67f8ac8263a1a00432b73d11013bde222850a7383d3c07c18b35ba12f",
+      "source_sha256": "51a51e55ece915dc12527a7198cbff5990e73a0590bbd01871e8d9463ea3512c",
+      "diff_sha256": "5b884c17ffdad5f5bb15bc22e81422a7c482686048fcfb7135524278bb200ab3",
+      "diff_lines": 3
     },
     "gate5_dashboard.py": {
       "source": "{kit}/sim/flow/gate5_dashboard.py",
@@ -92,7 +102,7 @@
     },
     "lock.py": {
       "kind": "new",
-      "sha256": "1c562a5ff3702a007eba002a983eb14cae6af738ad097c36ea5a01d563457f2d"
+      "sha256": "90232e8a7c9dd619d4abc1b1423df829be636fc696fb3b5c3c54f5c50157326d"
     },
     "flow_spec.py": {
       "source": "{kit}/gen/ftel_{name}_flow_spec.py",
@@ -102,12 +112,13 @@
         "the layout is read from each HAS (table of blocks of chapter 2, Appendix A, chapter 9, columns Parameter and Name, the list of references, the id families of doc_kit.yaml) instead of the table numbers of the source",
         "pin tables in the forms of these HAS (Signal or Port, Dir, Width; In, Out, Inout); widths with parameters, N each and packed arrays, kept as written; a pin with its direction prefix keeps its name; a reset pin is no port",
         "the rules of the link tables come from has.links_section; block keys No. n read as n; no table of another subsystem",
-        "--index over both HAS and a selftest with planted faults; compare() shared by --check and the selftest"
+        "--index over both HAS and a selftest with planted faults; compare() shared by --check and the selftest",
+        "P4 (2026-11-28): docstring names the manifest keys reuse and given read by make_root.py; has.pin_prefix gives the ports of a pin table their protocol tag (PRT-01 of the RTL design rules); nested(): a chapter (level 2) copied into a Part goes one level down; two selftest cases"
       ],
-      "sha256": "0965af5e53c57a859fd7f677fa496f5c8bf654e890f7c703364e46389bb145a8",
+      "sha256": "b245310ee1539712523824ff540f5a5bc9ac4fa85c3ab06104ead7fd3a4c22d5",
       "source_sha256": "ea4e279c0b14eada830d888b8b7b31c56172e4870edd771587fb34f63f541cff",
-      "diff_sha256": "e20a2e5e073d3c40f974c9865136e3d80c5e1a333df36d384e93c993b6135cd8",
-      "diff_lines": 506
+      "diff_sha256": "c40ed7251d1388a7f0f9b919404fdd6eb9b83b9f39057a954d898c606699cf0c",
+      "diff_lines": 522
     },
     "flow_import.py": {
       "source": "{kit}/gen/ftel_{name}_import.py",
@@ -119,12 +130,14 @@
         "no synthesis branch table and no model tables of the source (no memory macro, no model in this IP)",
         "the private scan uses the patterns of verification/token_scan.py (case-insensitive, with the .env values)",
         "errors raise Stop, so that the selftest and make_root.py call the functions in process; a selftest with planted faults",
-        "a full import refuses, and writes nothing, while verification/<unit>/ holds files it does not write (the work in progress of an earlier --sources-only import): it lists them for git rm and never deletes; not_written() shared with --check; two planted cases in the selftest"
+        "a full import refuses, and writes nothing, while verification/<unit>/ holds files it does not write (the work in progress of an earlier --sources-only import): it lists them for git rm and never deletes; not_written() shared with --check; two planted cases in the selftest",
+        "P4 (2026-11-28): generated files (GIVEN) are taken from src/reuse/, compared with a fresh generation of csr_gen.py, copied byte for byte into digital/logical/ and listed first in filelist_<unit>.f, their sha256 under given in the record; three planted cases",
+        "S4 of P4 (2026-12-01): rewrite() removes a suffix \" (user)\" after the Author (RULE_DELTA RD-11); --rules runs rule_check.py of the flow on the imported RTL, generated files aside, in place of check_rtl_rules.py of the IP, which skips imported files (rtl_rule.md 1.8); imported() shared by --rules and --rewrite; two planted cases"
       ],
-      "sha256": "36673aa00e0eed9904dc72ea97603d6727a7e7b1b02f32c1177139f806370a0f",
+      "sha256": "b709ca77d30d2e033e4658d4f70d002b8c799e0fa4b75048f6a78805a4131c06",
       "source_sha256": "ab71b97ab2f9a990cb75bf62860d2f403ceadd491ea43c6960a434cb3a716092",
-      "diff_sha256": "6c2503d5050aa163194af80459cab75e1ab87f7823b24b06d8cfe8db8b538f4b",
-      "diff_lines": 394
+      "diff_sha256": "12d66b90cfff34e275dc093e5f88d02d4eef5bad8e29cf734856757e2292a7a3",
+      "diff_lines": 510
     },
     "make_root.py": {
       "source": "{kit}/sim/flow/make_root.py",
@@ -134,12 +147,13 @@
         "restore from the target of the record and verification/<unit>/; the cells of the IP into src/reuse/ and the generated files into src/rtl/, read-only, from digital/logical/, each cell checked against the sha256 of the record",
         "the specification by flow_spec.build in process; no model tables and no vectors step",
         "flow_env.sh exports DPHY_RX_ROOT and DPHY_RX_PATH; FTEL_RTL_FLOW, FTEL_RTL_WORK and FTEL_PYTHON also read from verification/.env",
-        "errors raise Stop; build_root() callable in process; a selftest on a scratch repository and a scratch flow checkout"
+        "errors raise Stop; build_root() callable in process; a selftest on a scratch repository and a scratch flow checkout",
+        "P4 (2026-11-28): cells of the IP and generated files of a new unit named by the manifest keys reuse and given; generated files given read-only into src/reuse/ (fresh generation, or digital/logical/ checked against the record); four planted cases"
       ],
-      "sha256": "29e37245082d813e652287014b8a405eb7b1d6b85d270dd736f1ef3a1c27a2a0",
+      "sha256": "63565591673e9ac984c49655ff8415515d5b3ebc96b2ae79ddc36c6c2f989251",
       "source_sha256": "3f31fff9971b2f752e57c171f7367c135a9cbfa672d808f6d5d60c6c36c76a77",
-      "diff_sha256": "af4d0f30b532f46b85f7ca16be693eb22ddb381640ec89fbbba3a57079e6a9a5",
-      "diff_lines": 351
+      "diff_sha256": "5b288ed00efd624899480ce60bafa932bc197610342ca9ef9fa3868e889592cf",
+      "diff_lines": 412
     },
     "csr_gen.py": {
       "source": "{kit}/gen/ftel_{name}_csr_gen.py",
@@ -150,28 +164,37 @@
         "the workbook and the run of the generator kept from the source: version 3.4 pinned by sha256, FTEL_CSR_GEN and FTEL_PYTHON from verification/.env; output in verification/work/csr/ only, the register file enters digital/logical/ with the import of Block No. 8",
         "checks of the output against the map: ports and widths, offsets, PARA_ASYNCHRONOUS 0, the synchronizer m_ftel_dphy_rx_csr_sync, hardware first in every W1C field, no word of the generator after the header of this repository",
         "a selftest with planted faults in the map, in the HAS and in the generated file",
-        "the two files of the generator are found by their pinned sha256 in the folder of FTEL_CSR_GEN, so that their names (private tokens) are not in this repository; a planted case refuses a changed generator"
+        "the two files of the generator are found by their pinned sha256 in the folder of FTEL_CSR_GEN, so that their names (private tokens) are not in this repository; a planted case refuses a changed generator",
+        "P4 (2026-11-28): per_bit W1C fields (one field per lane flag, so the hardware priority is per flag), the Register Event Sideband setting and its four ports in the check, lanes_of naming the counter field, Table 6-2 rows of the form 8x+7 to 8x, three planted cases"
       ],
-      "sha256": "9c0ded7d0d3f4e8c5e794899bd785e73414034d532a0a2787c745ac68981e518",
+      "sha256": "a6e2128836d7bab7c95da69b3c58dab7f723b6776fbb810d058422c14c8e2a56",
       "source_sha256": "986207c32510dd299582333ca06df5cb4ba62bb8dbecd1105fd312de81cf7a39",
-      "diff_sha256": "26e7c0039d0256bb3671756c2d59c3498360a5c29562cc4bc15dfa701271cea0",
-      "diff_lines": 543
+      "diff_sha256": "5e5c81dd27ed6b19dabda80ec36ba3f6870d6f17281d37673e9f74f25ee456e3",
+      "diff_lines": 563
     },
     "probe/csr_probe.py": {
       "kind": "new",
-      "sha256": "b3eb5420e86deb91e03a2b4619ff0fb8898ac37cf39a517f391d2bb39b89552f"
+      "sha256": "0bc60d061633f96d806e17868956eb3896178d94b67f3d6c184668c2183dd977"
     },
     "RUNBOOK.md": {
       "kind": "new",
-      "sha256": "8274c4eafb17fae0ffaf4cd20e8df7b5dc6983b2fd85a6d11e1c4a267b7b19cd"
+      "sha256": "30e42e82ac9cbd29f7f7a3825e241964b6c2e86446e24cf94d1ca1b7f9b99810"
     },
     "RULE_DELTA.md": {
       "kind": "new",
-      "sha256": "0157cbd10425e795757650dbd422ae54bba175bbe949ef9c1a8043821e99e0a2"
+      "sha256": "38314842c89018a34d0917246bbf1fd0e5793428affb4cbdf60951b0e792d652"
     },
     "RTL_PROMPT.md": {
       "kind": "new",
-      "sha256": "a53a168833b0334cbb60b645590934fa57df1ddbc99d736a18f5c576189036ef"
+      "sha256": "2116d812b8c6c8fa09a7177612bf03b3c9dac496ce164d54b6b7f53920d909ff"
+    },
+    "unit_regress.py": {
+      "kind": "new",
+      "sha256": "737c532e7d68f6a6fb0f99e047d990deb64fdbf2bc995dd716279d4524f533c5"
+    },
+    "probe/fatal_read.sh": {
+      "kind": "new",
+      "sha256": "43d32432a4d20ca4d2fd89d3a047a8acedb3c2a6bc472df3e4c0de0983bbdde0"
     }
   },
   "source_commit": "7b85b0725497a2defbfdd62261f16b8a02b76e00"

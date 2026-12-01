@@ -1,0 +1,65 @@
+{
+  "note": "Equivalent mutants of the mutation run at the primary configuration (4, 8), analysed in Phase 5 on 2026-12-01 by the session that runs the flow (it reads the RTL; the bench branch does not). Reviewed by the HW owner at Gate 5. Evidence: work/gate5_evidence.md, item E1.",
+  "mutants": [
+    {
+      "id": 23,
+      "file": "m_ftel_dphy_rx_cfg_status_clr.sv",
+      "line": 70,
+      "original": "reg_lane_en <= '0;",
+      "mutated": "reg_lane_en <= '1;",
+      "class": "a value reloaded before it is read",
+      "reason": "reg_lane_en is reset by the core clear, and the synchronizers that load it are reset by the same clear, so it is loaded with 0 on the first pclk edge after the clear ends; its reset value reaches only the AND that drives the reset synchronizer of the lane clear, which needs that input High on two edges in a row to release, so the reset value never shows at a port",
+      "evidence": "survives at (4, 8), at (4, 8) with -xprop=tmerge (work/mut_xprop_4_8), at (2, 3) and at (1, 1)"
+    },
+    {
+      "id": 24,
+      "file": "m_ftel_dphy_rx_cfg_status_clr.sv",
+      "line": 70,
+      "original": "reg_lane_en <= '0;",
+      "mutated": "reg_lane_en <= reg_lane_en;",
+      "class": "a value reloaded before it is read",
+      "reason": "reg_lane_en is reset by the core clear, and the synchronizers that load it are reset by the same clear, so it is loaded with 0 on the first pclk edge after the clear ends; its reset value reaches only the AND that drives the reset synchronizer of the lane clear, which needs that input High on two edges in a row to release, so the reset value never shows at a port",
+      "evidence": "survives at (4, 8), at (4, 8) with -xprop=tmerge (work/mut_xprop_4_8), at (2, 3) and at (1, 1)"
+    },
+    {
+      "id": 33,
+      "file": "m_ftel_dphy_rx_cfg_status.sv",
+      "line": 187,
+      "original": "w_dl_state[gen_lane_idx] = '0;",
+      "mutated": "w_dl_state[gen_lane_idx] = '1;",
+      "class": "a condition never reached",
+      "reason": "the generate branch gen_lane_off exists only for a lane at or above PARA_NUM_LANES; at the primary configuration (4, 8) it is not elaborated, so no stimulus reaches it",
+      "evidence": "killed by tc_013 at (2, 3) and at (1, 1): make mutation JOBS=4 VCS=\"... +define+CFS_NUM_LANES=n +define+CFS_CNT_WIDTH=w\" WORK=work/cfg_n_w (work/cfg_2_3/mutation/results.json, work/cfg_1_1/mutation/results.json)"
+    },
+    {
+      "id": 34,
+      "file": "m_ftel_dphy_rx_cfg_status.sv",
+      "line": 189,
+      "original": "w_lane_rd_keep[LPARA_POL_LSB+gen_lane_idx] = 1'b0;",
+      "mutated": "w_lane_rd_keep[LPARA_POL_LSB+gen_lane_idx] = 1'b1;",
+      "class": "a condition never reached",
+      "reason": "the generate branch gen_lane_off exists only for a lane at or above PARA_NUM_LANES; at the primary configuration (4, 8) it is not elaborated, so no stimulus reaches it",
+      "evidence": "killed by tc_013 at (2, 3) and at (1, 1): make mutation JOBS=4 VCS=\"... +define+CFS_NUM_LANES=n +define+CFS_CNT_WIDTH=w\" WORK=work/cfg_n_w (work/cfg_2_3/mutation/results.json, work/cfg_1_1/mutation/results.json)"
+    },
+    {
+      "id": 35,
+      "file": "m_ftel_dphy_rx_cfg_status.sv",
+      "line": 388,
+      "original": "w_flag_set[LPARA_FLAG_IDX] = 1'b0;",
+      "mutated": "w_flag_set[LPARA_FLAG_IDX] = 1'b1;",
+      "class": "a condition never reached",
+      "reason": "the generate branch gen_lane_off exists only for a lane at or above PARA_NUM_LANES; at the primary configuration (4, 8) it is not elaborated, so no stimulus reaches it",
+      "evidence": "killed by tc_013 at (2, 3) and at (1, 1): make mutation JOBS=4 VCS=\"... +define+CFS_NUM_LANES=n +define+CFS_CNT_WIDTH=w\" WORK=work/cfg_n_w (work/cfg_2_3/mutation/results.json, work/cfg_1_1/mutation/results.json)"
+    },
+    {
+      "id": 36,
+      "file": "m_ftel_dphy_rx_cfg_status.sv",
+      "line": 389,
+      "original": "w_cnt_field[LPARA_FLAG_IDX] = '0;",
+      "mutated": "w_cnt_field[LPARA_FLAG_IDX] = '1;",
+      "class": "a condition never reached",
+      "reason": "the generate branch gen_lane_off exists only for a lane at or above PARA_NUM_LANES; at the primary configuration (4, 8) it is not elaborated, so no stimulus reaches it",
+      "evidence": "killed by tc_013 at (2, 3) and at (1, 1): make mutation JOBS=4 VCS=\"... +define+CFS_NUM_LANES=n +define+CFS_CNT_WIDTH=w\" WORK=work/cfg_n_w (work/cfg_2_3/mutation/results.json, work/cfg_1_1/mutation/results.json)"
+    }
+  ]
+}

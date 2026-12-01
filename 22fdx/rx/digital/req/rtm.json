@@ -1,18 +1,23 @@
 {
  "ip": "ftel_dphy_rx",
  "generated_by": "flow_check.py --phase P3a",
- "spec_sha256": "4d6c351a0e0bd8b55219a70918bfa29d687da4ffbddd4c5685dde10386289a74",
- "structured_spec_sha256": "c2e4c5abfb08b4595346322f503e0a41bd3155bc5a21fac6032d86465fb05069",
+ "spec_sha256": "d2ddb641e02c9a0a0419145afedfed266b1062b8ddf96351b0f0b2e249cca14c",
+ "structured_spec_sha256": "9a267c0cd5f85a2acc0f1d2f048256e5fb11763b530c1e61fb5e6014f68d916f",
  "rtl": {
-  "logical/ftel_dphy_rx_config_pkg.sv": "2223fe73997fad9bd3e4c936f29c1b80b88617226fae2de0fbde8d1231d3b022",
+  "logical/ftel_dphy_rx_config_pkg.sv": "47db4b2642fa1f80ab641415eff82f214b81adebad5ca7cf34ecf43da475435a",
   "logical/ftel_dphy_rx_pkg.sv": "5a04754e2101c5be228fb78823410a16ea20d2b5bcaaf32e6f2adf7609b8100e",
   "logical/m_ftel_dphy_rx.sv": "248d1cc79ae612b63f1822bd505c12c76ad5e3d3e5060de50dee12f7605dd8a5",
   "logical/m_ftel_dphy_rx_afe_adapter.sv": "8948341f4ebeffc2aa940b3067d70971a3d9fcd763076357a03c96cfa4dd5dce",
   "logical/m_ftel_dphy_rx_byte_clk.sv": "8033d9bd8564d1695678231549b8b8b58119cee752805b2adfd11de2ba497500",
+  "logical/m_ftel_dphy_rx_cfg_status.sv": "38031a0142029b6d41d6d7c8fc9ebe6e45a48b3e76d4069a0c971407d6ed844f",
+  "logical/m_ftel_dphy_rx_cfg_status_clr.sv": "e85cf8db750a617a6a8f0382d648f4e845be89cc952d6296b6527470e91e229e",
+  "logical/m_ftel_dphy_rx_cfg_status_evt.sv": "c69509e939f06e5aa13eb053d7f9d4977a2cca6a70bf4441b3d75f1ed7fe8a3c",
   "logical/m_ftel_dphy_rx_cg.sv": "7b85bfd5e7e097ba8b843a0a614243d811b8cde1de6c9a50ef4d90776996a7dd",
   "logical/m_ftel_dphy_rx_cl_ctrl.sv": "31dec311965cd3a88da1a1ba4ff975f904ab3c40292fbce76dabbb938d75d2da",
   "logical/m_ftel_dphy_rx_clk_act.sv": "a12386f8f3956c1e2cecd3069a2ea1a9ae7d17422e96f936ae62a0c2eccacbb5",
   "logical/m_ftel_dphy_rx_clk_inv.sv": "23a282fc45b4493a07bb45178d9075eba0d3901130aad056ccb9cac23a7673ed",
+  "logical/m_ftel_dphy_rx_csr.sv": "80ec4a70cd1d3fe561959d1cff5f48ddd295a6fd6304d20d001d39be8ac60abb",
+  "logical/m_ftel_dphy_rx_csr_sync.sv": "778aef50f0c2e541fd3ecef9e9558f72481e85956b9a358a2bd8f16cf6c1cb0e",
   "logical/m_ftel_dphy_rx_dl_ctrl.sv": "a61bcf79757e52b6b6596c2e4785ef7451934861c3b413bfb75ed16eb89487c1",
   "logical/m_ftel_dphy_rx_eot.sv": "8cd19fa62961fec02967974ab9081fc076a59d7b751736f39b364c2810ac647f",
   "logical/m_ftel_dphy_rx_esc_decoder.sv": "c92a6977f1aa32adb27b58d77409468394d0c2ac2f05fba4c71c424051a024e2",
@@ -449,8 +454,12 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -465,7 +474,8 @@
    "rtl_traced": true,
    "rtl_files": [
     "logical/ftel_dphy_rx_config_pkg.sv",
-    "logical/m_ftel_dphy_rx.sv"
+    "logical/m_ftel_dphy_rx.sv",
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
    ],
    "provisional": false,
    "open_item_ref": [],
@@ -818,10 +828,12 @@
    "block": "all",
    "category": "clocking",
    "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "the toggle synchronizers and edge detectors of the status events are in Block No. 8; this RTL exports the source toggles only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "in_rtl_scope": true,
+   "excluded_reason": null,
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -831,10 +843,12 @@
    "block": "all",
    "category": "clocking",
    "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "Block No. 8 reads the lane FSM states; this RTL exports the states only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "in_rtl_scope": true,
+   "excluded_reason": null,
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -897,6 +911,8 @@
    "rtl_traced": true,
    "rtl_files": [
     "logical/m_ftel_dphy_rx_afe_adapter.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv",
     "logical/m_ftel_dphy_rx_sync.sv",
     "logical/m_ftel_dphy_rx_timing_init.sv"
    ],
@@ -913,6 +929,7 @@
    "excluded_reason": null,
    "rtl_traced": true,
    "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv",
     "logical/m_ftel_dphy_rx_tsync.sv"
    ],
    "provisional": false,
@@ -3172,8 +3189,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -3198,8 +3217,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -3211,8 +3232,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -3224,8 +3247,11 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -3237,8 +3263,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5865,7 +5893,9 @@
    "excluded_reason": "block No.8 is not in this RTL",
    "rtl_traced": true,
    "rtl_files": [
-    "logical/ftel_dphy_rx_config_pkg.sv"
+    "logical/ftel_dphy_rx_config_pkg.sv",
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
    ],
    "provisional": false,
    "open_item_ref": [],
@@ -5876,10 +5906,13 @@
    "block": "all",
    "category": "clocking",
    "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "the clear of the destination halves is in Block No. 8; this RTL exports phy_core_rst, cl_enable and dl_enable_x only (Block No. 8 pending its flow import, 22fdx/rx/verification/PLAN_VERIF_FLOW.md P4)",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "in_rtl_scope": true,
+   "excluded_reason": null,
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5891,8 +5924,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5904,8 +5939,11 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5917,8 +5955,11 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5930,8 +5971,12 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5943,8 +5988,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5956,8 +6003,11 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5969,8 +6019,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5982,8 +6034,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -5995,34 +6049,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
-   "provisional": false,
-   "open_item_ref": [],
-   "open_tags": []
-  },
-  {
-   "req_id": "REQ-404",
-   "block": "No.8",
-   "category": "interface",
-   "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
-   "provisional": false,
-   "open_item_ref": [],
-   "open_tags": []
-  },
-  {
-   "req_id": "REQ-405",
-   "block": "No.8",
-   "category": "interface",
-   "release": "both",
-   "in_rtl_scope": false,
-   "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6034,8 +6064,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6047,8 +6079,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6060,8 +6094,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6073,8 +6109,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6086,8 +6124,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6099,8 +6139,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6112,8 +6154,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6125,8 +6169,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6138,8 +6184,10 @@
    "release": "both",
    "in_rtl_scope": false,
    "excluded_reason": "block No.8 is not in this RTL",
-   "rtl_traced": false,
-   "rtl_files": [],
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
    "provisional": false,
    "open_item_ref": [],
    "open_tags": []
@@ -6197,14 +6245,361 @@
     "ADR-001"
    ],
    "open_tags": []
+  },
+  {
+   "req_id": "REQ-419",
+   "block": "No.8",
+   "category": "parameter",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-420",
+   "block": "No.8",
+   "category": "constraint",
+   "release": "R1",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-421",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-422",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-423",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-424",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-425",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-426",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-427",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-428",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-429",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-430",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-431",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-432",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-433",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-434",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-435",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-436",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-437",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-438",
+   "block": "No.8",
+   "category": "interface",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-439",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-440",
+   "block": "No.8",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-441",
+   "block": "No.8",
+   "category": "reset",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "block No.8 is not in this RTL",
+   "rtl_traced": true,
+   "rtl_files": [
+    "logical/m_ftel_dphy_rx_cfg_status_clr.sv",
+    "logical/m_ftel_dphy_rx_cfg_status_evt.sv"
+   ],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
   }
  ],
  "summary": {
-  "rtl_files": 22,
-  "in_scope": 303,
-  "in_scope_traced": 303,
+  "rtl_files": 27,
+  "in_scope": 306,
+  "in_scope_traced": 306,
   "provisional_in_scope": 45,
-  "traced_total": 308,
+  "traced_total": 356,
   "open_tags": 29
  }
 }

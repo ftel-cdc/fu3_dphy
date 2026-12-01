@@ -121,8 +121,9 @@ def main():
         ins = inspect.get(rid)
         if not tcs and ins:                  # requirements checked by inspection (contract disposition)
             sim_ok = ins["pass"]
+        # an inspection that fails keeps the requirement from sign-off, also when tests cover it
         eligible = (bool(r["source_section"]) and c["status"] == "reviewed" and (bool(props) or bool(tcs) or bool(ins))
-                    and sim_ok and (score == "N/A" or score >= thr))
+                    and sim_ok and (not ins or ins["pass"]) and (score == "N/A" or score >= thr))
         row = {"req_id": rid, "text": r["text"], "category": r["category"], "feature_id": r["feature_id"],
                "spec_traced": True, "standard_traced": True, "oracle_reviewed": c["status"] == "reviewed",
                "source_refs": c["sources"], "sva_traced": bool(props), "sva_assertions": props,
