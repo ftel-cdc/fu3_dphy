@@ -33,7 +33,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_eot
   import ftel_dphy_rx_pkg::*;
   import ftel_dphy_rx_config_pkg::*;
@@ -218,4 +217,3 @@ module m_fpt_dphy_rx_eot
   // REQ-387
   assign o_line_busy = (|reg_active) || (|reg_skewcal);
 endmodule
-`default_nettype wire

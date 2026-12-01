@@ -28,7 +28,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_tsync (
   input  logic i_src_clk,
   input  logic i_src_rst_n,
@@ -75,4 +74,3 @@ module m_fpt_dphy_rx_tsync (
   // REQ-060
   assign o_pulse = w_tgl_sync ^ reg_dst_tgl;
 endmodule
-`default_nettype wire

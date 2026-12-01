@@ -28,9 +28,8 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
-// The inputs are "input var": with `default_nettype none, Vivado synthesis and XSIM without --relax reject an
-// input port that has a data type and no net type ("input logic").
+// The inputs are "input var", so that the file reads in Vivado synthesis and XSIM whatever default net type a
+// file read before it leaves in force.
 module m_fpt_ppi_act_gate #(
   parameter int PARA_NUM_LANES = 4
 ) (
@@ -77,4 +76,3 @@ module m_fpt_ppi_act_gate #(
     end
   end
 endmodule
-`default_nettype wire

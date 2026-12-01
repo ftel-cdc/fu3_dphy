@@ -29,7 +29,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_cg (
   input  logic i_clk,
   input  logic i_en,
@@ -63,4 +62,3 @@ module m_fpt_dphy_rx_cg (
   assign o_clk = i_clk & reg_en_lat;
 `endif
 endmodule
-`default_nettype wire

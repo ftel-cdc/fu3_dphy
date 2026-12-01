@@ -30,7 +30,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_hs_datapath
   import ftel_dphy_rx_pkg::*;
   import ftel_dphy_rx_config_pkg::*;
@@ -206,4 +205,3 @@ module m_fpt_dphy_rx_hs_datapath
   assign o_sts_errsotsynchs_tgl = reg_errsotsynchs_tgl;
   assign o_sts_erreotsync_tgl   = reg_erreotsync_tgl;
 endmodule
-`default_nettype wire

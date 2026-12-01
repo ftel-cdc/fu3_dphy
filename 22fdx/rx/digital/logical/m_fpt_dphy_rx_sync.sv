@@ -29,7 +29,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_sync #(
   parameter int PARA_LEVELS = 2
 ) (
@@ -59,4 +58,3 @@ module m_fpt_dphy_rx_sync #(
   end
 `endif
 endmodule
-`default_nettype wire

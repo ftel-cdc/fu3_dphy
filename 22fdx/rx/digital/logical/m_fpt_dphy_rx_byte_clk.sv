@@ -30,7 +30,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_byte_clk
   import ftel_dphy_rx_pkg::*;
 #(
@@ -159,4 +158,3 @@ module m_fpt_dphy_rx_byte_clk
   assign o_load      = reg_load;
   assign o_load_fall = reg_load_fall;
 endmodule
-`default_nettype wire

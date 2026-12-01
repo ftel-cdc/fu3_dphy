@@ -33,7 +33,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_timing_init
   import ftel_dphy_rx_pkg::*;
   import ftel_dphy_rx_config_pkg::*;
@@ -332,4 +331,3 @@ module m_fpt_dphy_rx_timing_init
   assign o_cfg_clk_settle_cyc = i_cfg_timing.clk_settle_cyc;
   assign o_cfg_eot_skip_bytes = i_cfg_timing.eot_skip_bytes;
 endmodule
-`default_nettype wire

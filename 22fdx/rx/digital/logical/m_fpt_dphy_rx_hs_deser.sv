@@ -29,7 +29,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_hs_deser #(
   parameter int PARA_DESER_RATIO = 8
 ) (
@@ -90,4 +89,3 @@ module m_fpt_dphy_rx_hs_deser #(
     assign o_word[C_EDGES*k + 1] = reg_half_fall[k];
   end
 endmodule
-`default_nettype wire

@@ -30,7 +30,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_clk_inv (
   input  logic i_in,
   output logic o_out
@@ -50,4 +49,3 @@ module m_fpt_dphy_rx_clk_inv (
   assign o_out = ~i_in;
 `endif
 endmodule
-`default_nettype wire

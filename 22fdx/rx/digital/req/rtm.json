@@ -4,28 +4,28 @@
  "spec_sha256": "27256440269efa5dc71000e63c996695c9a73a081bf061f499f12dd21a130489",
  "structured_spec_sha256": "d6580aad9c7d9cdac97dde0811a004872be9750c2b2fcfe8a09a1b426f6bc961",
  "rtl": {
-  "logical/ftel_dphy_rx_config_pkg.sv": "6bd5c09653685dce8ca6afe1a837c3867ad4e77fc66435bde1b1940a4343a428",
-  "logical/ftel_dphy_rx_pkg.sv": "f728a8def80c92f27a5cfcd7b38ee2c0438f3b69f6d2de1c3f30fc1fe51599de",
-  "logical/m_fpt_dphy_rx.sv": "57924ce45bca911bc6b21d40d56f5c204c87c9f2a1d82040be2f940669411934",
-  "logical/m_fpt_dphy_rx_afe_adapter.sv": "b31a87a74a5b52908928a81e96830da7d74bc99e6e9ccb68dbab8693da1c8d94",
-  "logical/m_fpt_dphy_rx_byte_clk.sv": "9b3f5e09178794f4762c23efaa41b3147712c5e8e373c9a53b2fa6f4cb84c8d3",
-  "logical/m_fpt_dphy_rx_cg.sv": "bf5764c34cee6f3d77299aacbb9fcba3d34472e3c005b225fc6c5a81f5dea4c2",
-  "logical/m_fpt_dphy_rx_cl_ctrl.sv": "89a23cbea019b4527966d11ebd38921328f6302f9f0295fc879d05f890a36adf",
-  "logical/m_fpt_dphy_rx_clk_act.sv": "04a4e41c42bbe185088de7af9fdfe8a7750798e555b1894d8cb21f730d44c5c6",
-  "logical/m_fpt_dphy_rx_clk_inv.sv": "48cd8070194b5b43153086b2c19f58dd69c30d6c47edf5de90dbf033c717bf96",
-  "logical/m_fpt_dphy_rx_dl_ctrl.sv": "cb4001a52991875ec617964c9bcbe2461bc21b104238c17d94794e29cd0ad1ec",
-  "logical/m_fpt_dphy_rx_eot.sv": "8333af954396f6baa8d70b7f23a87a7a38cdb917b451871abef522cc1c315259",
-  "logical/m_fpt_dphy_rx_esc_decoder.sv": "c40875756c59e0d10099d34cf65d5f6549d5b6e1f886f0f8d201b1aec7ababf8",
-  "logical/m_fpt_dphy_rx_hs_datapath.sv": "0e1f9f71094739254cadc250709acf8b9cff7b6554aa839728c90ec95ef6a687",
-  "logical/m_fpt_dphy_rx_hs_deser.sv": "6d41280248dfb8e877df3fb13ef1b27a9c31a7f0ed313c5ddeaa2c228cbca276",
-  "logical/m_fpt_dphy_rx_lp_filter.sv": "e0d24828701d566ec2d0a35ff98c2466de0a8db7d6cc9e7b00a55211fe3a7564",
-  "logical/m_fpt_dphy_rx_ppi_out.sv": "ed1cdce80d6ec9687fe13d1a9ea66bca51d80780f62f93122b9a17ecd1fbb089",
-  "logical/m_fpt_dphy_rx_rst_sync.sv": "074626cb3514eba3d85864b93cdd5fe6fa9df7883a84f6de2fb21444a53465e7",
-  "logical/m_fpt_dphy_rx_sync.sv": "108e26bbc6de5d404a5603af2c0191164b483a106d6d5aaad9bb66ac0f5fb46f",
-  "logical/m_fpt_dphy_rx_sync_search.sv": "190d4c8eefb54c693069adec6b3a6e87dce8d50db85844939f8f6e2c350ab0cc",
-  "logical/m_fpt_dphy_rx_timing_init.sv": "774c8123855e2d44cb294768f3ce6018a9bb204184b5c6ddebcd6c60f0f6b6ba",
-  "logical/m_fpt_dphy_rx_tsync.sv": "6e83b9a5a0ecf9f17a0c85a614efcdad71b69e85c1bd33c3374f4b8097e601b8",
-  "logical/m_fpt_dphy_rx_wrap.sv": "3dbe02c8a0262abe7efb6764500aa05753e1319c44548b27f767ec8ddfe32a03"
+  "logical/ftel_dphy_rx_config_pkg.sv": "10a8851bbeb2bb9fbec5dfaf988fae3ceaa297e34f5a9bb9cee0a131914bc1d5",
+  "logical/ftel_dphy_rx_pkg.sv": "5a04754e2101c5be228fb78823410a16ea20d2b5bcaaf32e6f2adf7609b8100e",
+  "logical/m_fpt_dphy_rx.sv": "d997e8ba4f8d9feef45f847432d26d2ea25553d8bf740340a4e45d5f90b67053",
+  "logical/m_fpt_dphy_rx_afe_adapter.sv": "d4ef5d9b9123d68743670442c6d90b70ecc9e268265f957a6029efc9e894d80a",
+  "logical/m_fpt_dphy_rx_byte_clk.sv": "71d746d57d2500296db5b09407c5cafa4bec6e2c83863a130acb56a135063394",
+  "logical/m_fpt_dphy_rx_cg.sv": "8bd736b66710bf16cb9f5136997072c96a838995b85bfeb3a24257dffe045552",
+  "logical/m_fpt_dphy_rx_cl_ctrl.sv": "da541680d322e27ebb651de1e757785def7dcba1ca0f9c9a2f3c51a155614331",
+  "logical/m_fpt_dphy_rx_clk_act.sv": "3df0c57bafadb35b1c0a331136ef89ba01ae4d17488ddd85f66e56a9610ce8b3",
+  "logical/m_fpt_dphy_rx_clk_inv.sv": "d885835c5808484f164f3686c0cdae006dd797b9386c67734c96a7c9241e5ab0",
+  "logical/m_fpt_dphy_rx_dl_ctrl.sv": "a5403086ba47170069ec56843318787e2f2da33088f40482c0e15b6fcd78efa7",
+  "logical/m_fpt_dphy_rx_eot.sv": "49f7eb9b99a7c3961dc84b91133f1a4fb33b67b1c7736ff764a48d6366101e82",
+  "logical/m_fpt_dphy_rx_esc_decoder.sv": "ef4fabef1bfc322749ad93e2a14174981d8e257836b4cfdbfe687f0d5c548942",
+  "logical/m_fpt_dphy_rx_hs_datapath.sv": "21522024be5f7790421695255a9e1f36e4debaf8b2ab8b230775e528a3eaa0ce",
+  "logical/m_fpt_dphy_rx_hs_deser.sv": "939e2fdb296dcd1296af7267b253d858522626c4a75c320a432196ac2c9c1e6a",
+  "logical/m_fpt_dphy_rx_lp_filter.sv": "b172ce2f35cadadcd606b91b1eba0c181ccc4ddc4cc4d2b26f3a83135eb80316",
+  "logical/m_fpt_dphy_rx_ppi_out.sv": "834bd9b22af1ed46ece02204f0ca4841229d14a082120b793c131e3faca88915",
+  "logical/m_fpt_dphy_rx_rst_sync.sv": "145c080617f4aace55093ea8501d220c58bd8c2a53b670c791a6291ad80fc7a5",
+  "logical/m_fpt_dphy_rx_sync.sv": "20350264b857cf9f8c3b6d0222ed08872110c5afb8eefc665cd9e7e5d2a78645",
+  "logical/m_fpt_dphy_rx_sync_search.sv": "953fddd465efa594e1248936d4031f1de915aae94fcee98aa9b16e9f278791ab",
+  "logical/m_fpt_dphy_rx_timing_init.sv": "6c4ff27881e9f7f7d3ef5418397bce2d41e84b71501ce704bddd7f3b72abbb90",
+  "logical/m_fpt_dphy_rx_tsync.sv": "d1c6fe1a2912ac99e86a28d9a42cf8e27bf54d6fb7c2a333bd0ec38a535230ef",
+  "logical/m_fpt_dphy_rx_wrap.sv": "924499d07f763a200929d9450472f2e79e32f244074d01c44f604eccda902827"
  },
  "requirements": [
   {
@@ -139,7 +139,7 @@
     "K3"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx.sv:114"
+    "logical/m_fpt_dphy_rx.sv:113"
    ]
   },
   {
@@ -188,7 +188,7 @@
     "K1"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx.sv:383"
+    "logical/m_fpt_dphy_rx.sv:382"
    ]
   },
   {
@@ -544,7 +544,7 @@
     "K2"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:47"
+    "logical/ftel_dphy_rx_config_pkg.sv:46"
    ]
   },
   {
@@ -580,7 +580,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:52"
+    "logical/ftel_dphy_rx_config_pkg.sv:51"
    ]
   },
   {
@@ -600,7 +600,7 @@
     "S5"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:55"
+    "logical/ftel_dphy_rx_config_pkg.sv:54"
    ]
   },
   {
@@ -635,7 +635,7 @@
     "ADR-004"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:60"
+    "logical/ftel_dphy_rx_config_pkg.sv:59"
    ]
   },
   {
@@ -654,7 +654,7 @@
     "ADR-007"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:68"
+    "logical/ftel_dphy_rx_config_pkg.sv:67"
    ]
   },
   {
@@ -673,7 +673,7 @@
     "ADR-007"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:68"
+    "logical/ftel_dphy_rx_config_pkg.sv:67"
    ]
   },
   {
@@ -722,7 +722,7 @@
     "K8"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:78"
+    "logical/ftel_dphy_rx_config_pkg.sv:77"
    ]
   },
   {
@@ -756,7 +756,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:85"
+    "logical/ftel_dphy_rx_config_pkg.sv:84"
    ]
   },
   {
@@ -973,7 +973,7 @@
     "K6"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_timing_init.sv:108"
+    "logical/m_fpt_dphy_rx_timing_init.sv:107"
    ]
   },
   {
@@ -1026,7 +1026,7 @@
     "K6"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_timing_init.sv:192"
+    "logical/m_fpt_dphy_rx_timing_init.sv:191"
    ]
   },
   {
@@ -1226,7 +1226,7 @@
     "S9"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:230"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:229"
    ]
   },
   {
@@ -1910,7 +1910,7 @@
     "T1"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_esc_decoder.sv:94"
+    "logical/m_fpt_dphy_rx_esc_decoder.sv:93"
    ]
   },
   {
@@ -1959,7 +1959,7 @@
     "ADR-007"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_dl_ctrl.sv:242"
+    "logical/m_fpt_dphy_rx_dl_ctrl.sv:241"
    ]
   },
   {
@@ -2177,7 +2177,7 @@
     "T1"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_esc_decoder.sv:94"
+    "logical/m_fpt_dphy_rx_esc_decoder.sv:93"
    ]
   },
   {
@@ -2197,7 +2197,7 @@
     "T1"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_esc_decoder.sv:94"
+    "logical/m_fpt_dphy_rx_esc_decoder.sv:93"
    ]
   },
   {
@@ -2217,7 +2217,7 @@
     "T1"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_esc_decoder.sv:94"
+    "logical/m_fpt_dphy_rx_esc_decoder.sv:93"
    ]
   },
   {
@@ -2237,7 +2237,7 @@
     "T1"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_esc_decoder.sv:94"
+    "logical/m_fpt_dphy_rx_esc_decoder.sv:93"
    ]
   },
   {
@@ -2256,7 +2256,7 @@
     "ADR-006"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_dl_ctrl.sv:149"
+    "logical/m_fpt_dphy_rx_dl_ctrl.sv:148"
    ]
   },
   {
@@ -2427,7 +2427,7 @@
     "ADR-007"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_eot.sv:141"
+    "logical/m_fpt_dphy_rx_eot.sv:140"
    ]
   },
   {
@@ -2786,7 +2786,7 @@
     "ADR-007"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:171"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:170"
    ]
   },
   {
@@ -2865,7 +2865,7 @@
     "S12"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_eot.sv:164"
+    "logical/m_fpt_dphy_rx_eot.sv:163"
    ]
   },
   {
@@ -2976,7 +2976,7 @@
     "K6"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_timing_init.sv:266"
+    "logical/m_fpt_dphy_rx_timing_init.sv:265"
    ]
   },
   {
@@ -3185,7 +3185,7 @@
     "K2"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_ppi_out.sv:132"
+    "logical/m_fpt_dphy_rx_ppi_out.sv:131"
    ]
   },
   {
@@ -3603,7 +3603,7 @@
     "K2"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_ppi_out.sv:132"
+    "logical/m_fpt_dphy_rx_ppi_out.sv:131"
    ]
   },
   {
@@ -3654,7 +3654,7 @@
     "K2"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_ppi_out.sv:132"
+    "logical/m_fpt_dphy_rx_ppi_out.sv:131"
    ]
   },
   {
@@ -3673,7 +3673,7 @@
     "K2"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_ppi_out.sv:132"
+    "logical/m_fpt_dphy_rx_ppi_out.sv:131"
    ]
   },
   {
@@ -3737,7 +3737,7 @@
     "K2"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_ppi_out.sv:132"
+    "logical/m_fpt_dphy_rx_ppi_out.sv:131"
    ]
   },
   {
@@ -3908,7 +3908,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:74"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:73"
    ]
   },
   {
@@ -3927,7 +3927,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:74"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:73"
    ]
   },
   {
@@ -3946,7 +3946,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:74"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:73"
    ]
   },
   {
@@ -3965,7 +3965,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:74"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:73"
    ]
   },
   {
@@ -3985,7 +3985,7 @@
     "ADR-004"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:226"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:225"
    ]
   },
   {
@@ -4004,7 +4004,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_dl_ctrl.sv:243"
+    "logical/m_fpt_dphy_rx_dl_ctrl.sv:242"
    ]
   },
   {
@@ -4024,7 +4024,7 @@
     "ADR-007"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:171"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:170"
    ]
   },
   {
@@ -4150,7 +4150,7 @@
     "ADR-006"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_eot.sv:116"
+    "logical/m_fpt_dphy_rx_eot.sv:115"
    ]
   },
   {
@@ -4530,7 +4530,7 @@
     "K6"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_wrap.sv:126"
+    "logical/m_fpt_dphy_rx_wrap.sv:125"
    ]
   },
   {
@@ -4810,7 +4810,7 @@
     "S12"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_eot.sv:164"
+    "logical/m_fpt_dphy_rx_eot.sv:163"
    ]
   },
   {
@@ -5246,7 +5246,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_hs_deser.sv:63"
+    "logical/m_fpt_dphy_rx_hs_deser.sv:62"
    ]
   },
   {
@@ -5341,7 +5341,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:74"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:73"
    ]
   },
   {
@@ -5360,7 +5360,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:74"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:73"
    ]
   },
   {
@@ -5379,7 +5379,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_afe_adapter.sv:74"
+    "logical/m_fpt_dphy_rx_afe_adapter.sv:73"
    ]
   },
   {
@@ -5469,7 +5469,7 @@
     "ADR-001"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_hs_deser.sv:63"
+    "logical/m_fpt_dphy_rx_hs_deser.sv:62"
    ]
   },
   {
@@ -5713,7 +5713,7 @@
     "ADR-006"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_hs_datapath.sv:109"
+    "logical/m_fpt_dphy_rx_hs_datapath.sv:108"
    ]
   },
   {
@@ -5747,7 +5747,7 @@
     "S12"
    ],
    "open_tags": [
-    "logical/ftel_dphy_rx_config_pkg.sv:63"
+    "logical/ftel_dphy_rx_config_pkg.sv:62"
    ]
   },
   {
@@ -5827,7 +5827,7 @@
     "S12"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_dl_ctrl.sv:150"
+    "logical/m_fpt_dphy_rx_dl_ctrl.sv:149"
    ]
   },
   {
@@ -5892,7 +5892,7 @@
     "ADR-006"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_dl_ctrl.sv:192"
+    "logical/m_fpt_dphy_rx_dl_ctrl.sv:191"
    ]
   },
   {
@@ -5911,7 +5911,7 @@
     "ADR-006"
    ],
    "open_tags": [
-    "logical/m_fpt_dphy_rx_dl_ctrl.sv:149"
+    "logical/m_fpt_dphy_rx_dl_ctrl.sv:148"
    ]
   },
   {

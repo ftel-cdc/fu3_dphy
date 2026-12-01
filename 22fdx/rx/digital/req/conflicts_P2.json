@@ -1,15 +1,15 @@
 {
  "phase": "P2",
  "mode": "review",
- "at": "2026-11-04T18:57:52+07:00",
+ "at": "2026-12-01T10:29:14+07:00",
  "inputs": {
   "spec": "27256440269efa5dc71000e63c996695c9a73a081bf061f499f12dd21a130489",
   "structured_spec": "d6580aad9c7d9cdac97dde0811a004872be9750c2b2fcfe8a09a1b426f6bc961",
   "config": "666837756d3d2ed4c3984c33506c9a85a60bb678dfbef427445281c805dd9302",
-  "validator": "ed1c597545791525223b1f1b995a3a6f2109c494a4e8447a4ea548e7860dc782"
+  "validator": "7714e6321e9825ffbb5cda5b1b1152abe148a57223e9fccede980ea3079e9bd0"
  },
  "outputs": {
-  "config_pkg": "6bd5c09653685dce8ca6afe1a837c3867ad4e77fc66435bde1b1940a4343a428"
+  "config_pkg": "10a8851bbeb2bb9fbec5dfaf988fae3ceaa297e34f5a9bb9cee0a131914bc1d5"
  },
  "conflicts": [],
  "waived": [],

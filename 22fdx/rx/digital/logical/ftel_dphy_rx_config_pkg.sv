@@ -31,7 +31,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 package ftel_dphy_rx_config_pkg;
 
   // ---- Table 3-1: synthesis parameters, defaults of PARA_* ----
@@ -87,4 +86,3 @@ package ftel_dphy_rx_config_pkg;
   localparam logic [C_EOT_SKIP_BYTES_W-1:0] C_EOT_SKIP_BYTES_RST = 6'd14;
 
 endpackage
-`default_nettype wire

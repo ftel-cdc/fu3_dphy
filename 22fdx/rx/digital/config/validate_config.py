@@ -465,11 +465,10 @@ def emit(cfg, yaml_bytes, spec_text, structured):
         "// that require software modifications across different chip generations.",
         "//------------------------------------------------------------------------------",
         "`timescale 1ns/1ps",
-        "`default_nettype none",
         f"package {PKG_NAME};",
         "",
     ]
-    return "\n".join(head + body + ["", "endpackage", "`default_nettype wire", ""])
+    return "\n".join(head + body + ["", "endpackage", ""])
 
 
 def wrap_list(ids, width=60):

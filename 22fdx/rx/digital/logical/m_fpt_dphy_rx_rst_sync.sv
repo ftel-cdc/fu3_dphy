@@ -28,7 +28,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_rst_sync (
   input  logic i_clk,
   input  logic i_async_reset_n,
@@ -52,4 +51,3 @@ module m_fpt_dphy_rx_rst_sync (
   // REQ-066
   assign o_sync_reset_n = reg_sync[C_STAGES-1];
 endmodule
-`default_nettype wire

@@ -28,7 +28,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_clk_act
   import ftel_dphy_rx_pkg::*;
 (
@@ -90,4 +89,3 @@ module m_fpt_dphy_rx_clk_act
   // REQ-103, REQ-319, REQ-345, REQ-346
   assign o_clk_active = w_change | (reg_act_cnt != '0);
 endmodule
-`default_nettype wire

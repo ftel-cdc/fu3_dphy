@@ -29,7 +29,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_esc_decoder
   import ftel_dphy_rx_pkg::*;
 (
@@ -103,4 +102,3 @@ module m_fpt_dphy_rx_esc_decoder
   assign o_cmd_trigger = w_cmd_trigger;
   assign o_cmd_unknown = w_cmd_valid && !w_cmd_ulps && !(|w_cmd_trigger);
 endmodule
-`default_nettype wire

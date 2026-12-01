@@ -36,7 +36,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_dl_ctrl
   import ftel_dphy_rx_pkg::*;
   import ftel_dphy_rx_config_pkg::*;
@@ -319,4 +318,3 @@ module m_fpt_dphy_rx_dl_ctrl
   assign o_sts_state         = reg_state;
   assign o_sts_erresc_tgl    = reg_erresc_tgl;
 endmodule
-`default_nettype wire

@@ -32,7 +32,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_sync_search
   import ftel_dphy_rx_pkg::*;
   import ftel_dphy_rx_config_pkg::*;
@@ -253,4 +252,3 @@ module m_fpt_dphy_rx_sync_search
   assign o_cancel  = w_detect;
   assign o_no_sync = !reg_had_lock && !reg_deskew && !reg_limit;
 endmodule
-`default_nettype wire

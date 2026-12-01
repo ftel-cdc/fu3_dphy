@@ -34,7 +34,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_fpt_dphy_rx_afe_adapter
   import ftel_dphy_rx_pkg::*;
 #(
@@ -291,4 +290,3 @@ module m_fpt_dphy_rx_afe_adapter
     .o_clk_active (o_cl_clk_active)
   );
 endmodule
-`default_nettype wire
