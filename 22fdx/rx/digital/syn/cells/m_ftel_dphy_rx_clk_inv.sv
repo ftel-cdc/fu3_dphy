@@ -29,7 +29,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_ftel_dphy_rx_clk_inv (
   input  logic i_in,
   output logic o_out
@@ -41,4 +40,3 @@ module m_ftel_dphy_rx_clk_inv (
     .`FTEL_LIB_CKINV_PIN_OUT (o_out)
   );
 endmodule
-`default_nettype wire

@@ -29,7 +29,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_ftel_dphy_rx_ppi_out
   import ftel_dphy_rx_pkg::*;
 #(
@@ -136,4 +135,3 @@ module m_ftel_dphy_rx_ppi_out
     assign o_errsyncesc[x] = 1'b0;
   end
 endmodule
-`default_nettype wire

@@ -46,7 +46,7 @@ RULES = {
     "N12": "package ftel_dphy_rx[_<name>]_pkg, type <name>_t",
     "N13": "label g_ (generate), p_ (always), a_ (assertion)",
     "F1": "one module or package per file, file name = unit name",
-    "F2": "header, `timescale 1ns/1ps, `default_nettype none, unit, `default_nettype wire",
+    "F2": "header, `timescale 1ns/1ps, unit; no `default_nettype line",
     "F3": "header fields",
     "F6": "named connections and named parameter overrides only",
     "R1": "always_ff @(posedge <clk> [or negedge <rst>])",
@@ -57,7 +57,7 @@ RULES = {
     "P2": "no initial outside `ifndef SYNTHESIS",
     "P3": "no casex / casez",
     "P4": "no defparam",
-    "P5": "`default_nettype none",
+    "P5": "no `default_nettype; an implicit net is a VCS lint finding (Lint-[IWU], L1)",
     "P6": "no always @, always_latch (except in the clock-gate cell) or plain always",
     "P10": "no system task outside `ifndef SYNTHESIS",
     "P11": "no inout",
@@ -412,18 +412,19 @@ class Checker:
 
     def check_layout(self, src, unit):
         code = [(n, l.strip()) for n, l in enumerate(src.code_lines, 1) if l.strip()]
-        if len(code) < 4:
+        if len(code) < 3:
             self.add(src, 1, "F2", "file too short for the required layout")
             return
         if re.sub(r"\s+", " ", code[0][1]) != "`timescale 1ns/1ps":
             self.add(src, code[0][0], "F2", f"first line must be `timescale 1ns/1ps, found '{code[0][1][:40]}'")
-        if re.sub(r"\s+", " ", code[1][1]) != "`default_nettype none":
-            self.add(src, code[1][0], "F2", "`default_nettype none must follow `timescale")
-            self.add(src, code[1][0], "P5", "`default_nettype none missing after `timescale")
-        if not re.match(r"(module|package)\b", code[2][1]):
-            self.add(src, code[2][0], "F2", "the design unit must follow `default_nettype none")
-        if re.sub(r"\s+", " ", code[-1][1]) != "`default_nettype wire":
-            self.add(src, code[-1][0], "F2", "last line must be `default_nettype wire")
+        if not re.match(r"(module|package)\b", code[1][1]):
+            self.add(src, code[1][0], "F2", "the design unit must follow `timescale")
+        if not re.match(r"(endmodule|endpackage)\b", code[-1][1]):
+            self.add(src, code[-1][0], "F2", "last line must be endmodule or endpackage")
+        for n, l in code:
+            if re.match(r"`default_nettype\b", l):
+                self.add(src, n, "F2", "no `default_nettype line")
+                self.add(src, n, "P5", "`default_nettype (Vivado rejects input logic ports under none)")
         self.check_header(src, unit, code[0][0])
 
     def header_fields(self, src, first_code_line):
@@ -938,7 +939,6 @@ HEADER = """//------------------------------------------------------------------
 """
 
 FIX_PKG = """`timescale 1ns/1ps
-`default_nettype none
 package ftel_dphy_rx_demo_pkg;
   // {R1}
   localparam int C_DEMO_W = 4;
@@ -953,11 +953,9 @@ package ftel_dphy_rx_demo_pkg;
     logic       demo_en;
   } demo_cfg_t;
 endpackage
-`default_nettype wire
 """
 
 FIX_SYNC = """`timescale 1ns/1ps
-`default_nettype none
 module m_ftel_dphy_rx_sync #(
   parameter int PARA_LEVELS = 2
 ) (
@@ -980,11 +978,9 @@ module m_ftel_dphy_rx_sync #(
   // {R1}
   assign o_data_out = reg_sync[PARA_LEVELS-1];
 endmodule
-`default_nettype wire
 """
 
 FIX_DEMO = """`timescale 1ns/1ps
-`default_nettype none
 module m_ftel_dphy_rx_demo
   import ftel_dphy_rx_demo_pkg::*;
 #(
@@ -1052,11 +1048,9 @@ module m_ftel_dphy_rx_demo
                                    o_done |-> reg_state == DEMO_RUN);
 `endif
 endmodule
-`default_nettype wire
 """
 
 FIX_CG = """`timescale 1ns/1ps
-`default_nettype none
 module m_ftel_dphy_rx_cg (
   input  logic i_clk,
   input  logic i_en,
@@ -1073,11 +1067,9 @@ module m_ftel_dphy_rx_cg (
   // {R1}
   assign o_clk = i_clk & reg_en_lat;
 endmodule
-`default_nettype wire
 """
 
 FIX_INV = """`timescale 1ns/1ps
-`default_nettype none
 module m_ftel_dphy_rx_clk_inv (
   input  logic i_in,
   output logic o_out
@@ -1085,11 +1077,9 @@ module m_ftel_dphy_rx_clk_inv (
   // {R1}
   assign o_out = ~i_in;
 endmodule
-`default_nettype wire
 """
 
 FIX_BCLK = """`timescale 1ns/1ps
-`default_nettype none
 module m_ftel_dphy_rx_byte_clk (
   // ---- clock / reset ----
   input  logic i_ddr_clk,
@@ -1141,14 +1131,13 @@ module m_ftel_dphy_rx_byte_clk (
   // {R1}
   assign o_load_fall = reg_load_fall;
 endmodule
-`default_nettype wire
 """
 
 # Pre-registered negative tests: (name, file, old text, new text, rule that must be reported).
 NEGATIVE = [
     ("N1 module without m_", "demo", "module m_ftel_dphy_rx_demo", "module ftel_dphy_rx_demo", "N1"),
     ("N2 parameter without PARA_", "demo", "PARA_DEMO_W", "DEMO_W", "N2"),
-    ("N3 define without DEF_", "demo", "`default_nettype none\n", "`default_nettype none\n`define DEMO_X 1\n", "N3"),
+    ("N3 define without DEF_", "demo", "`timescale 1ns/1ps\n", "`timescale 1ns/1ps\n`define DEMO_X 1\n", "N3"),
     ("N4 flop without reg_", "demo", "reg_cnt", "cnt_q", "N4"),
     ("N5 port without i_/o_", "demo", "o_done", "done_o", "N5"),
     ("N6 instance without _<n>", "demo", "u_sync_0", "u_sync", "N6"),
@@ -1166,8 +1155,8 @@ NEGATIVE = [
     ("N13 always label without p_", "demo", "p_state_reg", "state_reg", "N13"),
     ("N13 assertion label without a_", "demo", "a_done_in_run", "done_in_run", "N13"),
     ("F1 two units in one file", "demo", "endmodule\n", "endmodule\nmodule m_ftel_dphy_rx_extra;\nendmodule\n", "F1"),
-    ("F2 `default_nettype none missing", "demo", "`default_nettype none\n", "", "F2"),
-    ("F2 `default_nettype wire missing at the end", "demo", "endmodule\n`default_nettype wire\n", "endmodule\n", "F2"),
+    ("F2 `default_nettype none after `timescale", "demo", "`timescale 1ns/1ps\n", "`timescale 1ns/1ps\n`default_nettype none\n", "F2"),
+    ("F2 `default_nettype wire at the end", "demo", "endmodule\n", "endmodule\n`default_nettype wire\n", "F2"),
     ("F3 header field REQ-IDs missing", "demo", "// REQ-IDs         :", "// REQ-LIST        :", "F3"),
     ("F6 positional connection", "demo", ".i_clk      (i_core_clk),\n    .i_rstn     (i_core_rst_n),\n"
      "    .i_data_in  (i_async_req),\n    .o_data_out (w_req)", "i_core_clk, i_core_rst_n, i_async_req, w_req", "F6"),
@@ -1182,7 +1171,7 @@ NEGATIVE = [
     ("P2 initial", "demo", "  // {R2}\n  assign o_done", "  initial reg_cnt = '0;\n  // {R2}\n  assign o_done", "P2"),
     ("P3 casez", "demo", "case (reg_state)", "casez (reg_state)", "P3"),
     ("P4 defparam", "demo", "  // {R2}\n  assign o_done", "  defparam u_sync_0.PARA_LEVELS = 3;\n  // {R2}\n  assign o_done", "P4"),
-    ("P5 `default_nettype none missing", "demo", "`default_nettype none\n", "", "P5"),
+    ("P5 `default_nettype none present", "demo", "`timescale 1ns/1ps\n", "`timescale 1ns/1ps\n`default_nettype none\n", "P5"),
     ("R2 combinational always @(*)", "demo", "always_comb begin : p_state_nxt", "always @(*) begin : p_state_nxt", "R2"),
     ("P6 always @*", "demo", "always_comb begin : p_state_nxt", "always @* begin : p_state_nxt", "P6"),
     ("P6 always_latch outside the clock-gate cell", "demo", "  // {R2}\n  assign o_done",

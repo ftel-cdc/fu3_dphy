@@ -28,7 +28,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 module m_ftel_dphy_rx_lp_filter
   import ftel_dphy_rx_pkg::*;
 #(
@@ -84,4 +83,3 @@ module m_ftel_dphy_rx_lp_filter
   // REQ-071
   assign o_lp = reg_lp;
 endmodule
-`default_nettype wire

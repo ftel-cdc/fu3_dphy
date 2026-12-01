@@ -30,7 +30,6 @@
 // that require software modifications across different chip generations.
 //------------------------------------------------------------------------------
 `timescale 1ns/1ps
-`default_nettype none
 package ftel_dphy_rx_pkg;
 
   import ftel_dphy_rx_config_pkg::*;
@@ -145,4 +144,3 @@ package ftel_dphy_rx_pkg;
   } hs_entry_t;
 
 endpackage
-`default_nettype wire

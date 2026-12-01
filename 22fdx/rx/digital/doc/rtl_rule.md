@@ -4,7 +4,7 @@
 |---|---|
 | Ngôn ngữ | SystemVerilog-2012, synthesizable subset |
 | Áp dụng cho | Mọi file trong `logical/` (RTL của IP), trừ khối sinh bằng flow nội bộ: khối đó theo rule của flow và `22fdx/rx/verification/flow/RULE_DELTA.md` (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`) |
-| Phiên bản | 1.6 (2026-11-27), tên module về tiền tố `m_ftel`, define `FTEL_SIGNOFF` theo flow PD hiện hành của fu3. Lịch sử ở cuối tài liệu |
+| Phiên bản | 1.7 (2026-12-01), bỏ `` `default_nettype `` khỏi RTL (bản 1.4.1 của nhánh `dev` gộp vào). Lịch sử ở cuối tài liệu |
 | Kiểm bằng máy | Luật có nhãn **[M]** được `req_flow/check_rtl_rules.py` kiểm |
 
 Tài liệu này quy định **hình thức** của RTL. **Hành vi** do HAS (`doc/spec.md`) quy định. Khi RTL
@@ -77,7 +77,7 @@ Khi hai nguồn mâu thuẫn, nguồn có ưu tiên cao hơn thắng.
 | ID | Quy tắc |
 |---|---|
 | F1 [M] | Một module hoặc package mỗi file. Tên file = tên module + `.sv`. Mọi file nằm phẳng trong `logical/` |
-| F2 [M] | Thứ tự trong file: header (§3.1), rồi `` `timescale 1ns/1ps ``, rồi `` `default_nettype none ``, rồi `module`…`endmodule` (hoặc `package`…`endpackage`). Dòng cuối là `` `default_nettype wire `` |
+| F2 [M] | Thứ tự trong file: header (§3.1), rồi `` `timescale 1ns/1ps ``, rồi `module`…`endmodule` (hoặc `package`…`endpackage`); dòng cuối là `endmodule` (hoặc `endpackage`). Không có dòng `` `default_nettype `` nào: với `none`, Vivado synth và XSIM không `--relax` không nhận port `input logic` (Synth 8-6735, VRFC 10-1103), và directive còn hiệu lực sang các file đọc sau |
 | F3 [M] | Header theo mẫu §3.1, có đủ các trường `Module`, `Description`, `HAS`, `Clock domains`, `REQ-IDs`, `OPEN` |
 | F4 | Thứ tự trong module: `import` → `#(...)` parameter → port → localparam → khai báo `reg_` rồi `w_` → `always_comb`/`assign` → `always_ff` → instance → assertion (bọc `` `ifndef SYNTHESIS ``) |
 | F5 | Thứ tự port: clock → reset → điều khiển → dữ liệu vào → dữ liệu ra → trạng thái → AFE → cấu hình. Mỗi nhóm mở bằng `// ---- <nhóm> ----` |
@@ -149,7 +149,7 @@ Theo header của các cell `m_fpt_lib_*` (FX1 lib), thêm các trường truy v
 | P2 [M] | `initial` | Chỉ dùng trong TB. Kiểm tra tĩnh lúc elaborate đặt trong `` `ifndef SYNTHESIS `` |
 | P3 [M] | `casex`, `casez` | Lệch giữa mô phỏng và tổng hợp |
 | P4 [M] | `defparam` | Override theo tên ở instance |
-| P5 [M] | Net ngầm định | `` `default_nettype none `` (F2) |
+| P5 [M] | Net ngầm định | Không dùng `` `default_nettype `` (F2). Net ngầm định là một finding của lint L1: VCS báo `Lint-[IWU] Implicit wire is used`, và L1 đòi 0 Lint |
 | P6 [M] | `always @`, `always_latch` | Dùng `always_ff`/`always_comb` (R1, R2). Ngoại lệ duy nhất: `always_latch` trong cell `m_ftel_dphy_rx_cg`, latch của ICG (K2, K10) |
 | P7 | Latch | Ngoại lệ duy nhất: latch của ICG trong `m_ftel_dphy_rx_cg` (P6) |
 | P8 | Một net nhiều nơi lái | - |
@@ -231,5 +231,7 @@ giải thích trong `rtl_notes.md`; header đủ trường.
 | 1.2 | 2026-10-07 | Duyệt cùng plan RTL theo HAS v0.13/v0.14 (ADR-001 phương án A): Block No. 1 có sampler, deserializer, byte clock và clock activity. K1 và N11 thêm domain `ddr`, `ddrn`; K2 cho phép đúng bốn cấu trúc clock trong `m_ftel_dphy_rx_byte_clk`, tag `CLK_STRUCT`; K3 thêm reset của bộ chia và pha load; K4 thêm flop dữ liệu của deserializer; K8 bỏ `afe_cl_clk_active`, thêm `afe_hs_bit_x`; K10 thêm hai cell clock; K11 mới (họ clock đồng bộ, tag `SYNC_DDR`); K12 [M] mới (cell clock chỉ trong `byte_clk`); N4, P6, P7 cho phép latch của ICG; N15 thêm `ddr div deser act`; §2.3 ví dụ port AFE. Checker sửa theo |
 | 1.3 | 2026-11-04 | Tiền tố module `m_ftel` thành `m_fpt` theo quy tắc của team PD (nguồn 2 mới, `fpga/PLAN_RENAME_FPT.md`): N1, mọi tên và ví dụ trong tài liệu, `MODULE_RE` của checker. Không đổi luật nào khác. Tên IP, package và tên file tài liệu giữ `ftel_dphy_rx` |
 | 1.4 | 2026-11-04 | Filelist và hai cell clock theo flow sign-off của team PD (`fpga/PLAN_PD_SIGNOFF.md`): F9 mới (`filelist_rtl.f` giữ thứ tự compile, `filelist.f` cho flow PD, biến `DPHY_RX_PATH` không có ngoặc nhọn); nguồn 2 ghi `<ip_name>` = `dphy_rx`; K10 thêm nhánh `FPT_SIGNOFF` của hai cell clock. Checker không đổi |
+| 1.4.1 | 2026-12-01 | Theo yêu cầu của team FPGA: RTL không còn `` `default_nettype ``. Với `none`, Vivado synth báo Synth 8-6735 ở port `input logic` của file đầu tiên trong `filelist_rtl.f` và dừng (đo lại 2026-12-01). F2 bỏ hai dòng directive, dòng cuối là `endmodule`/`endpackage`; P5 thành "không dùng directive", net ngầm định do lint L1 bắt (VCS `Lint-[IWU]`, đã thử bằng một net ngầm định cài sẵn). Checker và generator của package sửa theo; RTL chỉ mất hai dòng directive mỗi file, không đổi chức năng |
 | 1.5 | 2026-11-27 | Block No. 8 cạnh wrapper (HAS v0.19, ADR-005 B): §2.3 port cấu hình và trạng thái nối 1-1 với Block No. 8, bus APB ở Block No. 8; K1 domain `cfg` không dùng. Phạm vi: khối sinh bằng flow nội bộ (Block No. 8 trước tiên) theo rule của flow, không theo tài liệu này (`22fdx/rx/verification/PLAN_VERIF_FLOW.md`). Checker không đổi |
 | 1.6 | 2026-11-27 | Tên module về tiền tố FX1 `m_ftel` và define `FTEL_SIGNOFF`, theo flow PD của fu3 bản 2026-11-25 (`22fdx/rx/verification/PLAN_RENAME_FTEL.md`): nguồn 2, N1, K10 (nhánh sign-off gọi `m_ftel_lib_cg`, `m_ftel_lib_clk_inv`), mọi tên và ví dụ trong tài liệu; `MODULE_RE` của checker. Tên cell lib fu2 (`m_fpt_lib_*`) giữ nguyên |
+| 1.7 | 2026-12-01 | Gộp bản 1.4.1 của nhánh `dev` (F2, P5, checker, generator của package) vào nhánh này; nội dung luật như 1.4.1, tên theo tiền tố `m_ftel` của 1.6 |
