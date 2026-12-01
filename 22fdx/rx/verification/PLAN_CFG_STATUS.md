@@ -119,6 +119,7 @@ Cả hai HAS đều đổi theo kiểu "text first": sửa câu chữ, rồi s�
 | S2 | 2026-12-01 | **Xong.** Phase 3R: agent RTL riêng chạy theo `flow/RTL_PROMPT.md` (biến môi trường mở sẵn trong prompt); `Makefile` của unit ở `verification/cfg_status/flow/` chép vào root. Phase 3a (phiên này, không đọc RTL): `work/build_contract.py`, 57 dòng contract, 13 test (TC-001 tới TC-013), 13 property (SVA-001 tới SVA-013), 4 REQ kiểm bằng inspection, 3 REQ thêm phép elaboration âm ở Phase 5; `verification/cfg_status/flow/unit.json` (unit-check PASS). Gate 3a bạn duyệt ngày 2026-12-01 (contract `approved`, `gate_3a_at` ghi trong `unit.json`). Phase 3R xong lúc 11:26: 3 module (top, `_evt`, `_clr`), lint VCS 0 ở cả 3, elaboration 62 instance, 5/5 bộ tham số đúng kỳ vọng (2 bộ hợp lệ sạch, 3 bộ cấm dừng bằng `$fatal`), `rule_check` 0 finding; phiên này chạy lại và thấy đúng. `check_rtl_rules.py` của IP trên 3 file: 186 vi phạm, phần lớn đã báo trước ở `RULE_DELTA` §4; K5, T2, P10 chưa có dòng RD nào, để S4 quyết. Phase 3b và 4 xong: checker 13 property (SVA-001 tới SVA-013, đủ 57 REQ), bench có model tham chiếu riêng, 13 test; `sva-compile`, `tb-compile`, `tb-compile-configs` (3 cấu hình) exit 0, 0 Error, 0 Warning, 0 Lint (phiên này kiểm log). Agent tự viết một model hành vi từ spec ở `work/verif/selfcheck/` (không phải sản phẩm): 13/13 PASS ở (4,8), (2,3), (1,1) và ở cách đọc `presetn` thứ hai; 13/14 lỗi cài sẵn bị bắt (lỗi còn lại không thấy được bằng kích thích hợp lệ). **Gate 3b bạn duyệt ngày 2026-12-01**, điểm mở 1 theo (a): khoảng ngay sau khi `presetn` nhả (spec không nói `presetn` có reset các cell tạo clear không) ghi vào `not_verified` của REQ-441 trong `unit.json`, câu chữ HAS sửa ở lần sửa HAS tới rồi siết bench. `not_verified` đổi sang dạng list, như `inspect_rtl.py` và `gate5_dashboard.py` đọc. Xong |
 | S3 | 2026-12-01 | **Xong.** Phase 5 chạy hết: regression (4,8) 13/13, ba cấu hình 39/39, 0 lỗi SVA; elaboration âm 10/10 (`work/explore/neg_elab.sh`); coverage line 100, condition 94,21, toggle 95,46, branch 100; mutation 30/36 thô, 6 tương đương (23, 24 suy luận; 33 tới 36 không elaborate ở N = 4, bị giết ở (2,3) và (1,1)), điểm 1,0; inspection 3/4, REQ-395 FAIL do hai check của `inspect_rtl.py` mâu thuẫn nhau; `work/gate5_evidence.md` 7 mục. Ba giá trị của `unit.json` sửa cho khớp tool (metric, `skip_files`, `not_verified`). Bạn chọn sửa cả hai lỗi tool (2026-12-01): `inspect_rtl.py` `no_foreign_instance` so tập module, `build_report.py` không cho REQ có inspection FAIL eligible; hai entry LOCK thành `adapted`, ghi riêng, `lock.py` PASS; control: report trên inspection cũ ra 56/57, module lạ cài sẵn làm REQ-395 FAIL; flow selftest PASS, `toy_e2e` 26/26. Sau sửa: inspection 4/4, dashboard 57/57 eligible. Bạn yêu cầu review checker và bench so với spec (2026-12-01): không lỗi nào ở checker hay bench; sửa hai mục evidence của phiên này (E4: hàng condition chưa phủ không thể xảy ra vì register file sinh ra chỉ đưa địa chỉ write cùng enable; E5: REQ-441 "đếm một lần" có kiểm ở TC-012, chỉ timing trong cửa sổ là chưa), thêm E8 (`phy_core_rst` sát một thay đổi toggle không được kích thích, spec không định nghĩa). Evidence 8 mục, sha256 d65b8789be8d2533. **Gate 5 bạn ký ngày 2026-12-01** ("ký gate 5", không loại REQ nào; Phase 6 không chạy trong flow, synthesis do `syn/` và PD của IP sau import): `work/gate5_signoff.json`, `schemas/rtm.json` gate_5_approved, 57/57 signed off. Xong |
 | S4 | 2026-12-01 | **Xong** (plan chi tiết ở §8, bạn duyệt cùng ngày; RD-17, RD-18, RD-19 theo Flow, Block No. 8 ngoài scope P3a, phép đọc thử P10 làm ngay).<br>• **S4.1 tool:** `flow_import.py` bỏ hậu tố ` (user)` của Author và có mode `--rules` (selftest 20 ca, 2 ca mới); `check_rtl_rules.py` bỏ qua file của record import (option `--import-record`, selftest 61/61, 4 ca mới), P3a cũng vậy; `sim/vcs_lint.sh` thêm 3 run `cfg_status_n4_w8`, `_n2_w3`, `_n1_w1`; tool mới `flow/unit_regress.py` và probe `flow/probe/fatal_read.sh`; RULE_DELTA 0.5, RTL_PROMPT, RUNBOOK §4, `rtl_rule.md` 1.8; LOCK ghi lại từng entry (21 file, PASS, 2 NOTE cũ). Cổng: flow selftests 5/5, `toy_e2e` 26/26.<br>• **S4.2 P10:** DC X-2025.06-SP5 elaborate (4,8,2), dừng (3,8,2) ở `ELAB-2050`; Vivado 2025.2 `synth_design -rtl` đọc (4,8,2), dừng (3,8,2) ở `Synth 8-6058`; cả hai in thông báo của check. Ghi ở RD-19.<br>• **S4.3 import:** 44 file (flow b786e33, 17 pattern token, 0 hit), `--check` PASS, `--rules` 3 file 0 finding; Author không còn hậu tố.<br>• **S4.4 req flow:** `rtl_scope.json` bỏ REQ-054, 055, 394 khỏi exclusion, Block No. 8 trace bằng RTM của unit; VCS lint 7/7 sạch; SpyGlass 0 Fatal, 0 Error, 0 Warning; P1, P2, P3a 0 conflict (306/306 REQ trong scope có tag), REQ-054, 055, 394 `rtl_traced`.<br>• **S4.5 test:** testlist thêm `L0-import` (smoke, full), `L1-cfg_status` (smoke, full, 50 REQ), `L1-cfg_status-full` (full, 57 REQ). 15/15 PASS: L0-dash, L0-tokens (374 file, 0 hit), L0-names, L0-rtl-rules (22 file kiểm, 5 file import bỏ qua, 0 vi phạm) và selftest, L0-vcs-lint, L0-spyglass-lint, L0-req-P1/P2/P3a, L0-flow-selftest, L0-import, L1-flow-kit, L1-cfg_status (8/8 bước: 13/13, 39/39, 16 s), L1-cfg_status-full (14/14 bước: mutation 30/36 thô, 6 tương đương, coverage condition 94,21, inspection PASS, elaboration âm PASS, gate và kết quả bằng record import, eligible 57/57, 45 s).<br>• **Trước commit:** `L0-flow-lock` fail vì `flow/import.json` (record của import) không có trong LOCK; S4.5 đã không chạy lại test này sau import. Bạn chọn: `lock.py` bỏ qua `import.json` (record, `L0-import` kiểm từng sha); entry `lock.py` ghi lại riêng, lock và lock selftest PASS.<br>• **Ghi nhận:** DC báo `VER-318` (signed to unsigned) ở 5 dòng của RTL và file register, chỉ là warning khi đọc; xem lại khi block vào `syn/` hoặc PD |
+| S5 | 2026-12-01 | **Xong** (plan ở §9; báo cáo `hand_compare/REPORT.md`).<br>• **S5.1 đăng ký trước:** subagent phân loại mù chỉ đọc HAS v0.19, HAS v0.21 và file REQ (`compare.py inputs` dựng lại từ git, giống từng byte). Kết quả r0: S 41, C 1 (REQ-413), U 3 (REQ-419, 428, 441), T 6, X 8. `check-expected` 0 lỗi. **Gate S5-A bạn duyệt ngày 2026-12-01:** r1 thu hẹp context (REQ-413 any thành written, REQ-441 after_presetn thành presetn_toggle_high, theo lý do của chính từng mục), REQ-439/440 giữ S; đóng băng sha256 `cb07226268c75671`.<br>• **S5.2 harness:** `hand_compare/` gồm TB vi sai, adapter chỉ nối dây, `compare.py` (selftest 46), `prep.py` (selftest 12), `run.sh`, README; 4 dòng `name_scan_allow.yaml`. Đối chứng: âm 30 lần chạy 0 lệch, đủ mọi bin; dương 30/30 mutant của Gate 5 bị bắt (mutant 21 và 25 chỉ bị bắt sau khi TB tắt lane lúc toggle Block No. 4 ở 1, theo §4.10); bản tay compile sạch ở 3 cấu hình, lỗi độ rộng port cài thử bị bắt; `L0-import` trước và sau PASS.<br>• **S5.3 chạy bản tay:** 30 lần chạy, 9374 lệch, **0 lệch không giải thích**; coverage 104/93/87 đủ. Mọi lệch nằm ở (1,1), bit 0 của `lane_map` (đọc `CFG_LANE` 301, cổng `cfg_lane_map` 9073). Hai observable C của REQ-413 ở (2,3) không xuất hiện.<br>• **S5.4 phân xử theo HAS v0.21:** ở (2,3) cả hai bản đọc 0 ở bit 1 và 3 sau 344 và 359 lần ghi 1, nên cả hai đúng; dự đoán sai vì bản tay đã giữ log2(N) bit, đi trước văn bản v0.19. Ở (1,1) unit đúng ("none at 1 lane"), bản tay sai, chỉ ghi lại (Q8). Không có finding "unit sai".<br>• **S5.5:** `_handwritten/` (3 file, chưa từng vào git) nén vào `$FTEL_RTL_WORK/_archive/handwritten_cfg_status_2026-11-26.tar.gz` kèm sha256 từng file và sha256 của file nén, giải nén thử khớp; **bạn duyệt xoá ngày 2026-12-01**, đã xoá 3 file và thư mục.<br>• **Quét:** `L0-dash`, `L0-tokens`, `L0-names`, `L0-import` PASS (`20261201-155719-smoke-s5-report`). Chưa commit |
 
 ## 8. Chi tiết S4 (bạn duyệt ngày 2026-12-01)
 
@@ -140,3 +141,121 @@ Cả hai HAS đều đổi theo kiểu "text first": sửa câu chữ, rồi s�
 - **Không làm ở S4:** SpyGlass lint, CDC, RDC và PD của Block No. 8 (khi block vào `filelist_rtl.f` hoặc RX top, RULE_DELTA §4 mục 3); S5; S6.
 - **Rủi ro:** DC hoặc Vivado không đọc được `$fatal` trong generate (dừng ở S4.2; phương án: bọc check bằng macro lúc import, hoặc đổi RD-19); SpyGlass không lint Block No. 8 (P3a chỉ kiểm theo thời điểm report, giới hạn có chủ đích); `unit_regress.py` cần checkout của flow (máy không có thì N/A như `L1-flow-kit`); file import bị sửa tay không bị luật IP bắt, bù bằng `L0-import --check` so sha.
 - **Độ tin cậy:** HIGH dry-run import sạch, cơ chế bỏ qua file và tác động lên P3a; MED DC và Vivado đọc P10, thời gian.
+
+## 9. Chi tiết S5 (bạn duyệt ngày 2026-12-01): so vi sai có đăng ký trước
+
+Thay cho cách ghi ở §3 dòng S5 (chạy bench của unit trên bản tay), vì cách đó không cho kết quả (9.1, sự kiện 1).
+
+### 9.0 Context
+
+**Vì sao.** Plan P4 ghi S5 là "chạy bench của unit trên bản tay". Cách này không cho kết quả (các sự kiện ở 9.1): bản tay theo HAS v0.19, nên mọi test fail ngay ở truy cập APB đầu tiên.
+
+Bạn yêu cầu một phương pháp đúng nguyên lý, có quy tắc kiểm chặt.
+
+**Mục tiêu của phép so.** Hai bản cài độc lập của cùng một văn bản spec (N-version). Mỗi khác biệt về hành vi mà thay đổi HAS v0.19 sang v0.21 không giải thích được là dấu hiệu một trong hai bản hiểu sai spec. Phép so tìm đúng những khác biệt đó, rồi phân xử theo văn bản HAS v0.21.
+
+### 9.1. Sự kiện đã kiểm ✅
+
+| # | Sự kiện | Nguồn |
+|---|---|---|
+| 1 | Bản tay theo HAS v0.19: `o_pready = 1'b1` (APB 2 chu kỳ). Bench của unit có SVA kiểm 3 chu kỳ, pready Low ở chu kỳ truy cập đầu, nên mọi test fail ngay từ truy cập đầu tiên | `_handwritten/m_fpt_dphy_rx_cfg_status.sv` 139; `cfg_status_sva.sv` 388-391 |
+| 2 | Theo req flow, so 57 REQ của unit giữa v0.19 (d442f8c) và v0.21 (HEAD):<br>• 27 REQ văn bản giữ nguyên;<br>• 7 REQ đổi văn bản (393, 395, 399, 401, 407, 408, 413);<br>• 23 REQ mới (419 tới 441);<br>• 2 REQ đã bỏ (404, 405: APB 2 chu kỳ, thời điểm ghi và đọc) | `req/structured_spec.json` của hai commit |
+| 3 | HAS v0.19 đã có đủ 16 thanh ghi với offset như v0.21. Chương 6 chỉ đổi 4 chỗ: lane field khi N < 4 (cả lúc reset), `lane_map` giữ log2(N) bit, các dòng CNT, không có `deskew_bypass` | diff chương 6 |
+| 4 | Bản tay map được vào contract của bench: cùng tín hiệu, `paddr` 7 bit, N thuộc {1, 2, 4}, W từ 1 tới 8, `lane_map` và `dl_state` dạng packed 2D cùng thứ tự bit. Nó dùng tên `m_fpt_`, port `i_core_clk` và `i_core_rst_n`, và cần package S2 | interface của bản tay; `dut_adapter.sv` |
+| 5 | Patch package S2 còn áp sạch lên package hiện tại (5 hunk, offset −1) | `git apply --check` |
+| 6 | `_handwritten/` (3 file) nằm ngoài git và chưa từng được commit. Xoá là không khôi phục được | `git log --all` |
+
+### 9.2. Phương pháp: so vi sai hai DUT, danh sách khác biệt đăng ký trước
+
+1. **Cùng kích thích, mức thao tác.**
+   - Testbench mới chạy song song unit (`logical/` của repo) và bản tay (bản chép đổi tên trong `work/`).
+   - Một generator phát chuỗi thao tác: ghi, đọc, toggle trạng thái, đổi enable, xung `phy_core_rst`, xung `presetn`, đổi state FSM, nghỉ.
+   - Mỗi thao tác chạy trên cả hai DUT bằng cùng một BFM APB3 chờ `pready`. BFM đúng giao thức với cả hai; chỉ độ trễ khác nhau.
+   - Thao tác sau chỉ bắt đầu khi cả hai DUT đã xong thao tác trước và qua K chu kỳ lắng (K ≥ độ trễ đồng bộ lớn nhất cộng biên). Nhờ vậy thứ tự sự kiện giống hệt nhau, và khác biệt 2 hay 3 chu kỳ APB biến mất ở mức thao tác.
+2. **Quan sát.**
+   - `prdata` của mỗi lần đọc.
+   - Mọi output `cfg_*` sau mỗi thao tác.
+   - Ảnh chụp đủ 16 thanh ghi sau mỗi M thao tác.
+   - Mỗi lệch ghi một dòng: seed, cấu hình, số thứ tự thao tác, tên quan sát, giá trị unit, giá trị bản tay.
+3. **Phân loại theo danh sách đăng ký trước** (`expected_diff.json`). Mỗi REQ (57 REQ, cộng 404 và 405) có đúng một loại, kèm câu trích HAS v0.19 và v0.21, quan sát và điều kiện:
+   - **S:** hai bản spec cho cùng một kết quả quan sát, nên phải khớp tuyệt đối;
+   - **C:** hai bản spec cho kết quả khác nhau, nên lệch phải xuất hiện đúng như dự đoán;
+   - **U:** v0.19 không định nghĩa, nên lệch hay khớp đều được chấp nhận và ghi lại;
+   - **T:** chỉ khác về chu kỳ, phép trừu tượng mức thao tác đã loại bỏ, nên mọi lệch còn lại là finding;
+   - **X:** harness không chạm tới được (event cùng chu kỳ với clear, toggle sát `phy_core_rst`), ghi lý do và nơi đã kiểm (Gate 5 của unit, E8).
+4. **Phân xử.**
+   - Mỗi finding được phân xử theo văn bản HAS v0.21 (§ và REQ), không theo RTL của bên nào.
+   - Kết luận là một trong ba: unit sai, bản tay sai, hoặc HAS mơ hồ.
+
+### 9.3. Quy tắc kiểm (bắt buộc)
+
+| # | Quy tắc |
+|---|---|
+| Q1 | **Một nguồn đúng:** HAS v0.21. Phân xử trích § và REQ, không lấy RTL nào làm chuẩn |
+| Q2 | **Đăng ký trước:**<br>• `expected_diff.json` được đóng băng (ghi sha256) và bạn duyệt trước lần chạy đầu trên bản tay;<br>• sửa sau đó cần bạn duyệt, ghi vào bảng sửa đổi kèm lý do, và chạy lại mọi lần chạy |
+| Q3 | **Phân loại mù:** một subagent riêng chỉ đọc văn bản HAS v0.19 và v0.21 cùng văn bản REQ của hai bản. Nó không đọc RTL hay bench nào. Phiên này đã đọc cả hai RTL nên không tự phân loại |
+| Q4 | **Kế toán hai chiều:**<br>• lệch không có loại giải thích là finding;<br>• một mục C không bao giờ xuất hiện cũng là finding (dự đoán sai hoặc kích thích không tới);<br>• bin coverage nào chưa trúng thì báo, không tính là pass |
+| Q5 | **Đối chứng trước khi tính kết quả:**<br>• âm tính: unit so với chính nó, 0 lệch;<br>• dương tính: unit so với bản chép có mutant đã biết bị giết (mutation list của Gate 5), phải báo lệch không giải thích;<br>• bộ phân loại: một lệch giả cài sẵn trên quan sát loại S phải ra finding |
+| Q6 | **Không sửa thiết kế:**<br>• bản tay chỉ được đổi tên cơ học, chứng minh bằng diff mà mọi dòng đều là đổi tên;<br>• package S2 chỉ áp vào bản chép;<br>• RTL và bench trong repo giữ nguyên (`L0-import --check` PASS trước và sau);<br>• adapter chỉ nối dây; mọi chuyển độ rộng phải có dòng trong `expected_diff.json` |
+| Q7 | **Tái lập:** seed, phiên bản VCS và sha256 của mọi input nằm trong manifest; một lệnh chạy lại được tất cả |
+| Q8 | **Xử lý finding:**<br>• unit sai: dừng và báo; sửa chỉ qua flow (Gate 5 mới), không vá;<br>• HAS mơ hồ: thành mục cho revision HAS sau;<br>• bản tay sai: chỉ ghi lại |
+| Q9 | **Xoá sau báo cáo:** từng file kèm lý do; nén lưu trữ có sha256 trước khi xoá (không có trong git); bạn duyệt |
+
+### 9.4. Các bước
+
+| Bước | Việc | Cổng: sai thì dừng và báo |
+|---|---|---|
+| S5.0 | Chép plan này vào `PLAN_CFG_STATUS.md` §9 | |
+| S5.1 | **Đăng ký trước:**<br>• subagent phân loại mù viết `expected_diff.json` và `EXPECTED_DIFF.md` (59 dòng);<br>• phiên này kiểm hình thức bằng script: mỗi câu trích là chuỗi con của đúng bản HAS tương ứng, mỗi REQ có đúng một loại, mỗi mục C có quan sát và điều kiện đo được | **Gate S5-A: bạn duyệt danh sách; sha được đóng băng** |
+| S5.2 | **Harness** (`22fdx/rx/verification/hand_compare/`):<br>• `run.sh`: chép và đổi tên bản tay, áp package vào `work/`, chứng minh đổi tên cơ học;<br>• `hand_adapter.sv`, `tb_hand_compare.sv`, `compare.py` (kèm selftest);<br>• README.<br>Output ở `verification/work/hand_compare/` (gitignored). Chạy các đối chứng Q5 ở 3 cấu hình | Âm tính 0 lệch; dương tính bắt được từng mutant; selftest của bộ phân loại PASS |
+| S5.3 | **Chạy trên bản tay:** cấu hình (4,8), (2,3), (1,1), cùng bộ seed với đối chứng | `compare.py` cho bảng: lệch được giải thích theo từng mục; lệch không giải thích; mục C chưa xuất hiện; coverage |
+| S5.4 | **Phân xử và báo cáo:** `REPORT.md` (tiếng Việt, nội bộ): mỗi finding một dòng (thao tác, giá trị hai bên, HAS v0.21 trích, kết luận); phần X kèm nơi đã kiểm | Finding nào kết luận "unit sai" thì dừng, báo bạn, không sửa |
+| S5.5 | **Đề xuất xử lý `_handwritten/`:** 3 file, mỗi file kèm lý do; nén lưu ở `$FTEL_RTL_WORK/_archive/` có sha256 rồi mới xoá | **Bạn duyệt xoá** |
+| S5.6 | **Ghi nhận:** dòng S5 ở §7; memory | |
+
+**Ước lượng ⚠️:**
+- S5.1: khoảng 45 phút, gồm agent và kiểm hình thức.
+- S5.2: khoảng 1,5 giờ.
+- S5.3: khoảng 15 phút máy.
+- S5.4: từ 30 phút đến 1 giờ, tuỳ số finding.
+- S5.5: khoảng 10 phút.
+
+Tổng khoảng 3 đến 4 giờ; plan P4 ghi 0,2 ngày.
+
+### 9.5. File chính
+
+**Mới, trong repo** (`22fdx/rx/verification/hand_compare/`):
+- `README.md`, `EXPECTED_DIFF.md`, `expected_diff.json`;
+- `run.sh`, `hand_adapter.sv`, `tb_hand_compare.sv`, `compare.py`;
+- `REPORT.md`.
+
+**Sửa:**
+- `verification/name_scan_allow.yaml`: một dòng cho chuỗi `m_fpt_` trong `run.sh` (lệnh đổi tên), kèm lý do;
+- `PLAN_CFG_STATUS.md`.
+
+**Dùng lại:**
+- `logical/filelist_cfg_status.f` và cell của record import;
+- danh sách mutant của Gate 5 (`results.json` trong root) cho đối chứng dương;
+- cách đọc `token_scan` và `name_scan` có sẵn.
+
+**Không ghi vào:** `verification/cfg_status/` (thuộc import; `--check` sẽ báo file thừa), RTL đã ký, bench.
+
+### 9.6. Rủi ro
+
+1. **K chu kỳ lắng che lỗi về thứ tự.** Phép so chỉ kiểm kết quả sau khi lắng. Lỗi chỉ lộ khi các sự kiện chồng nhau thuộc loại X, đã có Gate 5 của unit kiểm.
+2. **Nhiều finding loại U.** Đó là chỗ v0.19 im lặng. Báo cáo ghi lại; không phải lỗi.
+3. **Subagent phân loại sai.** Q4 bắt được ở cả hai chiều, và Gate S5-A do bạn duyệt.
+4. **Unit sai thật.** Phải đi lại flow. S5 dừng ở báo cáo.
+
+### 9.7. Kiểm chứng end-to-end
+
+- Đối chứng Q5 PASS trước khi tính kết quả.
+- Đổi tên cơ học được chứng minh bằng diff.
+- `L0-import --check` PASS trước và sau.
+- `compare.py` chạy lại được từ manifest.
+- Các lần quét (`L0-dash`, `L0-tokens`, `L0-names`) PASS trên thư mục mới.
+
+### 9.8. Độ tin cậy
+
+- **HIGH:** các sự kiện ở 9.1 (đều kiểm bằng lệnh); harness ghép được hai DUT qua contract.
+- **MED:** số finding và thời gian; phân loại mù có cần sửa sau Gate S5-A hay không.

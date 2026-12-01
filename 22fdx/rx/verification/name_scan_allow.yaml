@@ -78,3 +78,17 @@
   line: 'm_fpt_lib_(cg|clk_inv); behavioural model|Port-compatible with m_fpt_lib_reset_sync_'
   keep: 'm_fpt_lib_(cg|clk_inv|reset_sync_rising_edge_async_reset_n)'
   why: the cells keep the ports of the fu2 cells (rtl_rule K10, rtl_notes D-23)
+
+# ---- S5: the comparison with the hand-written Block No. 8 of 2026-11-26 (PLAN_CFG_STATUS.md section 9)
+- file: verification/PLAN_CFG_STATUS.md
+  section: '^## 9\. '
+  why: section 9 (S5) describes the hand-written file outside the repository, which keeps its old names (P0)
+- file: verification/hand_compare/run.sh
+  line: '_handwritten/'
+  why: the hand-written file outside the repository keeps its name (P0)
+- file: verification/hand_compare/prep.py
+  line: '^RENAME = |findall\(r"\\bm_fpt_'
+  why: prep.py hand renames the old module names of the hand-written file for the compile (rule Q6) and lists those left
+- file: verification/hand_compare/expected_diff.json
+  line: '"quote_v019": '
+  why: the pre-registered list quotes HAS v0.19 verbatim (rule Q2), and HAS v0.19 used the old names
