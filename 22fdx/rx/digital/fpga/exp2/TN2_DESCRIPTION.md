@@ -6,6 +6,8 @@
 > - **TN2b** ([`fpga/exp2b/`](../exp2b/)): CSI-2 TX Subsystem của AMD phát frame RAW10 vào hai đường nhận CSI-2 đầy
 >   đủ, một trong hai đường dùng `ftel_dphy_rx`.
 >
+> Phiên bản 1.5, ngày 2026-12-01: RTL không còn `` `default_nettype `` (theo yêu cầu của team FPGA), nên Vivado đọc
+> được port `input logic` của RTL (§12, mục "Đọc RTL `ftel_dphy_rx` bằng Vivado"); bench, lệnh và luật so không đổi.
 > Phiên bản 1.4, ngày 2026-11-27: module của RTL về lại tiền tố FX1 `m_ftel_` (wrapper `m_ftel_dphy_rx_wrap`, khối
 > chỉnh `m_ftel_ppi_act_gate`), tiền tố mà flow tổng hợp của team PD nay cũng dùng; bench, lệnh và luật so không đổi.
 > Phiên bản 1.3, ngày 2026-11-04: thứ tự compile của RTL chuyển sang `logical/filelist_rtl.f` (§2); `logical/filelist.f`
@@ -338,8 +340,8 @@ hợp đồng PPI của `ftel_dphy_rx` với controller CSI-2 của chip.
   nhả ở cạnh thứ hai của byte clock. Byte clock của `ftel_dphy_rx` dừng khi clock lane không ở HS; khi đó việc nhả
   reset chờ byte clock chạy, và `ftel_dphy_rx` cũng không đưa `rxactivehs` khi chưa có byte clock.
 - **Kích thước:** 6 flip-flop và 6 LUT với 4 lane. Synth out-of-context trên part của board ở 224 MHz: WNS +1,089 ns.
-- **Port khai báo `input var logic`:** với `` `default_nettype none ``, Vivado synth và XSIM khi không có `--relax`
-  không nhận port `input logic` (lỗi VRFC 10-1103).
+- **Port khai báo `input var logic`:** khối đọc được trong Vivado synth và XSIM dù file đọc trước nó để lại
+  `` `default_nettype `` nào.
 - **Kiểm riêng** (`fpga/rtl/run_rtl.sh`, output ở `fpga/work/rtl/`): lint VCS với 1, 2 và 4 lane; kiểm luật viết RTL;
   unit testbench VCS có model riêng, với burst ngẫu nhiên và burst có hướng, 1, 2 và 4 lane; synth Vivado
   out-of-context. Kết quả ở [`TN2_REPORT.md`](TN2_REPORT.md) §4.2.
@@ -696,10 +698,10 @@ EXP2B_ARGS=+PPI_ADAPTER=1 fpga/exp2b/run_exp2b.sh run 1440 my_gate +FRAMES=4   #
   ([`TN2_REPORT.md`](TN2_REPORT.md) §4.4).
 - **`video_out` không đánh dấu line hỏng:** với dữ liệu pixel, `tuser[1]` luôn bằng 0. ILA trên `video_out` vì vậy
   không tự thấy line hỏng; cần đọc ISR, hoặc bắt cả PPI ([`TN2_REPORT.md`](TN2_REPORT.md) §4.7).
-- **Đọc RTL `ftel_dphy_rx` bằng Vivado:** RTL khai báo port `input logic` dưới `` `default_nettype none ``. XSIM nhận
-  kiểu này khi có `--relax`, và các script của bench đặt `--relax` cho cả compile lẫn elaborate. Khối chỉnh đã gặp lỗi
-  VRFC 10-1103 với kiểu port này khi synth bằng Vivado, nên đã khai báo `input var logic`. RTL của `ftel_dphy_rx` mới
-  được synth bằng Design Compiler, chưa được synth bằng Vivado. Cách xử lý trong flow FPGA chưa chốt; RTL ASIC không
-  sửa chỉ để hợp với tool.
+- **Đọc RTL `ftel_dphy_rx` bằng Vivado:** từ 2026-12-01 RTL không còn `` `default_nettype ``. Trước đó, port
+  `input logic` dưới `` `default_nettype none `` làm Vivado synth dừng với lỗi Synth 8-6735, và XSIM chỉ nhận khi có
+  `--relax`. Vivado 2025.2 nay elaborate wrapper (`synth_design -rtl`) với 1, 2 và 4 lane mà không có lỗi hay
+  warning. Các script của bench vẫn đặt `--relax` cho cả compile lẫn elaborate như trước. RTL của `ftel_dphy_rx` đã
+  được synth bằng Design Compiler; synth đầy đủ bằng Vivado chưa chạy trong bench này.
 - **Phần riêng cho ASIC** của `ftel_dphy_rx` (khối AFE adapter, lấy mẫu bằng clock DDR của clock lane) như ở
   [`TN1_DESCRIPTION.md`](../exp1/TN1_DESCRIPTION.md) §12.

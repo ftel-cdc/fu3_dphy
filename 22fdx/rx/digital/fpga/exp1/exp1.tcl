@@ -26,8 +26,8 @@
 # every scenario of that build from the same snapshot with its own plusargs.
 # Usage: vivado -mode batch -source exp1.tcl -tclargs <build dir> <rate Mb/s> <lanes> [<debug level>]
 # The debug level of xelab is off (fastest) unless given (typical keeps the signals for waveforms).
-# XSIM needs --relax for the RTL (the project default, set here explicitly): its ports are "input logic"
-# under `default_nettype none, which XSIM rejects without it (VRFC 10-1103) while VCS accepts it.
+# --relax for XSIM (the project default, set here explicitly): kept from the time the RTL had "input logic" ports
+# under `default_nettype none (VRFC 10-1103 without it); the RTL has no `default_nettype since 2026-12-01.
 
 set work  [lindex $argv 0]
 set rate  [lindex $argv 1]
