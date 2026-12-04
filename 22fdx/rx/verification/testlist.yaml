@@ -287,10 +287,10 @@ tests:
   - id: L1-flow-kit
     level: L1
     tiers: [full]
-    what: the toy unit of flow/selftest/ through the whole kit on VCS (root, Phase 5, sign-off, import, round trip) with planted faults
+    what: the toy unit of flow/selftest/ through the whole kit on VCS (root, Phase 5, sign-off, import, round trip) with planted faults, written by the flow and verified in place (RULE_DELTA RD-20)
     cwd: verification
     cmd: python3 flow/selftest/toy_e2e.py
-    minutes: 0.5
+    minutes: 1
     needs: {tools: [vcs, urg, git], env: [FTEL_RTL_FLOW, FTEL_PYTHON], python: [jsonschema, yaml]}
     pass: {expect: ['^toy_e2e: \d+/\d+ steps: PASS'], reject: ['^toy_e2e: FAIL ']}
 

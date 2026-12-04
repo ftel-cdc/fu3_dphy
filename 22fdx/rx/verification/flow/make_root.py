@@ -29,6 +29,9 @@ Steps, each reported on one line:
      file of Block No. 8): from digital/logical/ for an imported unit (equal to the sha256 of its record), else
      generated afresh by verification/flow/csr_gen.py. Which ones: those of the filelist of the unit, or for a new
      unit those that the manifest of its block file names under reuse and given (module names);
+     for a unit verified in place (rtl_in_place of its manifest, RULE_DELTA RD-20), new or imported: its RTL from
+     <target>/logical/ byte for byte and read-only into src/rtl/ (an imported unit: each equal to the sha256 of its
+     record), its two packages and its cells into src/reuse/, and src/rtl/filelist.f made from them;
   4. the specification of the unit made again by verification/flow/flow_spec.py into spec/, compared with the
      sha256 recorded by Phase 1;
   5. verif.mk of the root replaced by an include of verification/flow/verif.mk when the unit has a unit.json or no
@@ -148,9 +151,10 @@ def give_cells(root, names, rec=None):
     bad, out, fresh = [], [], None
     for n in names:
         src = os.path.join(imp.REPO, "digital", "logical", n)
-        if n in imp.REUSE:
+        if n in imp.REUSE + imp.PACKAGES:            # a package only for a unit verified in place (RD-20)
+            what = "package" if n in imp.PACKAGES else "cell"
             if rec is not None and sha(open(src, encoding="utf-8").read()) != rec.get("reuse", {}).get(n[:-3]):
-                bad.append(f"digital/logical/{n} (cell of the IP, changed since the import)")
+                bad.append(f"digital/logical/{n} ({what} of the IP, changed since the import)")
             read_only_copy(src, os.path.join(root, imp.REUSE_DIR, n))
         elif n in imp.GIVEN:
             if rec is not None:
@@ -174,37 +178,77 @@ def manifest_cells(unit):
     folder, path = flow_spec.find_block(unit) if imp.REPO == flow_spec.RX else scratch_block(unit)
     man, _ = flow_spec.split_front(open(path, encoding="utf-8").read(), os.path.basename(path))
     names = [f"{m}.sv" for key in ("reuse", "given") for m in man.get(key, [])]
-    wrong = [n for n in names[:len(man.get("reuse", []))] if n not in imp.REUSE] + \
+    ok_reuse = imp.REUSE + (imp.PACKAGES if man.get("rtl_in_place") else ())   # packages: in place only (RD-20)
+    wrong = [n for n in names[:len(man.get("reuse", []))] if n not in ok_reuse] + \
             [n for n in names[len(man.get("reuse", [])):] if n not in imp.GIVEN]
     if wrong:
-        fail(f"the manifest of {unit} names {wrong}: reuse takes {list(imp.REUSE)}, given takes {list(imp.GIVEN)} "
-             "(module names, without .sv)")
+        fail(f"the manifest of {unit} names {wrong}: reuse takes {list(ok_reuse)}, given takes {list(imp.GIVEN)} "
+             "(module names, without .sv; the two packages only with rtl_in_place)")
     return names
 
 
-def restore(unit, rec, root, u):
-    """RTL, bench, checker and adapter of an imported unit back at their places in the design root."""
-    files, target = rec["files"], rec["target"]
-    flist = os.path.join(imp.REPO, target, "logical", f"filelist_{unit}.f")
-    names = [os.path.basename(ln.strip()) for ln in open(flist) if ln.strip() and not ln.startswith("//")]
-    given = [n for n in names if n in imp.GIVEN]
-    names = [n for n in names if n not in imp.GIVEN]
-    bad, out = [], []
-    os.makedirs(os.path.join(root, "src", "rtl"), exist_ok=True)
+def give_in_place(unit, root, rec=None):
+    """The RTL of a unit verified in place (RULE_DELTA RD-20): the files that rtl_in_place of its manifest names, from
+    <target>/logical/ byte for byte and read-only into src/rtl/; the packages and cells of its manifest (an imported
+    unit: of its record) into src/reuse/; src/rtl/filelist.f with the packages first, then the cells, then the RTL.
+    For an imported unit the files are those of its record, each equal to its sha256 there."""
+    target = rec["target"] if rec else imp.target_of(unit)
+    names = [f"{m}.sv" for m in imp.in_place(unit)]
+    bad = []
+    if rec is not None:
+        kept = [f"{m}.sv" for m in rec["rtl_in_place"]]
+        if sorted(kept) != sorted(names):
+            bad.append(f"rtl_in_place of the manifest {sorted(names)} is not that of the import {sorted(kept)}")
+        names = kept
+    rtl_dir = os.path.join(root, "src", "rtl")
+    os.makedirs(rtl_dir, exist_ok=True)
+    bad += [f"src/rtl/{os.path.basename(p)} (not named by rtl_in_place)"
+            for p in glob.glob(os.path.join(rtl_dir, "*.sv")) if os.path.basename(p) not in names]
+    out = []
     for n in names:
-        key = f"{target}/logical/{n}"
-        t = open(os.path.join(imp.REPO, key), encoding="utf-8").read()
-        flow = t[len(imp.COPYRIGHT):] if t.startswith(imp.COPYRIGHT) else t
-        if sha(imp.rewrite(flow, True)) != files.get(key):
-            bad.append(key)
-        open(os.path.join(root, "src", "rtl", n), "w", encoding="utf-8").write(flow)
+        src = os.path.join(imp.REPO, target, "logical", n)
+        if not os.path.isfile(src):
+            bad.append(f"{target}/logical/{n} (named by rtl_in_place, not found)")
+            continue
+        if rec is not None and sha(open(src, encoding="utf-8").read()) != rec.get("rtl_in_place", {}).get(n[:-3]):
+            bad.append(f"{target}/logical/{n} (RTL verified in place, changed since its Gate 5: verify the unit again)")
+        read_only_copy(src, os.path.join(rtl_dir, n))
         out.append(f"src/rtl/{n}")
-    reuse = [f"{m}.sv" for m in rec.get("reuse", {})]
-    got, cell_bad = give_cells(root, given + reuse, rec)
-    out += got
-    bad += cell_bad
-    open(os.path.join(root, "src", "rtl", "filelist.f"), "w").write(
-        "".join(f"{imp.REUSE_DIR}/{n}\n" for n in given + reuse) + "".join(f"src/rtl/{n}\n" for n in names))
+    reuse = [f"{m}.sv" for key in ("given", "reuse") for m in rec.get(key, {})] if rec else manifest_cells(unit)
+    first = [n for n in imp.PACKAGES if n in reuse] + [n for n in reuse if n not in imp.PACKAGES]
+    got, cell_bad = give_cells(root, first, rec)
+    open(os.path.join(rtl_dir, "filelist.f"), "w").write(
+        "".join(f"{imp.REUSE_DIR}/{n}\n" for n in first) + "".join(f"src/rtl/{n}\n" for n in names))
+    return out + got + ["src/rtl/filelist.f"], bad + cell_bad
+
+
+def restore(unit, rec, root, u):
+    """RTL, bench, checker and adapter of an imported unit back at their places in the design root; the RTL of a unit
+    verified in place from <target>/logical/ as it is (give_in_place)."""
+    files, target = rec["files"], rec["target"]
+    if rec.get("rtl_in_place"):
+        out, bad = give_in_place(unit, root, rec)
+    else:
+        flist = os.path.join(imp.REPO, target, "logical", f"filelist_{unit}.f")
+        names = [os.path.basename(ln.strip()) for ln in open(flist) if ln.strip() and not ln.startswith("//")]
+        given = [n for n in names if n in imp.GIVEN]
+        names = [n for n in names if n not in imp.GIVEN]
+        bad, out = [], []
+        os.makedirs(os.path.join(root, "src", "rtl"), exist_ok=True)
+        for n in names:
+            key = f"{target}/logical/{n}"
+            t = open(os.path.join(imp.REPO, key), encoding="utf-8").read()
+            flow = t[len(imp.COPYRIGHT):] if t.startswith(imp.COPYRIGHT) else t
+            if sha(imp.rewrite(flow, True)) != files.get(key):
+                bad.append(key)
+            open(os.path.join(root, "src", "rtl", n), "w", encoding="utf-8").write(flow)
+            out.append(f"src/rtl/{n}")
+        reuse = [f"{m}.sv" for m in rec.get("reuse", {})]
+        got, cell_bad = give_cells(root, given + reuse, rec)
+        out += got
+        bad += cell_bad
+        open(os.path.join(root, "src", "rtl", "filelist.f"), "w").write(
+            "".join(f"{imp.REUSE_DIR}/{n}\n" for n in given + reuse) + "".join(f"src/rtl/{n}\n" for n in names))
     sva = {os.path.basename(p): p for p in (u["sva_files"] if u else [])}
     pre = f"verification/{unit}/"
     for key in sorted(files):
@@ -305,6 +349,12 @@ def build_root(unit, update=False, commit=None, detach=False, flow=None, work=No
             fail(f"restored files that the import would not write again identically: {bad}")
         say("restore", f"{len(out)} files from {rec['target']}/logical/ and verification/{unit}/ (rewrite of the "
             "import checked on every one)")
+    elif imp.in_place(unit):
+        out, bad = give_in_place(unit, root)
+        if bad:
+            fail(f"RTL verified in place: {bad}")
+        say("in place", f"{', '.join(out)}, read-only: the RTL of the unit, its packages and cells byte for byte from "
+            "the logical/ folders (RULE_DELTA RD-20)")
     else:
         wip = os.path.join(root, "src", "rtl", "filelist.f")
         listed = [os.path.basename(x) for x in open(wip).read().split()] if os.path.isfile(wip) else \
@@ -457,6 +507,71 @@ def selftest():
             expect("a manifest that names a file that is no cell of the IP is refused", e and "reuse takes" in e)
             if os.path.isdir(os.path.join(work, "csr9")):
                 run(["git", "-C", flow, "worktree", "remove", "--force", os.path.join(work, "csr9")])
+            # A unit verified in place (RULE_DELTA RD-20): its RTL and the two packages from digital/logical/
+            logical = os.path.join(repo, "digital", "logical")
+            inp = os.path.join(logical, "m_ftel_dphy_rx_inp.sv")
+            open(inp, "w").write("module m_ftel_dphy_rx_inp\n  import ftel_dphy_rx_pkg::*;\n"
+                                 "  #(parameter int P_W = C_W) (input logic i_clk);\nendmodule\n")
+            for n in imp.PACKAGES:
+                open(os.path.join(logical, n), "w").write(f"package {n[:-3]};\n  localparam int C_W = 8;\nendpackage\n")
+            blk = lambda u, man: open(os.path.join(doc, "blocks", f"{flow_spec.PREFIX}_{u}.md"), "w").write(
+                flow_spec.SELF_BLOCK.replace("block: regs\n", f"block: {u}\n{man}"))
+            pk = [n[:-3] for n in imp.PACKAGES]
+            man_inp = f"rtl_in_place: [m_ftel_dphy_rx_inp]\nreuse: [{pk[1]}, m_ftel_dphy_rx_sync, {pk[0]}]\n"
+            blk("inp", man_inp)
+            r, e = attempt(build_root, "inp", flow=flow, work=work, commit=fc, detach=True)
+            ri = os.path.join(work, "inp")
+            got = lambda rel: open(os.path.join(ri, rel), "rb").read() if os.path.isfile(os.path.join(ri, rel)) else b""
+            ro = lambda rel: os.path.isfile(os.path.join(ri, rel)) and not os.access(os.path.join(ri, rel), os.W_OK)
+            order = [f"{imp.REUSE_DIR}/{n}" for n in imp.PACKAGES] + ["src/reuse/m_ftel_dphy_rx_sync.sv",
+                                                                       "src/rtl/m_ftel_dphy_rx_inp.sv"]
+            expect("in place: a new unit gets its RTL byte for byte and read-only in src/rtl/, the packages and the "
+                   "cell read-only in src/reuse/, and a filelist with the packages first (config before pkg), then "
+                   "the cell, then the RTL",
+                   e is None and got("src/rtl/m_ftel_dphy_rx_inp.sv") == open(inp, "rb").read()
+                   and all(ro(p) for p in order) and got("src/rtl/filelist.f").decode().split() == order)
+            # the import of the unit in place: the records of the gates and the bench of the toy root
+            for d in ("schemas", "src/tb", "src/sva", "src/verification"):
+                shutil.copytree(os.path.join(root0, d), os.path.join(ri, d), dirs_exist_ok=True)
+            r2, e2 = attempt(imp.do_import, "inp", ri, None) if e is None else (None, e)
+            rec_i = json.load(open(imp.record_path())).get("inp", {}) if e2 is None else {}
+            expect("in place: the import records the sha256 of the RTL and of the packages, writes no RTL",
+                   e2 is None and sorted(rec_i.get("rtl_in_place", {})) == ["m_ftel_dphy_rx_inp"]
+                   and not any("/logical/" in k for k in rec_i.get("files", {})))
+            run(["git", "-C", flow, "worktree", "remove", "--force", ri])
+            r, e = attempt(build_root, "inp", flow=flow, work=work, commit=fc, detach=True)
+            expect("in place: an imported unit is restored from digital/logical/ with the sha256 of its record, "
+                   "read-only, the same filelist",
+                   e is None and got("src/rtl/m_ftel_dphy_rx_inp.sv") == open(inp, "rb").read()
+                   and all(ro(p) for p in order) and got("src/rtl/filelist.f").decode().split() == order
+                   and os.path.isfile(os.path.join(ri, "src", "tb", "tb_toy.sv")))
+            for plant, undo, msg, what in (
+                    (lambda: open(inp, "a").write("// fixed after the Gate 5\n"), None,
+                     "changed since its Gate 5", "the RTL in digital/logical/ changed since the Gate 5"),
+                    (lambda: open(os.path.join(logical, imp.PACKAGES[1]), "a").write("// changed\n"), None,
+                     "package of the IP, changed since the import", "a package changed since the import"),
+                    (lambda: blk("inp", man_inp.replace("[m_ftel_dphy_rx_inp]", "[m_ftel_dphy_rx_inp, m_x]")),
+                     lambda: blk("inp", man_inp), "is not that of the import",
+                     "rtl_in_place of the manifest no longer that of the import")):
+                keep_l = {n: open(os.path.join(logical, n)).read() for n in os.listdir(logical)}
+                run(["git", "-C", flow, "worktree", "remove", "--force", ri])
+                plant()
+                r, e = attempt(build_root, "inp", flow=flow, work=work, commit=fc, detach=True)
+                expect(f"in place: {what} stops the restore", e and msg in e)
+                for n, text_ in keep_l.items():
+                    open(os.path.join(logical, n), "w").write(text_)
+                if undo:
+                    undo()
+            run(["git", "-C", flow, "worktree", "remove", "--force", ri])
+            blk("inq", f"reuse: [{pk[0]}]\n")
+            r, e = attempt(build_root, "inq", flow=flow, work=work, commit=fc, detach=True)
+            expect("a package named by a manifest without rtl_in_place is refused", e and "reuse takes" in e)
+            blk("inr", "rtl_in_place: [m_ftel_dphy_rx_none]\n")
+            r, e = attempt(build_root, "inr", flow=flow, work=work, commit=fc, detach=True)
+            expect("rtl_in_place that names a file missing from digital/logical/ is refused", e and "not found" in e)
+            for u_ in ("inq", "inr"):
+                if os.path.isdir(os.path.join(work, u_)):
+                    run(["git", "-C", flow, "worktree", "remove", "--force", os.path.join(work, u_)])
             open(os.path.join(root0, "work", "build_contract.py"), "w").write('print("built")\n')
             if fresh:                           # the toy imported with the generated register file given
                 for n in imp.GIVEN:

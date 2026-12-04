@@ -32,8 +32,10 @@ reset that enters by a pin names it with pin:), reset_out (optional), has: funct
 links_section (the section that holds the rules of the link tables, optional), pins, requirements, decisions,
 parameters, registers, references, context, external, pin_prefix (per pin table, the protocol tag that the ports
 of its pins take after their direction, PRT-01 of the RTL design rules: {"Table 5-3": apb} makes psel i_apb_psel).
-Read by make_root.py only: reuse (cells of the IP) and given
-(generated files) that a new unit receives read-only in src/reuse/, as module names.
+Read by make_root.py only: reuse (cells of the IP; the two packages of the IP only with rtl_in_place) and given
+(generated files) that a new unit receives read-only in src/reuse/, as module names. Read by make_root.py and
+flow_import.py: rtl_in_place, the modules of a unit verified in place (RULE_DELTA RD-20), whose RTL stays in
+logical/ as it is.
 
 Usage:
   flow_spec.py <block> --out DIR      write DIR/ftel_dphy_rx_<block>_spec.md and DIR/figures/

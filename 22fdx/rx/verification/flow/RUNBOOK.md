@@ -116,6 +116,18 @@ $PY verification/flow/probe/csr_probe.py   # measure the generated file on VCS a
   folder, the unit restored by `make_root.py`, every test at every verification configuration; `--full` adds
   mutation, coverage, inspection, report and the negative elaboration, compared with the record of the import),
   tests `L1-<unit>` and `L1-<unit>-full`.
+- A unit verified in place (`RULE_DELTA.md` RD-20, the core at P5):
+  - the manifest of its block file names its modules under `rtl_in_place`, its two packages and its cells under
+    `reuse`;
+  - `make_root.py` copies these files from `<target>/logical/` byte for byte and read-only into `src/rtl/` and
+    `src/reuse/` and writes `src/rtl/filelist.f`, the packages first;
+  - never edit them in the root: the import compares them with `logical/` byte for byte, refuses on any
+    difference, writes no RTL and records their sha256 under `rtl_in_place`;
+  - `unit.json`: the inspection keeps only the checks that RD-20 allows, and `mutation.skip_files` names the two
+    packages and the cells (`mutate.py` refuses a file outside `src/rtl/` that is not skipped);
+  - `--check` fails once one of these files changes in `logical/` (a bug fix, a merge from dev): verify the unit
+    again with `L1-<unit>-full`. `--rules` says that the rules of the IP apply, and `check_rtl_rules.py` checks
+    these files like any file of the IP.
 - After the import: `flow_import.py <unit> --check` and `--rules`, the scans (`L0-dash`, `L0-tokens`, `L0-names`),
   `L0-vcs-lint` (`digital/sim/vcs_lint.sh` lints Block No. 8 at its three configurations once
   `logical/filelist_cfg_status.f` exists), then the smoke tier.

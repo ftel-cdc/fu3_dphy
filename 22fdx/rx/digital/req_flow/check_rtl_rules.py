@@ -17,7 +17,8 @@ Usage:
                      [--json <out>] [--import-record <json>]
 Files imported from the in-house RTL flow (verification/flow/import.json of 22fdx/rx, stage imported, or the
 record given by --import-record) are skipped and counted: they follow the rules of that flow, checked by
-verification/flow/flow_import.py <unit> --rules (rtl_rule.md 1.8).
+verification/flow/flow_import.py <unit> --rules (rtl_rule.md 1.8). RTL verified in place (rtl_in_place of a record,
+RULE_DELTA RD-20 of 22fdx/rx) is not a file of the record: it is checked like any file of the IP.
   check_rtl_rules.py --selftest-negative --workdir <scratch dir>
 Exit status: 0 = no violation, 1 = violations, 2 = usage error or selftest failure.
 """
@@ -1282,17 +1283,21 @@ def selftest_negative(workdir):
         run_case(name, (key, old, new), rule)
 
     # rtl_rule.md 1.8: the file of an imported record is skipped; the same file is checked when the record does not
-    # list it, or lists it at stage "sources" (work in progress of the flow, not imported)
+    # list it, or lists it at stage "sources" (work in progress of the flow, not imported), or names it under
+    # rtl_in_place (RTL verified in place keeps the rules of the IP, RULE_DELTA RD-20 of 22fdx/rx)
     name, key, old, new, rule = NEGATIVE[0]
     run_case("import fixture: " + name, (key, old, new), rule)
     demo = os.path.join(work, base[key][0])
     rec_base = os.path.join(workdir, "check_rtl_rules_import")
     record = os.path.join(rec_base, "verification", "flow", "import.json")
     for stage, listed, want in (("imported", True, "skipped"), ("sources", True, "checked"),
-                                ("imported", False, "checked")):
+                                ("imported", False, "checked"), ("imported", "in place", "checked")):
         os.makedirs(os.path.dirname(record), exist_ok=True)
-        files = {os.path.relpath(demo, rec_base): "0"} if listed else {"digital/logical/m_other.sv": "0"}
-        json.dump({"unit": {"stage": stage, "files": files}}, open(record, "w", encoding="utf-8"))
+        files = {os.path.relpath(demo, rec_base): "0"} if listed is True else {"digital/logical/m_other.sv": "0"}
+        rec = {"stage": stage, "files": files}
+        if listed == "in place":
+            rec.update(target="digital", rtl_in_place={os.path.splitext(os.path.basename(demo))[0]: "0"})
+        json.dump({"unit": rec}, open(record, "w", encoding="utf-8"))
         skipped = []
         v, checked = run([work], "ip", structured, spec, import_record=record, skipped=skipped)
         rules = sorted({x["rule"] for x in v})
@@ -1300,8 +1305,9 @@ def selftest_negative(workdir):
             ok = skipped == [demo] and demo not in checked and rule not in rules
         else:
             ok = skipped == [] and demo in checked and rule in rules
-        results.append((f"a planted {rule} in a file {'listed' if listed else 'not listed'} by a record at stage "
-                        f"{stage} is {want}", ok, f"skipped {[os.path.basename(f) for f in skipped]}, reported {rules}"))
+        how = {True: "listed", False: "not listed", "in place": "named under rtl_in_place"}[listed]
+        results.append((f"a planted {rule} in a file {how} by a record at stage {stage} is {want}", ok,
+                        f"skipped {[os.path.basename(f) for f in skipped]}, reported {rules}"))
     shutil.rmtree(rec_base, ignore_errors=True)
     documented = set(re.findall(r"^\| (\w+) \[M\]", open(RULE_DOC, encoding="utf-8").read(), re.M))
     covered = {rule for _, _, _, _, rule in NEGATIVE}

@@ -57,12 +57,16 @@
       "source": "{kit}/sim/flow/inspect_rtl.py",
       "kind": "adapted",
       "reasons": [
-        "no_foreign_instance compares the sets of modules, not the lists of instance statements: a module instantiated once explicitly and once in a generate block of one parent is one entry of the hierarchy, as the check instances reads it; with lists no unit.json passed both checks (cfg_status, 2026-12-01)"
+        "no_foreign_instance compares the sets of modules, not the lists of instance statements: a module instantiated once explicitly and once in a generate block of one parent is one entry of the hierarchy, as the check instances reads it; with lists no unit.json passed both checks (cfg_status, 2026-12-01)",
+        "lp_values reads parameters and localparams typed int, int unsigned, integer or bit as well as logic: the core of the IP, verified in place, types them int (R7 of the IP; the flow writes logic [31:0], RD-8); probe P5.1 measured a NameError on all six units without it (RD-20, P5.2, 2026-12-01)",
+        "package_values and const: the localparams of the packages that src/rtl/filelist.f names in src/reuse/ start the constants of every module, and a scope pkg::NAME reads as NAME: the core takes its constants from two packages (RD-20, P5.2, 2026-12-01)",
+        "the sensitivity 'posedge c or negedge r' (the IP) reads as 'posedge c, negedge r' (the flow) in clock_edges and one_clock_domain (RD-20, P5.2, 2026-12-01)",
+        "control() plants defects only for the families of checks the unit uses, as the docstring of plant() said; before, a family the unit does not use (instances on the core) made the control fail and the inspection exit 1; plant() takes the root for the constants of the packages (RD-20, P5.2, 2026-12-01)"
       ],
-      "sha256": "e65425805fc54bbc8afe38d6af9fbd2ac58fa74149ddf00e4d679c0dc60f6fcb",
+      "sha256": "c7c3a3e456d762a415f82fbfd242bba7ddde06dbe6dd00a7e00af2dcab54049c",
       "source_sha256": "1337ce335ec4e853adc836d31b8deef31c1a93bca6ef762792f498724ba890a0",
-      "diff_sha256": "db893d8eb0e6a4921558f32bf5c09eb31af30e6eadc8b77598b86f0077d6805c",
-      "diff_lines": 5
+      "diff_sha256": "68d24568d0ffed9acd21b1d8eb15a688c19808589fa40cd820df65685bf23cbf",
+      "diff_lines": 54
     },
     "rule_check.py": {
       "source": "{kit}/sim/flow/rule_check.py",
@@ -115,7 +119,7 @@
         "--index over both HAS and a selftest with planted faults; compare() shared by --check and the selftest",
         "P4 (2026-11-28): docstring names the manifest keys reuse and given read by make_root.py; has.pin_prefix gives the ports of a pin table their protocol tag (PRT-01 of the RTL design rules); nested(): a chapter (level 2) copied into a Part goes one level down; two selftest cases"
       ],
-      "sha256": "b245310ee1539712523824ff540f5a5bc9ac4fa85c3ab06104ead7fd3a4c22d5",
+      "sha256": "800f63c517322ba3956abbf8b065017f2ed5dcae00397aa9cfd69b305d6e931b",
       "source_sha256": "ea4e279c0b14eada830d888b8b7b31c56172e4870edd771587fb34f63f541cff",
       "diff_sha256": "c40ed7251d1388a7f0f9b919404fdd6eb9b83b9f39057a954d898c606699cf0c",
       "diff_lines": 522
@@ -132,12 +136,13 @@
         "errors raise Stop, so that the selftest and make_root.py call the functions in process; a selftest with planted faults",
         "a full import refuses, and writes nothing, while verification/<unit>/ holds files it does not write (the work in progress of an earlier --sources-only import): it lists them for git rm and never deletes; not_written() shared with --check; two planted cases in the selftest",
         "P4 (2026-11-28): generated files (GIVEN) are taken from src/reuse/, compared with a fresh generation of csr_gen.py, copied byte for byte into digital/logical/ and listed first in filelist_<unit>.f, their sha256 under given in the record; three planted cases",
-        "S4 of P4 (2026-12-01): rewrite() removes a suffix \" (user)\" after the Author (RULE_DELTA RD-11); --rules runs rule_check.py of the flow on the imported RTL, generated files aside, in place of check_rtl_rules.py of the IP, which skips imported files (rtl_rule.md 1.8); imported() shared by --rules and --rewrite; two planted cases"
+        "S4 of P4 (2026-12-01): rewrite() removes a suffix \" (user)\" after the Author (RULE_DELTA RD-11); --rules runs rule_check.py of the flow on the imported RTL, generated files aside, in place of check_rtl_rules.py of the IP, which skips imported files (rtl_rule.md 1.8); imported() shared by --rules and --rewrite; two planted cases",
+        "P5.2 (2026-12-04): a unit verified in place (RULE_DELTA RD-20, rtl_in_place of the manifest): the RTL of the root compared with <target>/logical/ byte for byte, never written, its sha256 recorded under rtl_in_place and checked by --check; the two packages of the IP given in src/reuse/ to such a unit only; --rules says that the rules of the IP apply; eight planted cases"
       ],
-      "sha256": "b709ca77d30d2e033e4658d4f70d002b8c799e0fa4b75048f6a78805a4131c06",
+      "sha256": "26974fedf331ecb9ab8b7d9eb6fe71264f34f3185b53020f60cc41e095e0c211",
       "source_sha256": "ab71b97ab2f9a990cb75bf62860d2f403ceadd491ea43c6960a434cb3a716092",
-      "diff_sha256": "12d66b90cfff34e275dc093e5f88d02d4eef5bad8e29cf734856757e2292a7a3",
-      "diff_lines": 510
+      "diff_sha256": "b07959520eb82dd5b7c0d98a167699bddab754b1e8eb9fbc630db96460a710b8",
+      "diff_lines": 605
     },
     "make_root.py": {
       "source": "{kit}/sim/flow/make_root.py",
@@ -148,12 +153,13 @@
         "the specification by flow_spec.build in process; no model tables and no vectors step",
         "flow_env.sh exports DPHY_RX_ROOT and DPHY_RX_PATH; FTEL_RTL_FLOW, FTEL_RTL_WORK and FTEL_PYTHON also read from verification/.env",
         "errors raise Stop; build_root() callable in process; a selftest on a scratch repository and a scratch flow checkout",
-        "P4 (2026-11-28): cells of the IP and generated files of a new unit named by the manifest keys reuse and given; generated files given read-only into src/reuse/ (fresh generation, or digital/logical/ checked against the record); four planted cases"
+        "P4 (2026-11-28): cells of the IP and generated files of a new unit named by the manifest keys reuse and given; generated files given read-only into src/reuse/ (fresh generation, or digital/logical/ checked against the record); four planted cases",
+        "P5.2 (2026-12-04): a unit verified in place (RULE_DELTA RD-20): its RTL from <target>/logical/, its packages and cells, byte for byte and read-only, filelist with the packages first; once imported each file checked against the sha256 of the record and the manifest against the record; the code diff taken against the recorded source (found in the history of the kit); six planted cases"
       ],
-      "sha256": "63565591673e9ac984c49655ff8415515d5b3ebc96b2ae79ddc36c6c2f989251",
+      "sha256": "2b469afd30a12cbf732a9d700046f6e5985ef430cbe405a74949c2848887b4cc",
       "source_sha256": "3f31fff9971b2f752e57c171f7367c135a9cbfa672d808f6d5d60c6c36c76a77",
-      "diff_sha256": "5b288ed00efd624899480ce60bafa932bc197610342ca9ef9fa3868e889592cf",
-      "diff_lines": 412
+      "diff_sha256": "6e46887bde4b1359d5a4e6dee5e49aa39f764c33c4de7709fe346dbd00cf1f36",
+      "diff_lines": 499
     },
     "csr_gen.py": {
       "source": "{kit}/gen/ftel_{name}_csr_gen.py",
@@ -178,7 +184,7 @@
     },
     "RUNBOOK.md": {
       "kind": "new",
-      "sha256": "30e42e82ac9cbd29f7f7a3825e241964b6c2e86446e24cf94d1ca1b7f9b99810"
+      "sha256": "87facc89b1f6cd5495512c5ad9d8c126ef00880cf21662f6093bb8c68a483f0d"
     },
     "RULE_DELTA.md": {
       "kind": "new",
@@ -190,7 +196,7 @@
     },
     "unit_regress.py": {
       "kind": "new",
-      "sha256": "737c532e7d68f6a6fb0f99e047d990deb64fdbf2bc995dd716279d4524f533c5"
+      "sha256": "beb9fec0f97235cc070b34fee51785866ba225f34dec690192b72782db47af4a"
     },
     "probe/fatal_read.sh": {
       "kind": "new",

@@ -18,7 +18,8 @@
 In a temporary folder:
   1. make_root.py: a detached worktree of $FTEL_RTL_FLOW at the commit of the record of the unit in
      verification/flow/import.json, the unit restored from 22fdx/rx (RTL from <target>/logical/, bench, checker,
-     adapter, sources of the flow; every restored file checked against the rewrite of the import); the records of
+     adapter, sources of the flow; every restored file checked against the rewrite of the import, the RTL of a
+     unit verified in place against its sha256 in the record, RULE_DELTA RD-20); the records of
      Phase 1 to 3a built again must equal those of the repository;
   2. make unit-check dut-compile regression: every test of unit.json passes at the configuration of the contract;
      when the unit has the target regression-configs (its own verif.mk), every test passes at every verification

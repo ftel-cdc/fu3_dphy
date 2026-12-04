@@ -16,8 +16,13 @@ The flow runs outside this repository (verification/flow/RUNBOOK.md). After Gate
 script copies:
   src/rtl/m_ftel_dphy_rx_<unit>*.sv        -> digital/logical/ or top/logical/, the HAS of the block file deciding
                                               (+ logical/filelist_<unit>.f; the filelists of the IP are not touched)
-  src/reuse/*.sv named by src/rtl/filelist.f -> not copied: each is a cell of the IP (REUSE), byte for byte its file
-                                              in digital/logical/; the record keeps its sha256 under "reuse"
+  src/rtl/*.sv of a unit verified in place -> not copied: the manifest of its block file names that RTL under
+                                              rtl_in_place, and it stays in <target>/logical/ as it is (RULE_DELTA
+                                              RD-20); each file must equal its copy in the root byte for byte; the record
+                                              keeps its sha256 under "rtl_in_place"; no filelist_<unit>.f is written
+  src/reuse/*.sv named by src/rtl/filelist.f -> not copied: each is a cell of the IP (REUSE), or for a unit verified in
+                                              place one of its two packages (PACKAGES), byte for byte its file in
+                                              digital/logical/; the record keeps its sha256 under "reuse"
   src/reuse/ generated files (GIVEN)       -> digital/logical/ byte for byte, once each equals a fresh generation of
                                               verification/flow/csr_gen.py; first in filelist_<unit>.f; the record
                                               keeps its sha256 under "given"
@@ -44,7 +49,9 @@ Usage:
   flow_import.py <unit> --rules                            verification/flow/rule_check.py on its imported RTL, as
                                                            the repository holds it, generated files aside: the
                                                            rules of the flow stand in for check_rtl_rules.py of the
-                                                           IP, which skips imported files (RULE_DELTA section 4)
+                                                           IP, which skips imported files (RULE_DELTA section 4);
+                                                           a unit verified in place passes it with a note: the
+                                                           rules of the IP apply to its RTL (RD-20)
   flow_import.py <unit> --rewrite [--tokens FILE]          the rewrites applied again to its imported RTL
   flow_import.py selftest                                  planted cases on a scratch repository and root
   --repo DIR: another copy of 22fdx/rx (default: this one), for the selftest and the toy unit of L1-flow-kit.
@@ -93,6 +100,9 @@ GIVEN = (f"m_{PREFIX}_csr_sync.sv", f"m_{PREFIX}_csr.sv")
 # byte for byte the file of digital/logical/, never copied back.
 REUSE_DIR = "src/reuse"
 REUSE = tuple(f"m_{PREFIX}_{c}.sv" for c in ("sync", "tsync", "rst_sync", "cg", "clk_inv"))
+# The two packages of the IP: given like a cell, and only to a unit whose RTL is verified in place (RULE_DELTA RD-20;
+# the flow writes no package, RD-6).
+PACKAGES = (f"{PREFIX}_config_pkg.sv", f"{PREFIX}_pkg.sv")
 WIP_SRC = ["src/rtl/*.sv", "src/rtl/filelist.f", "src/sva/*.sv", "src/tb/*.sv", "src/tb/*.py", "src/tb/tests/*.svh",
            "src/verification/dut_adapter.sv", "work/rtl/PROGRESS.md"]
 RULES = {r"spec_template/[A-Za-z0-9]+_RTL_Design_Rule\.md": "FTEL_RTL_RULE",
@@ -124,6 +134,19 @@ def target_of(unit):
     if len(hits) != 1:
         fail(f"unit {unit}: {len(hits)} block files {PREFIX}_{unit}.md under digital/doc/blocks and top/doc/blocks", 2)
     return hits[0]
+
+
+def in_place(unit):
+    """Module names of the RTL that a unit verifies in place (RULE_DELTA RD-20): the key rtl_in_place of the manifest
+    of its block file. Empty for a unit whose RTL the flow writes. That RTL stays in <target>/logical/ as it is: the
+    root gets a read-only copy, the import writes none and records its sha256."""
+    import yaml
+    path = os.path.join(REPO, target_of(unit), "doc", "blocks", f"{PREFIX}_{unit}.md")
+    m = re.match(r"---\n(.*?)\n---\n", open(path, encoding="utf-8").read(), re.S)
+    names = ((yaml.safe_load(m.group(1)) if m else None) or {}).get("rtl_in_place") or []
+    if not isinstance(names, list) or not all(isinstance(n, str) and re.fullmatch(r"m_\w+", n) for n in names):
+        fail(f"{os.path.relpath(path, REPO)}: rtl_in_place takes a list of module names (m_..., without .sv)", 2)
+    return names
 
 
 def rewrite(text, rtl):
@@ -176,12 +199,13 @@ def import_os_first(text):
 
 def flow_sources(unit, root, sources_only):
     out = {}
+    held_in_place = bool(in_place(unit))        # its RTL and filelist come from <target>/logical/ (RD-20)
     for pat in FLOW_SRC + (WIP_SRC if sources_only else []):
         for p in sorted(glob.glob(os.path.join(root, pat))):
             rel = os.path.relpath(p, root)
             if (rel in FLOW_SKIP and not sources_only) or not os.path.isfile(p):
                 continue
-            if rel.startswith("src/rtl/") and os.path.basename(rel) in GIVEN:
+            if rel.startswith("src/rtl/") and (os.path.basename(rel) in GIVEN or held_in_place):
                 continue
             out[f"verification/{unit}/flow/{rel}"] = portable(rewrite(open(p, encoding="utf-8").read(), False), rel, root)
     return out
@@ -223,7 +247,10 @@ def rtl_files(unit, root, target):
     in_rtl = [n for n in names if n in GIVEN]
     if in_rtl:
         fail(f"src/rtl/ holds {in_rtl}: a generated file is given read-only in {REUSE_DIR}/ by make_root.py")
-    reuse, given, fresh = {}, {}, None
+    kept = sorted(f"{m}.sv" for m in in_place(unit))
+    if kept and sorted(names) != kept:
+        fail(f"src/rtl/ holds {sorted(names)}, the manifest names rtl_in_place {kept}")
+    reuse, given, fresh, rtl = {}, {}, None, {}
     out = {}
     for n in reused:
         p, ip = os.path.join(root, REUSE_DIR, n), os.path.join(REPO, "digital", "logical", n)
@@ -235,20 +262,33 @@ def rtl_files(unit, root, target):
             given[n[:-3]] = sha(fresh[n])
             out[f"{target}/logical/{n}"] = fresh[n]
             continue
-        if n not in REUSE or not os.path.isfile(p) or not os.path.isfile(ip) or \
+        if n in PACKAGES and not kept:
+            fail(f"{REUSE_DIR}/{n}: a package of the IP is given only to a unit verified in place (RULE_DELTA RD-6, "
+                 "RD-20)")
+        what = "package" if n in PACKAGES else "cell"
+        if n not in REUSE + PACKAGES or not os.path.isfile(p) or not os.path.isfile(ip) or \
                 open(p, "rb").read() != open(ip, "rb").read():
-            fail(f"{REUSE_DIR}/{n} is not a cell of the IP, byte for byte its file in digital/logical/")
+            fail(f"{REUSE_DIR}/{n} is not a {what} of the IP, byte for byte its file in digital/logical/")
         reuse[n[:-3]] = sha(open(ip, "rb").read())
-    for n in names:
-        out[f"{target}/logical/{n}"] = rewrite(open(os.path.join(root, "src", "rtl", n), encoding="utf-8").read(), True)
-    out[f"{target}/logical/filelist_{unit}.f"] = "".join(
-        f"{TARGET_VAR[target]}/logical/{n}\n" for n in [g for g in reused if g in GIVEN] + names)
+    if kept:                                    # RTL verified in place: compared, recorded, never written (RD-20)
+        for n in names:
+            p, ip = os.path.join(root, "src", "rtl", n), os.path.join(REPO, target, "logical", n)
+            if not os.path.isfile(ip) or open(p, "rb").read() != open(ip, "rb").read():
+                fail(f"src/rtl/{n} is not {target}/logical/{n} byte for byte: the RTL of a unit verified in place is "
+                     "never edited in the root (RULE_DELTA RD-20); nothing written")
+            rtl[n[:-3]] = sha(open(ip, "rb").read())
+    else:
+        for n in names:
+            out[f"{target}/logical/{n}"] = rewrite(open(os.path.join(root, "src", "rtl", n), encoding="utf-8").read(),
+                                                   True)
+        out[f"{target}/logical/filelist_{unit}.f"] = "".join(
+            f"{TARGET_VAR[target]}/logical/{n}\n" for n in [g for g in reused if g in GIVEN] + names)
     for sub, pats in VERIF.items():
         for pat in pats:
             for p in sorted(glob.glob(os.path.join(root, sub, pat))):
                 rel = os.path.relpath(p, os.path.join(root, sub))
                 out[f"verification/{unit}/{rel}"] = rewrite(open(p, encoding="utf-8").read(), False)
-    return out, reuse, given
+    return out, reuse, given, rtl
 
 
 def generated():
@@ -297,7 +337,7 @@ def do_import(unit, root, tokens, sources_only=False):
     if gates is not None and gates["gates"]["5"] is not True:
         fail(f"{unit}: Gate 5 is not approved in schemas/rtm.json: only --sources-only may run before it; "
              "nothing written")
-    out, reuse, given = ({}, {}, []) if sources_only else rtl_files(unit, root, target)
+    out, reuse, given, rtl = ({}, {}, [], {}) if sources_only else rtl_files(unit, root, target)
     out.update(flow_sources(unit, root, sources_only))
     stale = [] if sources_only else not_written(unit, out)
     if stale:
@@ -318,6 +358,8 @@ def do_import(unit, root, tokens, sources_only=False):
         rec["reuse"] = reuse
     if given:
         rec["given"] = given
+    if rtl:
+        rec["rtl_in_place"] = rtl
     if gates:
         rec.update(gates)
     for k, t in sorted(out.items()):
@@ -332,7 +374,8 @@ def do_import(unit, root, tokens, sources_only=False):
         json.dump(old, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     print(f"wrote {len(out)} files of {unit} ({rec['stage']}, {target}) and verification/flow/import.json "
-          f"(flow {rec['flow_commit']} on {rec['flow_branch']})")
+          f"(flow {rec['flow_commit']} on {rec['flow_branch']})"
+          + (f"; RTL verified in place, not written: {len(rtl)} file(s) of {target}/logical/" if rtl else ""))
 
 
 def do_check(unit):
@@ -349,12 +392,20 @@ def do_check(unit):
     extra = not_written(unit, rec["files"])
     for m, h in rec.get("reuse", {}).items():
         p = os.path.join(REPO, "digital", "logical", f"{m}.sv")
+        what = "package" if f"{m}.sv" in PACKAGES else "cell"
         if not os.path.isfile(p) or sha(open(p, "rb").read()) != h:
-            bad.append(f"digital/logical/{m}.sv (cell of the IP, changed since the import: verify the unit again)")
+            bad.append(f"digital/logical/{m}.sv ({what} of the IP, changed since the import: verify the unit again)")
+    for m, h in rec.get("rtl_in_place", {}).items():
+        p = os.path.join(REPO, rec["target"], "logical", f"{m}.sv")
+        if not os.path.isfile(p) or sha(open(p, "rb").read()) != h:
+            bad.append(f"{rec['target']}/logical/{m}.sv (RTL verified in place, changed since its Gate 5: verify the "
+                       "unit again, RULE_DELTA RD-20)")
     if bad or extra:
         fail(f"changed since the import: {bad}; not imported: {extra}")
     print(f"PASS {len(rec['files'])} files of {unit} match verification/flow/import.json (flow {rec['flow_commit']})"
-          + (f"; {len(rec['reuse'])} cell(s) of the IP unchanged" if rec.get("reuse") else ""))
+          + (f"; {len(rec['reuse'])} cell(s) or package(s) of the IP unchanged" if rec.get("reuse") else "")
+          + (f"; {len(rec['rtl_in_place'])} RTL file(s) verified in place unchanged" if rec.get("rtl_in_place")
+             else ""))
 
 
 def imported(unit):
@@ -373,6 +424,8 @@ def rule_findings(unit):
     repository now: the files of <target>/logical/filelist_<unit>.f but the generated ones (GIVEN, RULE_DELTA RD-16),
     copied into src/rtl/ of a temporary root in the order of the filelist, so that the top stays last."""
     _, rec = imported(unit)
+    if rec.get("rtl_in_place"):
+        fail(f"{unit} verifies its RTL in place (RULE_DELTA RD-20): no RTL written by the flow to check", 2)
     logical = os.path.join(REPO, rec["target"], "logical")
     fl = os.path.join(logical, f"filelist_{unit}.f")
     if not os.path.isfile(fl):
@@ -398,7 +451,14 @@ def rule_findings(unit):
 
 def do_rules(unit):
     """The rules of the flow on the imported RTL (RULE_DELTA section 4, item 1): check_rtl_rules.py of the IP skips the
-    files of an imported record, and this check stands in for it."""
+    files of an imported record, and this check stands in for it. A unit that verifies its RTL in place has no such
+    file: the rules of the IP apply to its RTL, and check_rtl_rules.py checks it (RULE_DELTA RD-20)."""
+    _, rec = imported(unit)
+    if rec.get("rtl_in_place"):
+        print(f"PASS {unit}: RTL verified in place ({len(rec['rtl_in_place'])} file(s) of {rec['target']}/logical/, "
+              "RULE_DELTA RD-20): the rules of the IP apply to it and check_rtl_rules.py checks it; the rules of the "
+              "flow do not")
+        return
     names, finds, total = rule_findings(unit)
     for x in finds:
         print(x)
@@ -625,6 +685,79 @@ def selftest():
             r = attempt(do_rules, "toy")
             expect("planted: a casex in an imported file makes --rules fail on P3 casex",
                    r and "on the imported RTL" in r and any(": P3 casex:" in x for x in rule_findings("toy")[1]))
+        def with_in_place(t):                  # the toy verified in place (RULE_DELTA RD-20)
+            repo, root = scratch(t)
+            open(os.path.join(repo, "digital", "doc", "blocks", f"{PREFIX}_toy.md"), "w").write(
+                "---\nblock: toy\nrtl_in_place: [m_ftel_dphy_rx_toy]\n---\n")
+            shutil.copy(os.path.join(root, "src", "rtl", "m_ftel_dphy_rx_toy.sv"),
+                        os.path.join(repo, "digital", "logical", "m_ftel_dphy_rx_toy.sv"))
+            for n in PACKAGES:
+                text = f"package {n[:-3]};\n  localparam int C_W = 8;\nendpackage\n"
+                open(os.path.join(repo, "digital", "logical", n), "w").write(text)
+                open(os.path.join(root, REUSE_DIR, n), "w").write(text)
+            open(os.path.join(root, "src", "rtl", "filelist.f"), "w").write(
+                "".join(f"{REUSE_DIR}/{n}\n" for n in PACKAGES)
+                + "src/reuse/m_ftel_dphy_rx_sync.sv\nsrc/rtl/m_ftel_dphy_rx_toy.sv\n")
+            return repo, root
+        with tempfile.TemporaryDirectory() as t:
+            REPO, root = with_in_place(t)
+            ip = os.path.join(REPO, "digital", "logical", "m_ftel_dphy_rx_toy.sv")
+            before = open(ip, "rb").read()
+            r = attempt(do_import, "toy", root, None)
+            rec = json.load(open(record_path()))["toy"] if r is None else {}
+            expect("in place: the import writes no RTL and no filelist, records the sha256 of the RTL and of the "
+                   "packages, and --check passes",
+                   r is None and open(ip, "rb").read() == before
+                   and not os.path.exists(os.path.join(REPO, "digital", "logical", "filelist_toy.f"))
+                   and not any("/logical/" in k for k in rec.get("files", {}))
+                   and rec.get("rtl_in_place") == {"m_ftel_dphy_rx_toy": sha(before)}
+                   and sorted(rec.get("reuse", {})) == sorted([n[:-3] for n in PACKAGES] + ["m_ftel_dphy_rx_sync"])
+                   and attempt(do_check, "toy") is None)
+            expect("in place: --rules passes with the note that the rules of the IP apply (RD-20)",
+                   attempt(do_rules, "toy") is None and "in place" in (attempt(rule_findings, "toy") or ""))
+            open(ip, "ab").write(b"// changed after the Gate 5\n")
+            r = attempt(do_check, "toy")
+            expect("in place: the RTL changed in digital/logical/ after the import makes --check fail",
+                   r and "verified in place, changed since its Gate 5" in r)
+            open(ip, "wb").write(before)
+            p = os.path.join(REPO, "digital", "logical", PACKAGES[1])
+            keep_pkg = open(p).read()
+            open(p, "a").write("// changed\n")
+            r = attempt(do_check, "toy")
+            expect("in place: a package of the IP changed after the import makes --check fail",
+                   r and "package of the IP, changed since the import" in r)
+            open(p, "w").write(keep_pkg)
+        with tempfile.TemporaryDirectory() as t:
+            REPO, root = with_in_place(t)
+            p = os.path.join(root, "src", "rtl", "m_ftel_dphy_rx_toy.sv")
+            open(p, "a").write("// edited in the root\n")
+            r = attempt(do_import, "toy", root, None)
+            expect("in place: the RTL edited in the root is refused and nothing is written",
+                   r and "never edited in the root" in r and not os.path.exists(record_path()))
+        with tempfile.TemporaryDirectory() as t:
+            REPO, root = with_in_place(t)
+            open(os.path.join(root, "src", "rtl", "m_ftel_dphy_rx_extra.sv"), "w").write("module m_ftel_dphy_rx_extra;"
+                                                                                       " endmodule\n")
+            open(os.path.join(root, "src", "rtl", "filelist.f"), "a").write("src/rtl/m_ftel_dphy_rx_extra.sv\n")
+            r = attempt(do_import, "toy", root, None)
+            expect("in place: a file in src/rtl/ that rtl_in_place does not name is refused",
+                   r and "rtl_in_place" in r and not os.path.exists(record_path()))
+        with tempfile.TemporaryDirectory() as t:
+            REPO, root = with_in_place(t)
+            r = attempt(do_import, "toy", root, None, True)
+            wip = glob.glob(os.path.join(REPO, "verification", "toy", "flow", "src", "rtl", "*"))
+            expect("in place: --sources-only saves no copy of the RTL and no filelist", r is None and not wip)
+        with tempfile.TemporaryDirectory() as t:
+            REPO, root = scratch(t)                 # a unit whose RTL the flow writes, given a package
+            text = f"package {PACKAGES[0][:-3]};\nendpackage\n"
+            open(os.path.join(REPO, "digital", "logical", PACKAGES[0]), "w").write(text)
+            open(os.path.join(root, REUSE_DIR, PACKAGES[0]), "w").write(text)
+            fl = os.path.join(root, "src", "rtl", "filelist.f")
+            old = open(fl).read()
+            open(fl, "w").write(f"{REUSE_DIR}/{PACKAGES[0]}\n" + old)
+            r = attempt(do_import, "toy", root, None)
+            expect("a package of the IP given to a unit whose RTL the flow writes is refused (RD-6)",
+                   r and "only to a unit verified in place" in r and not os.path.exists(record_path()))
         with tempfile.TemporaryDirectory() as t:
             REPO, root = scratch(t)
             open(os.path.join(root, "work", "build_contract.py"), "w").write(

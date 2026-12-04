@@ -57,7 +57,7 @@ def strip_comments(t):
 
 def const(expr, d):
     """Integer of a constant expression of the RTL: sized literals, $clog2, names of d (localparams, parameters)."""
-    v = expr.strip()
+    v = re.sub(r"\b\w+::", "", expr.strip())           # a package scope pkg::NAME (RD-20): NAME of d
     v = re.sub(r"\d+'d(\d+)", r"\1", v)
     v = re.sub(r"\d+'b([01_]+)", lambda x: str(int(x.group(1).replace("_", ""), 2)), v)
     v = re.sub(r"\d+'h([0-9a-fA-F_]+)", lambda x: str(int(x.group(1).replace("_", ""), 16)), v)
@@ -65,11 +65,13 @@ def const(expr, d):
     return int(eval(v, {"clog2": lambda x: max(1, math.ceil(math.log2(x)))}, dict(d)))
 
 
-def lp_values(t, over=None):
-    """{name: value} of the localparams and parameters of a module; over: parameters given by an instance."""
+def lp_values(t, over=None, base=None):
+    """{name: value} of the localparams and parameters of a module; over: parameters given by an instance; base: the
+    constants of the packages (RD-20). A value may be typed logic, bit, int, int unsigned or integer (R7 of the IP)."""
     over = over or {}
-    d = {}
-    for m in re.finditer(r"(?:localparam|parameter)\s+(?:logic\s*)?(?:\[[^\]]*\]\s*)?(\w+)\s*=\s*([^,;\n]+)", t):
+    d = dict(base or {})
+    for m in re.finditer(r"(?:localparam|parameter)\s+(?:(?:int\s+unsigned|int|integer|logic|bit)\s*)?"
+                         r"(?:\[[^\]]*\]\s*)?(\w+)\s*=\s*([^,;\n]+)", t):
         if m.group(1) in over:
             d[m.group(1)] = over[m.group(1)]
             continue
@@ -77,6 +79,22 @@ def lp_values(t, over=None):
             d[m.group(1)] = const(m.group(2), d)
         except Exception:
             pass
+    return d
+
+
+def package_values(root):
+    """{name: value} of the localparams of the packages that src/rtl/filelist.f of the root names in src/reuse/, in
+    that order. A unit written by the flow has no package (RD-6); the core of the IP, verified in place, takes its
+    constants from two (RD-20)."""
+    d, fl = {}, os.path.join(root or "", "src", "rtl", "filelist.f")
+    if not root or not os.path.isfile(fl):
+        return d
+    for line in open(fl, encoding="utf-8"):
+        p = os.path.join(root, line.strip())
+        if line.strip().startswith("src/reuse/") and os.path.isfile(p):
+            t = strip_comments(open(p, encoding="utf-8").read())
+            if re.search(r"^\s*package\s+\w+\s*;", t, re.M):
+                d = lp_values(t, base=d)
     return d
 
 
@@ -235,7 +253,8 @@ class Design:
         self.root, self.u, self.raw = root, u, raw
         self.top, self.clk, self.rst = u["rtl_top"], u["clock"], u["reset"]
         self.src = {k: strip_comments(v) for k, v in raw.items()}
-        self.lp = {k: lp_values(v) for k, v in self.src.items()}
+        self.pkg = package_values(root)
+        self.lp = {k: lp_values(v, base=self.pkg) for k, v in self.src.items()}
         self.ports = {}
         for m in re.finditer(r"^\s*(input|output)\s+(?:wire|logic)\s*(\[[^\]]+\])?\s*(\w+)", self.src.get(self.top, ""),
                              re.M):
@@ -248,7 +267,9 @@ class Design:
         self.flip_flops = self.count_flip_flops()
         sens_ok = (f"posedge {self.clk}, negedge {self.rst}", f"posedge {self.clk}")
         self.sens = [(mod, n, s) for mod in self.src for n, s, _ in self.ffs[mod]]
-        self.bad_sens = [f"{mod}.{n}: {s}" for mod, n, s in self.sens if re.sub(r"\s+", " ", s) not in sens_ok]
+        # "posedge c or negedge r" (the IP, RD-20) reads as "posedge c, negedge r" (the flow)
+        self.bad_sens = [f"{mod}.{n}: {s}" for mod, n, s in self.sens
+                         if re.sub(r" or ", ", ", re.sub(r"\s+", " ", s)) not in sens_ok]
 
     def count_flip_flops(self):
         """{module: flip-flop bits of all its instances}: from the top down, each instance with the parameters it is
@@ -263,7 +284,7 @@ class Design:
 
         def walk(mod, over, copies, depth):
             reached.add(mod)
-            env = lp_values(self.src[mod], over)
+            env = lp_values(self.src[mod], over, self.pkg)
             per[mod] += copies * bits(mod, env)
             for child, _, params, n in instance_params(self.src[mod], env, self.unresolved):
                 if child in self.src and depth < 16:
@@ -517,8 +538,9 @@ def _(d, ctx):
 
 
 # ---- positive control: one planted defect per family, each must make its check fail ----
-def plant(raw, u):
-    """(defect, check that must fail, planted copy of raw) for the families of checks the unit uses."""
+def plant(raw, u, root=None):
+    """(defect, check that must fail, planted copy of raw) for the families of checks; control() keeps those the
+    unit uses. root: the design root, for the constants of its packages (RD-20)."""
     top, leaves = u["rtl_top"], [m for m in u["rtl_modules"] if m != u["rtl_top"]] or [u["rtl_top"]]
     leaf = leaves[0]
     out = []
@@ -538,7 +560,7 @@ def plant(raw, u):
     sub(leaf, endhdr, f");\n  logic [1:0] reg_planted_2d [2][4];\n  always_ff @(posedge {u['clock']}) begin : "
         "p_ff_planted_2d\n    reg_planted_2d[1'b1][2'd3] <= 2'd1;\n  end",
         "register of two indexes without reset (reg_planted_2d[i][j], not in no_reset_regs) in " + leaf, "reset_all")
-    d = Design(None, u, raw)                      # an output of the top through logic: the end of its driver chain
+    d = Design(root, u, raw)                      # an output of the top through logic: the end of its driver chain
     for p, (direction, _) in d.ports.items():
         last = d.driver(top, p)[0].split(": ")[-1]
         m = re.fullmatch(r"(\w+)\.(\w+) <- (reg_\w+)", last)
@@ -567,12 +589,15 @@ def plant(raw, u):
 
 def control(root, u, raw, ctx):
     rows = []
-    for defect, name, planted in plant(raw, u):
-        if name not in CHECKS:
+    used = {n for names in u["inspection"]["checks"].values() for n in names}   # only the families the unit uses
+    for defect, name, planted in plant(raw, u, root):
+        if name not in CHECKS or name not in used:
             continue
         d = Design(root, u, planted)
         caught = not all(c["pass"] for c in CHECKS[name](d, ctx))
         rows.append({"defect": defect, "check": name, "caught": caught})
+    if "rule_check" not in used:
+        return rows
     with tempfile.TemporaryDirectory() as tmp:      # the rule check reads files: plant a casex, an initial and
         os.makedirs(f"{tmp}/src/rtl")               # three cases of ENM-06 (two findings, one block that is not)
         for k, v in raw.items():
