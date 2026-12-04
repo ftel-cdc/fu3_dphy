@@ -182,7 +182,7 @@
     },
     "RULE_DELTA.md": {
       "kind": "new",
-      "sha256": "38314842c89018a34d0917246bbf1fd0e5793428affb4cbdf60951b0e792d652"
+      "sha256": "03f8f63d1ebae7a61a82c0909baca2364d3f0868557683e74358864924420f0b"
     },
     "RTL_PROMPT.md": {
       "kind": "new",
@@ -195,6 +195,10 @@
     "probe/fatal_read.sh": {
       "kind": "new",
       "sha256": "43d32432a4d20ca4d2fd89d3a047a8acedb3c2a6bc472df3e4c0de0983bbdde0"
+    },
+    "probe/core_probe.py": {
+      "kind": "new",
+      "sha256": "4fe47e53178dad546ee5d69cd76b7e3747a195024f0f6970db57b778a27e7a05"
     }
   },
   "source_commit": "7b85b0725497a2defbfdd62261f16b8a02b76e00"

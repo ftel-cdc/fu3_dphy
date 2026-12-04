@@ -95,11 +95,11 @@
   - `flow/RUNBOOK.md` cho D-PHY.
 - **Rule:**
   - Khối mới theo rule v2 của flow, cộng `verification/flow/RULE_DELTA.md`. Delta gồm: tên `m_ftel_dphy_rx_*`, nhánh `FTEL_SIGNOFF` của clock cell, dùng lại các cell sync/rst_sync/cg/clk_inv của IP, `u_dont_touch*` và sampler đặt tay giữ nguyên.
-  - Lõi chuyển sang rule đó qua bộ chuyển style ở P5. `rtl_rule.md` 1.x ngừng dùng khi P5 xong.
+  - Lõi không chuyển style (hướng B của P5, bạn chọn ngày 2026-12-01, [`PLAN_P5_CORE.md`](PLAN_P5_CORE.md)): RTL lõi giữ nguyên từng byte và giữ `rtl_rule.md` 1.x; flow chỉ verify nó (RTL tại chỗ, `RULE_DELTA.md` RD-20).
 - **Register file** của Block No. 8 và Block No. 5 (top) lấy từ tool CSR 3.4. Register map nằm trong `config/`, có script kiểm nó với bảng chương 6 của HAS. Logic quanh register file (event, counter, reset của toggle) do agent RTL sinh ⚠️.
 - **Ai chạy gì:**
-  - Phiên này: Phase 0 tới 2 và 3a (contract), hỏi bạn ở mỗi gate.
-  - **Nhánh RTL** (agent sinh, hoặc bộ chuyển style cho lõi): một subagent riêng cho mỗi unit.
+  - Phiên này: Phase 0 tới 2 và 3a (contract), hỏi bạn ở mỗi gate. Ở P5, 3a cũng do một subagent không đọc RTL làm, vì phiên này đã viết RTL lõi.
+  - **Nhánh RTL** (agent sinh cho khối mới; lõi không có nhánh RTL, RTL tại chỗ): một subagent riêng cho mỗi unit.
   - **SVA và TB (3b, 4):** một subagent khác, không được đọc RTL.
 
   Lý do: phiên này đã đọc RTL của lõi và đã tự viết Block No. 8, nên không độc lập. **Duyệt plan này nghĩa là bạn đồng ý chạy các subagent đó.**
@@ -114,7 +114,7 @@
 | P2 | **Đổi tên về `m_ftel_` và `FTEL_SIGNOFF`** (§2); HAS v0.20; `RX_MACRO_PINS.md` 0.2 | `regress.py full` 0 khác baseline; DC và LEC của PD qua; quét `m_fpt_`/`FPT_SIGNOFF` còn 0 (trừ dòng lịch sử) | 1 ngày + 5 giờ máy |
 | P3 | **Bộ tool flow** (§3): chép, sửa, LOCK, RUNBOOK, RULE_DELTA, hook CSR | Selftest và positive control của từng tool qua; quét token 0 | 2 ngày |
 | P4 | **Unit đầu: `cfg_status` (Block No. 8)**, Phase 0 tới 5:<br>• Phase 0: file block và bảng giao diện trong HAS, bạn duyệt;<br>• Phase 5: bạn ký Gate 5;<br>• import, rồi vào testlist (L1).<br>So với bản viết tay rồi xoá bản tay | Dashboard eligible n/n, bạn ký; smoke pass | 3 ngày |
-| P5 | **Lõi, Block No. 1 tới 7, chạy với `--rtl-source`.** Unit dự kiến: Block 1; Block 2 + 3; Block 4; Block 6; Block 7. Gom unit chốt lại trước khi chạy.<br>Mỗi unit: Phase 0 tới 2, chuyển style, 3a/3b/4, Gate 5, import.<br>Bug tìm ra ghi thành finding; chỉ sửa khi bạn OK | Mỗi lần import: L2 full 0 khác baseline và LEC RTL cũ với RTL mới đạt 🔍 (license Formality). Có khác thì dừng | 12 ngày + 5 lần L2 full |
+| P5 | **Lõi, Block No. 1 tới 7, hướng B: Gate 5 trên RTL giữ nguyên** ([`PLAN_P5_CORE.md`](PLAN_P5_CORE.md), bạn duyệt ngày 2026-12-01; bản trước: chuyển style với `--rtl-source`, gom Block 2 + 3).<br>• Tool RTL tại chỗ (RD-20), probe trước;<br>• HAS v0.22: bảng giao diện của 6 unit, Gate 0 một lần;<br>• unit theo thứ tự: `cl_ctrl` (Block 2), `timing_init` (6), `dl_ctrl` (3), `ppi_out` (7), `hs_datapath` (4), `afe_adapter` (1). Mỗi unit: Phase 1, 2, 3a (subagent), 3b/4 (subagent), Gate 5, import tại chỗ, L1.<br>Bug tìm ra ghi thành finding; RTL chỉ sửa theo plan riêng khi bạn OK | Mỗi unit: Gate 5 bạn ký; sha256 của RTL bằng record và bằng `origin/dev`; smoke pass. Cuối P5: full tier | khoảng 15 ngày ⚠️ |
 | P6 | **Unit của RX top:**<br>• spi + regs (CSR 3.4);<br>• gpio_out;<br>• `afe_pair` (cấu trúc pad, chỉ inspection);<br>• top wrap sinh bằng emacs AUTOINST như IP tham chiếu.<br>Bench L3 ở `verification/top/`, viết từ spec, không đọc RTL | Gate 5 từng unit; L3: 80/200/400 Mb/s × 1/2/4 lane, byte 100 %, counter qua SPI đúng | 8 ngày |
 | P7 | **L4 ở `verification/system/`:**<br>• port model TX sang VCS;<br>• adapter từ pad 3 bit sang AFE model;<br>• glue tới controller CSI-2 (6 điểm đã biết) nằm trong bench;<br>• code của team CSI và model TX không chép vào repo | Matrix PASS ở mọi tổ hợp; lỗi ở phía CSI thì báo bạn, không sửa | 3 ngày |
 | P8 | **PD và bàn giao:**<br>• DC và LEC của RX top (10 cell pad, 5 hộp đen AFE);<br>• `RX_MACRO_DESCRIPTION.md`, README;<br>• câu hỏi cho team AFE (A13) và team CSI (K3);<br>• cập nhật memory | Netlist đúng số cell, LEC đạt, quét mã nội bộ trong tài liệu cho PD còn 0 | 1,5 ngày |
@@ -132,13 +132,13 @@
 ## 5. Kiểm chứng
 
 - **Mỗi bước có cổng riêng** (bảng ở §4), chạy qua `regress.py` ngay từ P1.
-- **Bằng chứng giữ nguyên lõi** (P2, P5): mọi capture của L2 giống từng byte (bỏ dòng `sources`) và LEC đạt.
+- **Bằng chứng giữ nguyên lõi:** P2: mọi capture của L2 giống từng byte (bỏ dòng `sources`) và LEC đạt. P5 (hướng B): sha256 của từng file RTL lõi bằng record import tại chỗ và bằng `origin/dev`.
 - **Bằng chứng khối mới:** dashboard Gate 5 do bạn ký, cộng L3/L4 qua runner.
 - **Quét trước mỗi commit:** token riêng tư (`$FTEL_PRIVATE_TOKENS`), dash check, `m_fpt_` (sau P2).
 
 ## 6. Rủi ro
 
-1. **Bộ chuyển style đổi chữ của RTL lõi.** Lưới an toàn là L2 giống từng byte cộng LEC RTL với RTL. Lệch thì dừng.
+1. **Bộ chuyển style đổi chữ của RTL lõi.** Lưới an toàn là L2 giống từng byte cộng LEC RTL với RTL. Lệch thì dừng. Không còn từ hướng B của P5 (2026-12-01): RTL lõi không đổi.
 2. **CSR 3.4 có thể lệch HAS v0.19** (W1C và event thắng, đọc địa chỉ không map, `pslverr`). Khi đó dừng, đưa phương án sửa HAS hoặc thêm logic quanh register file.
 3. **Lộ tên trong repo public** (flow, IP tham chiếu, vendor của model TX). Quét token ở L0 và lúc import.
 4. **Độc lập:** đã xử lý ở §3. SVA và TB do một subagent không đọc RTL viết.

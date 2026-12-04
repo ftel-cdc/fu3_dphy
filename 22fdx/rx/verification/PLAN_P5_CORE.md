@@ -1,0 +1,180 @@
+# Plan P5 hướng B: Gate 5 cho lõi (Block No. 1 tới 7) trên RTL giữ nguyên (2026-12-01)
+
+> - Repo `fu3_dphy`, nhánh `rx_top_verif`, HEAD 2e647a5 (đi trước origin 4 commit). `dev` không đụng tới.
+> - Đây là bước P5 của plan tổng (`22fdx/rx/verification/PLAN_VERIF_FLOW.md` §4). Plan tổng để P5 tới P8 mỗi bước
+>   một plan riêng; plan này là plan đó.
+> - Bản này là repo copy của plan đã duyệt ngày 2026-12-01 (plan mode), bỏ tên lệnh của flow.
+> - Ký hiệu: ✅ đã kiểm · ⚠️ ước lượng hoặc đề xuất · 🔍 kiểm khi làm. Không commit, không push khi bạn chưa bảo.
+
+## 0. Context
+
+**Vì sao.** P5 cũ đưa lõi qua bộ chuyển style của flow rồi mới làm Gate 5. Bạn hỏi việc đó có đụng lõi không, vì bản FPGA đang chạy tốt, rồi chọn **hướng B**:
+- Gate 5 chạy trên RTL lõi giữ nguyên từng byte;
+- chỉ bench, checker và record đi vào repo;
+- RTL chỉ đổi khi có bug và bạn đồng ý.
+
+Hướng này hợp quy tắc "RTL change only for bugs".
+
+**Mục tiêu.** Mỗi block của lõi có bằng chứng Gate 5 riêng:
+- contract lấy từ HAS;
+- SVA và bench độc lập, không đọc RTL;
+- mutation và coverage.
+
+Những góc mà FPGA và L2 (TN1, TN2) không chạm tới (1 hay 2 lane, cấu hình, reset, đường lỗi) được kiểm ở mức block. Bản FPGA không bị đụng.
+
+**Quyết định đã có** (bạn chọn B ngày 2026-12-01; điểm 1 tới 5, 5 là tốt nhất):
+
+| Tiêu chí (trọng số) | A: chuyển style rồi Gate 5 | **B: Gate 5 trên RTL giữ nguyên** | C: hoãn P5 |
+|---|---|---|---|
+| Không đụng RTL đã test trên FPGA (0,30) | 2: đổi chữ, cần L2 full + LEC mỗi unit | **5**: sha256 bằng nhau | 5 |
+| Hợp quy tắc "RTL change only for bugs" (0,20) | 1 | **5** | 5 |
+| Bằng chứng mức block (0,30) | 5 | **5** | 1 |
+| Công và máy (0,10) | 2: thêm 5 lần L2 full (khoảng 30 giờ máy) | **4**: thêm tool in-place, khoảng 1 ngày | 5 |
+| Thay đổi cho FPGA và PD khi merge (0,10) | 1: build lại | **5**: không có | 5 |
+| **Tổng** | 2,6 | **4,9** | 3,8 |
+
+## 1. Sự kiện đã kiểm ✅
+
+| # | Sự kiện | Nguồn |
+|---|---|---|
+| 1 | `origin/dev` = cf56c3d là tổ tiên của HEAD. Trong `digital/logical/`, HEAD chỉ khác dev ở các file mới của `cfg_status` và 2 dòng header của `ftel_dphy_rx_config_pkg.sv`. Block No. 1 tới 7 giống từng byte | `git diff --stat origin/dev..HEAD -- digital/logical` |
+| 2 | Map block sang file, xem bảng dưới §1 | header của file; `m_ftel_dphy_rx.sv` 175-314 |
+| 3 | Block No. 2 và Block No. 3 không nối trực tiếp với nhau: cả hai nhận `lp_state` từ Block No. 1. Một unit của flow chỉ có một top module (check `top_structural`); gom 2 + 3 sẽ cần một wrapper mà RTL không có | `m_ftel_dphy_rx.sv` 248-293; `inspect_rtl.py` |
+| 4 | Số REQ theo block: No.1 62, No.2 28, No.3 62, No.4 86, No.6 15, No.7 10. Có 82 REQ "all" và 16 REQ "top" thuộc nhiều block. Block No. 5 có 7 REQ, là R2 và không được instance (`PARA_DESKEW_EN` 0) | `digital/req/structured_spec.json` |
+| 5 | **HAS v0.21 chỉ có bảng port cho Block No. 8** (Table 5-3, 5-4). Block 1 tới 7 chưa có bảng giao diện. Contract và check `ports_match_spec` của flow cần bảng này (`spec/..._spec.md`, dạng `` | `x` | input | n | ``) | `grep '^**Table'` của HAS; `inspect_rtl.py` main |
+| 6 | Flow cho phép DUT có sẵn: "Integrate the generated or converted DUT through a contract-to-RTL adapter"; bộ chuyển style "may leave incompatible style rules unmet"; "A style-conversion report is not Gate 5 evidence" | lệnh chạy cả flow, bước 4 và 6 (flow `b786e33`) |
+| 7 | Phase 5 không bắt buộc rule style:<br>• `inspect_rtl.py` chỉ chạy các check mà `unit.json` gán cho từng REQ;<br>• `build_report.py` chỉ chặn REQ có inspection FAIL;<br>• `mutate.py` đọc `always_ff` và `always_comb`, bỏ file trong `skip_files` và `src/reuse/`.<br>Ngoại lệ:<br>• check `lint_clean` đọc `work/rtl/lint_*.rc` của nhánh RTL (`+lint=all`);<br>• positive control của inspection cài lỗi vào bản chép RTL, nên phải đo trên lõi 🔍 | `verif.mk` 76-135; `inspect_rtl.py` 331-339, 570-612, 625-690 |
+| 8 | Lõi đã theo style gần với flow: `always_ff` có tên block, `reg_`, `i_`, `o_`. Nhưng lõi dùng `parameter`, nên check `no_parameter` không dùng được | `m_ftel_dphy_rx_lp_filter.sv` 37-84 |
+| 9 | Tool hiện tại chỉ có import ghi RTL vào `logical/` (`flow_import.py`: `--check`, `--sources-only`, `--rewrite`, `--rules`). `make_root.py` chỉ mang RTL về root cho unit đã import. Chưa có mode "RTL tại chỗ" | argparse của hai tool |
+
+**Map block sang file:**
+
+| Block | Module (file trong `digital/logical/`) | Clock | Dòng |
+|---|---|---|---|
+| No.1 AFE Adapter | `afe_adapter`, `byte_clk`, `clk_act`, `hs_deser`, `lp_filter`; cell `cg`, `clk_inv`, `sync`, `rst_sync` | DDR, `rxbyteclkhs`, `core_clk` | khoảng 720 |
+| No.2 Clock Lane Control | `cl_ctrl` | `core_clk` | 189 |
+| No.3 Data Lane Control | `dl_ctrl`, `esc_decoder`; cell `sync` | `core_clk` | 424 |
+| No.4 HS Receive Datapath | `hs_datapath`, `sync_search`, `eot`; cell `sync` | `rxbyteclkhs` (+ một crossing) | 680 |
+| No.6 Timing & Init | `timing_init`; cell `rst_sync`, `sync` | `core_clk` (+ reset cho DDR và byte) | 333 |
+| No.7 PPI Output Stage | `ppi_out`, không có flop | không có | 137 |
+
+## 2. Phương pháp B
+
+1. **RTL tại chỗ (in-place).**
+   - `src/rtl/` của root là bản chép từng byte của các file của unit từ `digital/logical/`, read-only, ghi sha256.
+   - Package và cell vào `src/reuse/` như RD-16.
+   - Không có Phase 3R: không agent RTL, không bộ chuyển style.
+   - sha256 được kiểm trước và sau Phase 5, và lúc import.
+2. **Contract tới RTL qua adapter.** Bench nối contract với port của RTL bằng một adapter chỉ nối dây (bước 6 của flow). Port không khớp là lỗi.
+3. **Luật.**
+   - Lõi giữ `rtl_rule.md` 1.x; `check_rtl_rules.py` vẫn kiểm các file này (không bỏ qua như file import).
+   - `rule_check.py` của flow không làm cổng cho unit in-place.
+   - Inspection chỉ gán các check không phụ thuộc style. Không dùng `block_names`, `internal_names`, `localparam_names`, `rule_check`, `no_parameter`; dùng `lint_clean` chỉ khi probe cho thấy dùng được.
+   - Ghi ở RULE_DELTA 0.6, RD-20.
+4. **Import in-place.**
+   - `flow_import.py` ghi bench, checker, adapter và record vào `verification/<unit>/`.
+   - Với RTL: so root với `logical/` từng byte, chỉ ghi sha vào record (`rtl_in_place`), không ghi gì vào `logical/`.
+   - `L0-import` kiểm sha đó. Sau này RTL lõi đổi (sửa bug, merge từ dev) thì `L0-import` fail, buộc chạy lại `L1-<unit>-full`.
+5. **Độc lập** (đổi so với §3 của PLAN_VERIF_FLOW).
+   - Phiên này đã viết và đọc RTL lõi, nên **Phase 3a cũng do một subagent riêng làm**. Agent đó chỉ đọc HAS, spec của unit và các record Phase 1 và 2.
+   - Phiên này chỉ kiểm hình thức (`make unit-check`, schema).
+   - 3b và 4 do một subagent khác, không đọc RTL, như P4.
+6. **Bảng giao diện trong HAS (Phase 0).**
+   - Tên, hướng, độ rộng, clock lấy từ port của RTL (sự kiện).
+   - Ý nghĩa trích từ văn bản HAS đã có.
+   - Không thêm hành vi nào từ RTL. Chỗ HAS im lặng thành OPEN item hoặc câu HAS mới do bạn duyệt.
+7. **Finding.**
+   - **"RTL sai"** (phân xử theo HAS, có log và trích HAS): dừng unit đó, báo bạn. Không sửa trong P5. Bạn chọn: loại REQ khỏi Gate 5 và mở bug, hoặc một plan sửa riêng (L2 full, báo team FPGA, merge sang dev do bạn làm).
+   - **HAS mơ hồ:** thành mục cho lần sửa HAS.
+   - **Bench sai:** sửa trong bench, có evidence.
+
+## 3. Unit và thứ tự (đề xuất)
+
+Mỗi unit là một module top có sẵn. Không gom 2 + 3, theo sự kiện #3.
+
+| # | Unit | Block | REQ | Lý do của thứ tự |
+|---|---|---|---|---|
+| 1 | `cl_ctrl` | No.2 | 28 | Nhỏ nhất, một clock: pilot cho tool in-place và cách làm |
+| 2 | `timing_init` | No.6 | 15 | Nhỏ, chủ yếu `core_clk`; reset cho các domain khác |
+| 3 | `dl_ctrl` | No.3 | 62 | Một clock; FSM và escape decoder |
+| 4 | `ppi_out` | No.7 | 10 | Tổ hợp, rẻ |
+| 5 | `hs_datapath` | No.4 | 86 | Lớn nhất về REQ; `rxbyteclkhs` cùng một crossing |
+| 6 | `afe_adapter` | No.1 | 62 | Nhiều clock (DDR, byte, core), gần FPGA nhất. Làm cuối; probe ở P5.1 quyết có khả thi không |
+
+**Ngoài các unit:**
+- core top `m_ftel_dphy_rx.sv`, wrap, các cell;
+- 82 REQ "all" và 16 REQ "top": ở lại L2 (TN1, TN2) và req flow;
+- Block No. 5 (R2): không làm.
+
+## 4. Các bước
+
+| Bước | Việc | Cổng: sai thì dừng và báo | Ước lượng ⚠️ |
+|---|---|---|---|
+| P5.0 | **Ghi nhận:**<br>• chép plan này vào `verification/PLAN_P5_CORE.md`;<br>• `PLAN_VERIF_FLOW.md`: §3 sửa câu "lõi chuyển sang rule đó qua bộ chuyển style ở P5" thành B, và `rtl_rule.md` 1.x giữ cho lõi; §4 dòng P5; §5 bằng chứng giữ nguyên lõi là sha256;<br>• `RULE_DELTA.md` 0.6 thêm RD-20 (unit in-place, §2.3) | **Bạn duyệt RD-20** | 0,3 ngày |
+| P5.1 | **Probe** (root nháp `$FTEL_RTL_WORK/_probe_p5`, repo không đổi), cho 6 unit:<br>• VCS compile tập file của unit đứng riêng, 0 message;<br>• `mutate.py` trên bản chép: số mutant theo file, lỗi parse;<br>• positive control của `inspect_rtl.py` với các check không phụ thuộc style;<br>• lint `+lint=all` (số message, `lint_clean` dùng được không). | Bảng đo đủ 6 unit; chỗ nào chặn thì báo trước khi viết tool | 0,5 ngày |
+| P5.2 | **Tool in-place:**<br>• `make_root.py`: manifest có `rtl_in_place` thì chép file từ `logical/`, read-only, ghi sha;<br>• `flow_import.py`: RTL so sánh, không ghi; record `rtl_in_place`; `--check` kiểm sha;<br>• `check_rtl_rules.py` không bỏ qua file in-place; `--rules` không áp `rule_check` của flow cho chúng;<br>• selftest với lỗi cài sẵn: RTL trong root bị sửa thì import từ chối; `logical/` đổi sau import thì `--check` fail; file in-place vẫn bị `check_rtl_rules` kiểm;<br>• `toy_e2e` thêm biến thể in-place;<br>• LOCK ghi riêng từng entry | Selftest của từng tool PASS, lỗi cài sẵn bị bắt; `toy_e2e` PASS; smoke PASS | 1 ngày |
+| P5.3 | **Phase 0 cho cả 6 unit:**<br>• HAS digital v0.22: một bảng giao diện cho mỗi unit (§2.6), OPEN item cho chỗ HAS im lặng;<br>• 6 block file `digital/doc/blocks/ftel_dphy_rx_<unit>.md` (manifest: `rtl_in_place`, `reuse`, `given`);<br>• req flow P1/P2/P3a chạy lại | `check_spec`, `check_figures` 0; docx `--validate` PASS; P1/P2/P3a 0 conflict; **Gate 0: bạn duyệt một lần cho cả 6 bảng** | 1,5 ngày |
+| P5.4 tới P5.9 | **Mỗi unit theo thứ tự §3:**<br>• `make_root.py <unit>`; Phase 1, 2;<br>• 3a (subagent X, không đọc RTL);<br>• 3b và 4 (subagent Y, không đọc RTL);<br>• Phase 5 (`make dut-compile regression mutation JOBS=4 coverage inspection report dashboard`) và `gate5_evidence.md`;<br>• import in-place;<br>• testlist thêm `L1-<unit>` (smoke, full) và `L1-<unit>-full` (full);<br>• smoke; dòng trạng thái | • **Gate 1, 2, 3a, 3b: bạn duyệt**;<br>• dashboard eligible n/n, mutation ≥ 0,85;<br>• **Gate 5: chỉ bạn ký**;<br>• sha RTL bằng nhau trước và sau;<br>• smoke PASS | `cl_ctrl` 1,5; `timing_init` 1,5; `dl_ctrl` 2; `ppi_out` 1; `hs_datapath` 2,5; `afe_adapter` 3 ngày |
+| P5.10 | **Đóng P5:**<br>• `PLAN_VERIF_FLOW` §8 dòng P5; README (số test L1); memory;<br>• **full tier trước khi push** (khoảng 5 giờ, lúc máy rảnh) | Full PASS; `git diff --quiet origin/dev -- <file của Block 1 tới 7>` | 0,5 ngày + 5 giờ máy |
+
+**Tổng:**
+- Khoảng 15 ngày công ⚠️. A trước đây ước 12 ngày cộng 5 lần L2 full, nhưng chưa tính bảng giao diện của Phase 0.
+- Token khoảng 15 triệu cho mỗi unit lớn (số của IP tham chiếu), tức khoảng 70 tới 90 triệu ⚠️.
+- **Commit, chỉ khi bạn bảo:** `docs:` (P5.0, P5.3), `feat:` (P5.2), `feat:` từng unit.
+- Mỗi unit có thể dừng sau Gate 5 để bạn quyết có làm unit tiếp không.
+
+## 5. File chính
+
+- **Mới:**
+  - `verification/PLAN_P5_CORE.md`;
+  - `digital/doc/blocks/ftel_dphy_rx_{cl_ctrl,timing_init,dl_ctrl,ppi_out,hs_datapath,afe_adapter}.md`;
+  - `verification/<unit>/` (bench, checker, adapter, record; do import ghi).
+- **Sửa:**
+  - `verification/flow/{make_root.py, flow_import.py, unit_regress.py, LOCK.json, RULE_DELTA.md, RUNBOOK.md}` và `selftest/`;
+  - `digital/req_flow/check_rtl_rules.py`;
+  - `digital/doc/spec.md` (v0.22);
+  - `verification/testlist.yaml`, `PLAN_VERIF_FLOW.md`, `README.md`.
+- **Dùng lại:**
+  - cả bộ Phase 5 (`verif.mk`, `mutate.py`, `run_mutation.py`, `cov_summary.py`, `inspect_rtl.py`, `build_report.py`, `gate5_dashboard.py`);
+  - `unit_regress.py`; `flow_spec.py`; RD-16 (`src/reuse/`);
+  - cách làm của P4 (`PLAN_CFG_STATUS.md` §3).
+- **Không ghi vào:** mọi file RTL của `digital/logical/`.
+
+## 6. Rủi ro
+
+1. **Tool giả định style của flow** (lint `+lint=all`, positive control của inspection, parser của mutation với generate và mảng packed). P5.1 đo trước khi viết tool.
+2. **Bảng giao diện lấy tên từ RTL** có thể kéo hành vi của RTL vào oracle. Chặn bằng ba lớp:
+   - bảng chỉ có tên, hướng, độ rộng, clock;
+   - hành vi lấy từ văn bản HAS;
+   - 3a do subagent không đọc RTL; Gate 0 bạn duyệt.
+3. **Tìm ra bug thật.** Có tác động FPGA, nên dừng và báo; sửa theo plan riêng; dev không đụng.
+4. **Unit nhiều clock** (Block 1, một phần Block 4 và 6): bench của flow thường một clock. Block 1 làm cuối, có thể dừng nếu probe cho thấy không khả thi.
+5. **Nhiều chỗ HAS im lặng** thành OPEN item: HAS sửa theo từng mục, bạn duyệt.
+6. **Mutation sống sót do tham số** (`PARA_NUM_LANES`, ...): Phase 2 chọn cấu hình verify như P4.
+7. **Máy dùng chung** (Vivado của người khác): mỗi lần một run nặng, kiểm RAM trước.
+
+## 7. Kiểm chứng end-to-end
+
+- **Mỗi unit:**
+  - dashboard Gate 5 do bạn ký;
+  - `L1-<unit>` và `L1-<unit>-full` PASS qua `regress.py`;
+  - `flow_import --check` PASS.
+- **RTL lõi không đổi:**
+  - sha của record bằng `logical/`;
+  - `git diff --quiet origin/dev` trên các file của Block 1 tới 7;
+  - `check_rtl_rules` 0 vi phạm.
+- **Tool:** selftest với lỗi cài sẵn; `toy_e2e` in-place.
+- **Cuối P5:** smoke rồi full tier PASS; quét `L0-dash`, `L0-tokens`, `L0-names` 0.
+
+## 8. Độ tin cậy
+
+- **HIGH:** các sự kiện ở §1; B không đụng RTL (kiểm bằng sha); thứ tự unit theo kích thước và số clock.
+- **MED:** tool Phase 5 chạy được trên style của lõi (chờ P5.1); ước lượng công và token.
+- **LOW:** công cho `afe_adapter` (nhiều clock, gần AFE).
+
+## 9. Kết quả
+
+| Bước | Ngày | Kết quả |
+|---|---|---|
+| P5.0 | 2026-12-01 | Plan duyệt (plan mode). Repo copy này; `PLAN_VERIF_FLOW.md` §3, §4 dòng P5, §5, §6 mục 1 theo hướng B; `flow/RULE_DELTA.md` 0.6 thêm RD-20, **bạn duyệt ngày 2026-12-01**; entry LOCK của `RULE_DELTA.md` ghi lại riêng; `L0-flow-lock`, `L0-dash`, `L0-tokens`, `L0-names` PASS |
+| P5.1 | 2026-12-01 | **Probe xong** (`flow/probe/core_probe.py`, kết quả ở `$FTEL_RTL_WORK/_probe_p5/probe.md` và `probe_patched.md`; `logical/` không đổi ở cả 6 unit, kiểm bằng sha256).<br>• **Lint** `+lint=all,noVCDE`, mỗi module là top: 15/15 module exit 0, 0 Error, 0 Warning, 0 Lint. Check `lint_clean` dùng được.<br>• **Mutation:** `mutate.py` chạy được trên cả 6 unit, package và cell ở `--skip`: `cl_ctrl` 80, `timing_init` 86, `dl_ctrl` 199, `ppi_out` 26, `hs_datapath` 282, `afe_adapter` 71 mutant; 0 dropped, 0 dòng không có site, 0 mutant không có REQ; bản mutant compile exit 0.<br>• **Inspection, tool như hiện tại:** `Design` dừng ở cả 6 unit (`NameError`), vì (1) regex `lp_values` chỉ đọc `parameter logic [..] X` (RD-8), không đọc `parameter int X` (R7 của IP); (2) hằng của package không vào namespace.<br>• **Inspection, vá trong bộ nhớ** (đọc `int`, nạp hằng của 2 package, bỏ `pkg::`; file tool không đổi): parser chạy được ở cả 6. Kết quả:<br>  - dùng được ở cả 6: `no_other_process`, `lint_clean`, `module_files`, `port_names`, `no_signed`; `no_foreign_instance` khi `hierarchy` khai các cell (probe để trống nên fail ở 4 unit);<br>  - `ports_match_spec`: chờ bảng giao diện của Phase 0;<br>  - `clock_edges`, `one_clock_domain`: fail vì flow so chuỗi `posedge clk, negedge rst`, lõi viết `or` (style). Sau khi coi `or` bằng dấu phẩy thì dùng được cho unit một clock (`cl_ctrl`, `dl_ctrl`, `hs_datapath`); không cho `timing_init` (reset nội `w_core_rst_n`) và `afe_adapter` (DDR, byte, core);<br>  - `reset_all`: fail ở `timing_init` (parser đọc reset của khai báo, block dùng reset nội), `hs_datapath` (`eot.reg_data`), `afe_adapter` (bộ chia của `byte_clk`, `reg_hs_word`): cần `no_reset_regs` có lý do theo K4, hoặc không gán;<br>  - `outputs_registered`: fail ở 4 unit (output qua dây hoặc logic tổ hợp); chỉ gán khi HAS đòi output qua thanh ghi;<br>  - `no_reset_sync`: `timing_init`, `afe_adapter` tạo reset theo thiết kế (Table 4-3); không gán cho hai unit này;<br>  - `top_structural`: fail ở cả 6 (top của lõi có logic); là kiến trúc của flow, cần thêm vào danh sách loại của RD-20;<br>  - 7 check style của RD-20: như dự kiến.<br>• **Lỗi của tool:** positive control cài lỗi cho mọi họ check, trái docstring của chính nó ("for the families of checks the unit uses"). Lỗi "instance renamed" của `instances` không bị bắt ở 4 unit, và inspection exit 1 dù unit không dùng check đó.<br>• **Hệ quả cho P5.2:** thêm `inspect_rtl.py` (4 sửa: `int`, package, `or`, control theo check dùng) vào danh sách tool; RD-20 thêm `top_structural` và điều kiện của các check trên. **Bạn duyệt ngày 2026-12-01** (4 sửa; RD-20 sửa theo ở `flow/RULE_DELTA.md` 0.7) |
