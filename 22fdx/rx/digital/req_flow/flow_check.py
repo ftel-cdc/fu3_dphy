@@ -44,7 +44,8 @@ Phase P3a (RTL, /dphy_rtl_gen; writes req/rtm.json):
   CF-DRIFT   P2 inputs or the package changed since P2; RTL changed after the VCS or SpyGlass lint
              (not waivable)
   CF-LINT    check_rtl_rules form rules; VCS +lint=all (sim/vcs_lint/manifest.json); SpyGlass lint_rtl
-             (lint/reports/lint.rpt): Fatal, Error or unwaived Warning
+             (lint/reports/lint.rpt): Fatal, Error or unwaived Warning. The rule check skips the files of
+             the import record of the tree it checks (verification/flow/import.json beside the IP folder)
   CF-TAG     check_rtl_rules trace rules (T1, T2, T3, T6); a provisional REQ in scope without exactly
              one OPEN tag, or with an OPEN tag whose ids are not its open items
   CF-COVER   REQ of req/rtl_scope.json without a tag in the RTL body
@@ -104,7 +105,10 @@ def paths(ip, root=REPO):
             "conflicts": os.path.join(d, "req", "conflicts_P1.json"),
             "config": os.path.join(d, "config", f"{ip}.yaml"),
             "validator": os.path.join(d, "config", "validate_config.py"),
-            "config_pkg": os.path.join(d, "logical", f"{ip}_config_pkg.sv")}
+            "config_pkg": os.path.join(d, "logical", f"{ip}_config_pkg.sv"),
+            # import record of the in-house RTL flow, keys relative to the parent of the IP folder (22fdx/rx);
+            # for the real tree it is check_rtl_rules.IMPORT_RECORD
+            "import_record": os.path.join(os.path.dirname(d), "verification", "flow", "import.json")}
 
 
 def conflicts_path(p, phase):
@@ -309,7 +313,7 @@ def check_p3a(p, mode, waivers=None):
     cur = {os.path.basename(f): hashlib.sha256(open(f, "rb").read()).hexdigest() for f in files}
 
     # rule check: form rules -> CF-LINT, trace rules -> CF-TAG
-    v, _ = check_rtl_rules.run(files, "ip", p["structured"], p["spec"])
+    v, _ = check_rtl_rules.run(files, "ip", p["structured"], p["spec"], import_record=p["import_record"])
     for x in v:
         add("CF-TAG" if x["rule"] in TRACE_RULES else "CF-LINT", x["rule"],
             f"{os.path.relpath(x['file'], p['ip_dir'])}:{x['line']}", x["msg"])
@@ -465,7 +469,7 @@ def selftest_negative(ip, workdir):
         return 1
     work = os.path.join(workdir, "flow_check_selftest")
     shutil.rmtree(work, ignore_errors=True)
-    root = os.path.join(work, "repo")
+    root = os.path.join(work, "digital")   # laid out like 22fdx/rx, so the keys of a copied import record match
     p = paths(ip, root)
     os.makedirs(os.path.dirname(p["spec"]))
     os.makedirs(os.path.dirname(p["structured"]))
@@ -650,6 +654,13 @@ def selftest_p3a(src, p):
         dst = os.path.join(p["ip_dir"], os.path.relpath(ck, src["ip_dir"]))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(ck, dst)
+    results.append(("P3a-0 the import record of the real tree is the one of check_rtl_rules",
+                    src["import_record"] == check_rtl_rules.IMPORT_RECORD,
+                    os.path.relpath(src["import_record"], os.path.dirname(src["ip_dir"]))))
+    if os.path.exists(src["import_record"]):
+        os.makedirs(os.path.dirname(p["import_record"]), exist_ok=True)
+        shutil.copy2(src["import_record"], p["import_record"])
+    imported = check_rtl_rules.imported_files(p["import_record"])
     rtl = sorted(glob.glob(os.path.join(sq["logical"], "*.sv")))
 
     def restore_rtl():
@@ -743,6 +754,16 @@ def selftest_p3a(src, p):
     n_open = sum(x["code"] == "CF-OPEN" for x in c)
     results.append(("P3a-11 gate mode -> CF-OPEN for every provisional REQ in scope",
                     n_open == info["provisional_in_scope"] and n_open > 0, f"CF-OPEN {n_open}"))
+
+    if imported:   # the scratch P3a skips the imported RTL by the record of the scratch tree, not of the real one
+        os.remove(p["import_record"])
+        c, _ = run3()
+        hit = {os.path.basename(x["where"].split(":")[0]) for x in c if x["code"] == "CF-LINT"}
+        results.append(("P3a-12 import record removed -> CF-LINT on the imported RTL",
+                        bool(hit & {os.path.basename(f) for f in imported}), sorted(hit)[:3]))
+        shutil.copy2(src["import_record"], p["import_record"])
+    else:
+        results.append(("P3a-12 needs an import record with imported files", False, "none"))
     return results
 
 
