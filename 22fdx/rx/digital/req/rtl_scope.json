@@ -3,7 +3,7 @@
   "purpose": "REQs that must carry a tag in logical/*.sv (rtl_rule.md T2); checked by flow_check.py --phase P3a (CF-COVER, CF-TAG)",
   "registered": "2026-10-07",
   "registered_before_rtl": true,
-  "structured_spec_sha256": "9a267c0cd5f85a2acc0f1d2f048256e5fb11763b530c1e61fb5e6014f68d916f",
+  "structured_spec_sha256": "6c91148ad67efa2e13edcf78c0a69045216691e808db98db820d79d63f556987",
   "rule": {
     "blocks": [
       "No.1",
@@ -24,7 +24,436 @@
     ],
     "why": "blocks of release R1 that this draft implements; No.5 (R2, ADR-004) is not in this RTL; No.8 (ADR-005 decided B) is imported from the in-house flow (22fdx/rx/verification/PLAN_CFG_STATUS.md S4) and traced by the RTM of that unit (22fdx/rx/verification/cfg_status/flow/schemas/rtm.json, Gate 5 signed 2026-12-01): its RTL follows the rules of the flow, which tag a structure rather than each block (verification/flow/RULE_DELTA.md RD-18), so its REQs are not required to carry a tag here; decision and verification REQs have no RTL construct"
   },
-  "exclusions": [],
+  "exclusions": [
+    {
+      "req_id": "REQ-442",
+      "reason": "convention of §5.4 for reading Tables 5-5 to 5-10 (names without the direction prefix); the names are checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-443",
+      "reason": "convention of §5.4 for reading Tables 5-5 to 5-10 (lane index of a bit or field); the lane mapping itself is §4.3, whose REQs carry the tags; the ports are checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-444",
+      "reason": "convention of §5.4 for reading Tables 5-5 to 5-10 (bit order of a line state); the ports are checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-445",
+      "reason": "convention of §5.4 for reading Tables 5-5 to 5-10 (state codes of Table 6-3, whose REQs carry the tags of Blocks No. 2, 3 and 8)"
+    },
+    {
+      "req_id": "REQ-446",
+      "reason": "restates the toggle synchronizers of §4.1 and §4.10 (Table 4-2), whose REQs carry the tags; the toggle ports are checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-447",
+      "reason": "row of Table 5-5 (§5.4): restates the port core_clk of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-448",
+      "reason": "row of Table 5-5 (§5.4): restates the port core_rst_n of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-449",
+      "reason": "row of Table 5-5 (§5.4): restates the port ddr_clk of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-450",
+      "reason": "row of Table 5-5 (§5.4): restates the port ddr_rst_n of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-451",
+      "reason": "row of Table 5-5 (§5.4): restates the port byte_clk of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-452",
+      "reason": "row of Table 5-5 (§5.4): restates the ports hs_en, term_en of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-453",
+      "reason": "row of Table 5-5 (§5.4): restates the ports cl_hs_en, cl_term_en of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-454",
+      "reason": "row of Table 5-5 (§5.4): restates the port byteclk_en of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-455",
+      "reason": "row of Table 5-5 (§5.4): restates the port lp_state of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-456",
+      "reason": "row of Table 5-5 (§5.4): restates the port lp_sync of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-457",
+      "reason": "row of Table 5-5 (§5.4): restates the port cl_lp_state of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-458",
+      "reason": "row of Table 5-5 (§5.4): restates the port cl_clk_active of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-459",
+      "reason": "row of Table 5-5 (§5.4): restates the port hs_word of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-460",
+      "reason": "row of Table 5-5 (§5.4): restates the port rxbyteclkhs of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-461",
+      "reason": "row of Table 5-5 (§5.4): restates the ports afe_lp_dp, afe_lp_dn of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-462",
+      "reason": "row of Table 5-5 (§5.4): restates the ports afe_cl_lp_dp, afe_cl_lp_dn of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-463",
+      "reason": "row of Table 5-5 (§5.4): restates the port afe_hs_bit of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-464",
+      "reason": "row of Table 5-5 (§5.4): restates the ports afe_hs_en, afe_term_en of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-465",
+      "reason": "row of Table 5-5 (§5.4): restates the ports afe_cl_hs_en, afe_cl_term_en of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-466",
+      "reason": "row of Table 5-5 (§5.4): restates the port afe_dly_tap of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-467",
+      "reason": "row of Table 5-5 (§5.4): restates the port cfg_lane_map of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-468",
+      "reason": "row of Table 5-5 (§5.4): restates the port cfg_lane_pol of Block No. 1; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-469",
+      "reason": "row of Table 5-6 (§5.4): restates the port core_clk of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-470",
+      "reason": "row of Table 5-6 (§5.4): restates the port core_rst_n of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-471",
+      "reason": "row of Table 5-6 (§5.4): restates the port en of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-472",
+      "reason": "row of Table 5-6 (§5.4): restates the port init_done of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-473",
+      "reason": "row of Table 5-6 (§5.4): restates the port lp_state of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-474",
+      "reason": "row of Table 5-6 (§5.4): restates the port clk_active of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-475",
+      "reason": "row of Table 5-6 (§5.4): restates the ports stopstate, ulpsactivenot, ulpsclknot, rxclkactivehs of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-476",
+      "reason": "row of Table 5-6 (§5.4): restates the port sts_state of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-477",
+      "reason": "row of Table 5-6 (§5.4): restates the port sts_abort_tgl of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-478",
+      "reason": "row of Table 5-6 (§5.4): restates the ports hs_en, term_en of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-479",
+      "reason": "row of Table 5-6 (§5.4): restates the port byteclk_en of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-480",
+      "reason": "row of Table 5-6 (§5.4): restates the port cfg_clk_settle_cyc of Block No. 2; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-481",
+      "reason": "row of Table 5-7 (§5.4): restates the port core_clk of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-482",
+      "reason": "row of Table 5-7 (§5.4): restates the port core_rst_n of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-483",
+      "reason": "row of Table 5-7 (§5.4): restates the port en of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-484",
+      "reason": "row of Table 5-7 (§5.4): restates the port force_rise of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-485",
+      "reason": "row of Table 5-7 (§5.4): restates the port init_done of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-486",
+      "reason": "row of Table 5-7 (§5.4): restates the port hs_rx_timeout of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-487",
+      "reason": "row of Table 5-7 (§5.4): restates the port esc_timeout of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-488",
+      "reason": "row of Table 5-7 (§5.4): restates the port hs_busy of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-489",
+      "reason": "row of Table 5-7 (§5.4): restates the port lp_state of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-490",
+      "reason": "row of Table 5-7 (§5.4): restates the ports stopstate, ulpsactivenot, rxulpsesc, erresc, errcontrol of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-491",
+      "reason": "row of Table 5-7 (§5.4): restates the port rxtriggeresc of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-492",
+      "reason": "row of Table 5-7 (§5.4): restates the port sync_search_start of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-493",
+      "reason": "row of Table 5-7 (§5.4): restates the port sts_state of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-494",
+      "reason": "row of Table 5-7 (§5.4): restates the port sts_erresc_tgl of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-495",
+      "reason": "row of Table 5-7 (§5.4): restates the ports hs_en, term_en of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-496",
+      "reason": "row of Table 5-7 (§5.4): restates the port cfg_hs_settle_cyc of Block No. 3; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-497",
+      "reason": "row of Table 5-8 (§5.4): restates the port byte_clk of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-498",
+      "reason": "row of Table 5-8 (§5.4): restates the port byte_rst_n of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-499",
+      "reason": "row of Table 5-8 (§5.4): restates the port sync_search_start of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-500",
+      "reason": "row of Table 5-8 (§5.4): restates the port hs_word of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-501",
+      "reason": "row of Table 5-8 (§5.4): restates the port rxdatahs of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-502",
+      "reason": "row of Table 5-8 (§5.4): restates the ports rxvalidhs, rxactivehs, rxsynchs, rxskewcalhs, errsoths, errsotsynchs of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-503",
+      "reason": "row of Table 5-8 (§5.4): restates the port hs_busy of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-504",
+      "reason": "row of Table 5-8 (§5.4): restates the ports sts_errsoths_tgl, sts_errsotsynchs_tgl, sts_erreotsync_tgl of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-505",
+      "reason": "row of Table 5-8 (§5.4): restates the port cfg_eot_skip_bytes of Block No. 4; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-506",
+      "reason": "row of Table 5-9 (§5.4): restates the port core_clk of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-507",
+      "reason": "row of Table 5-9 (§5.4): restates the port ddr_clk of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-508",
+      "reason": "row of Table 5-9 (§5.4): restates the port byte_clk of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-509",
+      "reason": "row of Table 5-9 (§5.4): restates the port phy_core_rst of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-510",
+      "reason": "row of Table 5-9 (§5.4): restates the port cl_enable of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-511",
+      "reason": "row of Table 5-9 (§5.4): restates the ports dl_enable, forcerxmode of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-512",
+      "reason": "row of Table 5-9 (§5.4): restates the port cl_lp_state of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-513",
+      "reason": "row of Table 5-9 (§5.4): restates the port lp_state of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-514",
+      "reason": "row of Table 5-9 (§5.4): restates the port dl_state of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-515",
+      "reason": "row of Table 5-9 (§5.4): restates the port core_rst_n of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-516",
+      "reason": "row of Table 5-9 (§5.4): restates the port ddr_rst_n of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-517",
+      "reason": "row of Table 5-9 (§5.4): restates the port hs_rst_n of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-518",
+      "reason": "row of Table 5-9 (§5.4): restates the port cl_en of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-519",
+      "reason": "row of Table 5-9 (§5.4): restates the port dl_en of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-520",
+      "reason": "row of Table 5-9 (§5.4): restates the port force_rise of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-521",
+      "reason": "row of Table 5-9 (§5.4): restates the port cl_init_done of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-522",
+      "reason": "row of Table 5-9 (§5.4): restates the port dl_init_done of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-523",
+      "reason": "row of Table 5-9 (§5.4): restates the port init_done of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-524",
+      "reason": "row of Table 5-9 (§5.4): restates the ports hs_rx_timeout, esc_timeout of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-525",
+      "reason": "row of Table 5-9 (§5.4): restates the ports cfg_hs_settle_cyc, cfg_clk_settle_cyc of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-526",
+      "reason": "row of Table 5-9 (§5.4): restates the port cfg_eot_skip_bytes of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-527",
+      "reason": "row of Table 5-9 (§5.4): restates the ports sts_hs_rx_timeout_tgl, sts_esc_timeout_tgl of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-528",
+      "reason": "row of Table 5-9 (§5.4): restates the port cfg_timing of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-529",
+      "reason": "row of Table 5-10 (§5.4): restates the port cl_en of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-530",
+      "reason": "row of Table 5-10 (§5.4): restates the port dl_en of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-531",
+      "reason": "row of Table 5-10 (§5.4): restates the ports cl_stopstate, cl_ulpsactivenot, cl_ulpsclknot, cl_rxclkactivehs of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-532",
+      "reason": "row of Table 5-10 (§5.4): restates the ports stopstate, ulpsactivenot, rxulpsesc, erresc, errcontrol of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-533",
+      "reason": "row of Table 5-10 (§5.4): restates the port rxtriggeresc of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-534",
+      "reason": "row of Table 5-10 (§5.4): restates the port rxdatahs of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-535",
+      "reason": "row of Table 5-10 (§5.4): restates the ports rxvalidhs, rxactivehs, rxsynchs, rxskewcalhs, errsoths, errsotsynchs of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-536",
+      "reason": "row of Table 5-10 (§5.4): restates the port lp_sync of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-537",
+      "reason": "row of Table 5-10 (§5.4): restates the port rxbyteclkhs of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-538",
+      "reason": "row of Table 5-10 (§5.4): restates the port init_done of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-539",
+      "reason": "row of Table 5-10 (§5.4): restates the port init_done of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-540",
+      "reason": "row of Table 5-10 (§5.4): restates the ports cl_stopstate, cl_ulpsactivenot, cl_ulpsclknot, cl_rxclkactivehs of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-541",
+      "reason": "row of Table 5-10 (§5.4): restates the ports stopstate, ulpsactivenot, rxulpsesc, erresc, errcontrol of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-542",
+      "reason": "row of Table 5-10 (§5.4): restates the port rxtriggeresc of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-543",
+      "reason": "row of Table 5-10 (§5.4): restates the port rxbyteclkhs of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-544",
+      "reason": "row of Table 5-10 (§5.4): restates the port rxdatahs of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-545",
+      "reason": "row of Table 5-10 (§5.4): restates the ports rxvalidhs, rxactivehs, rxsynchs, rxskewcalhs, errsoths, errsotsynchs of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-546",
+      "reason": "row of Table 5-10 (§5.4): restates the port rxclkesc of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-547",
+      "reason": "row of Table 5-10 (§5.4): restates the ports rxlpdtesc, rxvalidesc, errsyncesc of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-548",
+      "reason": "row of Table 5-10 (§5.4): restates the port rxdataesc of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    }
+  ],
   "history": [
     "2026-10-03: registered before the draft RTL (HAS v0.11); exclusions REQ-054, REQ-055, REQ-183, REQ-266",
     "2026-10-07: re-registered for HAS v0.14 before the RTL of Block No. 1 (ADR-001 option A); REQ-183 and REQ-266 (word latency) leave the exclusions: the two-stage HS path of Block No. 1 now sets it",
@@ -35,6 +464,7 @@
     "2026-11-04: structured_spec sha updated for HAS v0.18 (module prefix m_fpt_ after the naming rules of the PD team of fu3; fpga/PLAN_RENAME_FPT.md). No technical change: REQ-302 (K6) reworded for the wrapper name, every id kept; rule and exclusions unchanged",
     "2026-11-26: re-registered for HAS v0.19 before the RTL of Block No. 8 (22fdx/rx/top/PLAN_RX_TOP.md S2): No.8 joins the rule; the exclusions REQ-054 and REQ-055 are dropped, Block No. 8 now holds the destination halves of the status crossings; REQ-049, REQ-213, REQ-267 and REQ-268 retired (configuration clock, open bus and register map); REQ-211 (deskew bypass) stays out by its release R2",
     "2026-11-27: No.8 leaves the rule until the flow import of Block No. 8 (22fdx/rx/verification/PLAN_VERIF_FLOW.md P0): the hand-written RTL of 2026-11-26 is withdrawn; REQs of the core that need Block No. 8 are excluded with that reason",
-    "2026-12-01: Block No. 8 imported from the in-house flow with Gate 5 signed (22fdx/rx/verification/PLAN_CFG_STATUS.md S4); the exclusions REQ-054, REQ-055 and REQ-394 are dropped, the imported RTL tags them in its body; No.8 stays out of the rule, traced by the RTM of the unit; structured_spec sha updated for HAS v0.21 (REQ-441)"
+    "2026-12-01: Block No. 8 imported from the in-house flow with Gate 5 signed (22fdx/rx/verification/PLAN_CFG_STATUS.md S4); the exclusions REQ-054, REQ-055 and REQ-394 are dropped, the imported RTL tags them in its body; No.8 stays out of the rule, traced by the RTM of the unit; structured_spec sha updated for HAS v0.21 (REQ-441)",
+    "2026-12-04: structured_spec sha updated for HAS v0.22 (verification/PLAN_P5_CORE.md P5.3: the new §5.4, Tables 5-5 to 5-10, lists the ports of Blocks No. 1, 2, 3, 4, 6 and 7 for the verification of each block on its own; §4.7 adds eot_skip_bytes to Block No. 4, REQ-189 reworded, same id). The RTL of these blocks is verified in place and not edited (RULE_DELTA RD-20), and the tables restate its ports: the 107 REQs of §5.4, REQ-442 to REQ-548, are excluded with that reason, each checked by has_ports.py and by the bench of its unit instead of a tag (user decision of 2026-12-04); rule unchanged"
   ]
 }

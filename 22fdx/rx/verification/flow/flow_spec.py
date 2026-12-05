@@ -18,7 +18,9 @@ No. 8 (HAS digital/doc/spec.md), top/doc/blocks/ftel_dphy_rx_<block>.md for the 
 The manifest at the top of the block file names the sections, tables and rows of its HAS that the block needs.
 This script copies them word for word, derives the ports of the block from its link tables (has.interfaces:
 Signal | From block | To block | Width) and from the pin tables of the HAS (has.pins: Signal or Port | Dir |
-Width) for a block at the boundary, adds the block file and writes one Markdown file,
+Width) for a block at the boundary or a block of the core whose ports a table lists (HAS digital §5.4: such a table
+has a column "From / to", whose other end replaces the word Pin of the port table), adds the block file and writes
+one Markdown file,
 ftel_dphy_rx_<block>_spec.md, with its figures: the specification that the RTL flow parses. That file is never
 edited by hand.
 
@@ -325,14 +327,47 @@ def port_of(pin, d):
     return pin if pin.startswith(pre) else pre + pin
 
 
+END_RE = re.compile(r"(No\.\s?\d|PPI|AFE)?\s*`([a-z][a-z0-9_]*)`")
+
+
+def pin_ends(doc, pins):
+    """{(pin, direction): other end} of the pin tables whose header has a column "From / to" (ports of a block of
+    the core, HAS digital §5.4; a block may have an input and an output of the same name); empty for the other pin
+    tables. A row of several pins whose cell names as many signals
+    pairs them by position, the owner (No.N, PPI or AFE) carried to the next names; any other row gives each of
+    its pins the whole cell. No.N is written Block No. N."""
+    out = {}
+    for name, only in pins:
+        _, head, rows = table(doc, name)
+        h = cells(head[0])
+        if "From / to" not in h:
+            continue
+        k = h.index("From / to")
+        for row in rows:
+            c = cells(row)
+            names = re.findall(r"`([a-z][a-z0-9_]*)`", c[0])
+            d = DIRS.get(c[1].strip().lower())
+            cell = c[k] if k < len(c) else ""
+            found, owner, ends = END_RE.findall(cell), "", []
+            for o, s in found:
+                owner = o or owner
+                ends.append(f"{owner} `{s}`".strip())
+            whole = cell
+            for pin_i, pin in enumerate(names):
+                end = ends[pin_i] if len(names) > 1 and len(ends) == len(names) else whole
+                out[(pin, d)] = re.sub(r"\bNo\.\s?(\d)", r"Block No. \1", end)
+    return out
+
+
 def link_ports(doc, names, nos, clock, reset, pins=(), reset_out=(), prefix=None):
     """Port table of the design, from its link tables and pin tables (see the reference rules in the docstring)."""
     out = ["| Port | Direction | Width | Signal of the HAS | Other block |", "|---|---|---|---|---|"]
+    ends = pin_ends(doc, pins)
     for c in as_list(clock):
-        src = f"Pin `{c['pin']}`" if c.get("pin") else "Clock of the domain"
+        src = (ends.get((c["pin"], "in")) or f"Pin `{c['pin']}`") if c.get("pin") else "Clock of the domain"
         out.append(f"| `{c['port']}` | input | 1 | `{c['signal']}`, clock | {src} |")
     for r in as_list(reset):
-        src = f"Pin `{r['pin']}`" if r.get("pin") else "Reset control"
+        src = (ends.get((r["pin"], "in")) or f"Pin `{r['pin']}`") if r.get("pin") else "Reset control"
         level = r.get("level", "low")
         out.append(f"| `{r['port']}` | input | 1 | `{r['signal']}`, reset, active {level} | {src} |")
     for r in as_list(reset_out) if reset_out else []:
@@ -353,8 +388,10 @@ def link_ports(doc, names, nos, clock, reset, pins=(), reset_out=(), prefix=None
             if port in seen or len(port) > 30:
                 raise Fail(f"{doc.rel}: {name}: pin {pin} listed twice, or port {port} longer than 30 characters")
             seen.add(port)
-            out.append(f"| `{port}` | {DIR_WORD[d]} | {w} | "
-                       f"`{pin}`, pin of {name} | Pin |")
+            if (pin, d) in ends:
+                out.append(f"| `{port}` | {DIR_WORD[d]} | {w} | `{pin}`, port of {name} | {ends[(pin, d)]} |")
+            else:
+                out.append(f"| `{port}` | {DIR_WORD[d]} | {w} | `{pin}`, pin of {name} | Pin |")
     for name in names:
         used = 0
         for sigs, src, dsts, widths in link_rows(doc, name):
@@ -764,6 +801,23 @@ def selftest():
     expect("a pin without direction is caught", isinstance(r, str) and "no direction" in r)
     r = run(blk=SELF_BLOCK.replace("## 1. Clauses\n\nNone.", "## 1. Clauses\n\nSee T9."))
     expect("an id of the HAS outside the manifest is caught (T9)", isinstance(r, str) and "id T9" in r)
+    r = run(spec=SELF_SPEC.replace(
+        "| Signal | Dir | Width | Description |\n|---|---|---|---|\n| `pclk` | In | 1 | clock |\n"
+        "| `psel`, `penable` | In | 1 each | control |\n| `prdata` | Out | 4 × 8 | data |\n",
+        "| Signal | Dir | Width | Clock | From / to | Description |\n|---|---|---|---|---|---|\n"
+        "| `pclk` | In | 1 | - | PPI `pclk` | clock |\n"
+        "| `psel`, `penable` | In | 1 each | `pclk` | No.6 `sel`, No.3 `en` | control |\n"
+        "| `prdata` | Out | 4 × 8 | `pclk` | No.1, No.3 `rd` | data |\n"
+        "| `prdata` | In | 4 × 8 | `pclk` | No.5 `rdata` | data in |\n"))
+    expect("a pin table with a column From / to gives each port its other end (paired by position, owner carried, "
+           "an input and an output of one name kept apart) and the word port in place of Pin, the clock too",
+           isinstance(r, tuple)
+           and r[3] == ["i_penable", "i_prdata", "i_psel", "i_sts_b", "i_sts_c", "o_cfg_a", "o_prdata"]
+           and "| `i_prdata` | input | 4 × 8 | `prdata`, port of Table 5-1 | Block No. 5 `rdata` |" in r[1]
+           and "| `i_psel` | input | 1 | `psel`, port of Table 5-1 | Block No. 6 `sel` |" in r[1]
+           and "| `i_penable` | input | 1 | `penable`, port of Table 5-1 | Block No. 3 `en` |" in r[1]
+           and "| `o_prdata` | output | 4 × 8 | `prdata`, port of Table 5-1 | Block No. 1, Block No. 3 `rd` |" in r[1]
+           and "| `i_clk` | input | 1 | `pclk`, clock | PPI `pclk` |" in r[1] and "| Pin |" not in r[1])
     with tempfile.TemporaryDirectory() as t:
         r = run()
         f = os.path.join(t, f"{PREFIX}_regs_spec.md")

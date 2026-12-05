@@ -1,6 +1,6 @@
 # ftel_dphy_rx - MIPI D-PHY Receiver High-Level Architecture Specification
 
-**DRAFT v0.21** - architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.22** - architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -28,6 +28,7 @@ default assumption used by this draft; they are tracked in chapter 9.
 | v0.19 (draft) | 2026-11-26 | Ho Khanh Linh | Configuration path decided (ADR-005, option B): Block No. 8 is an APB subordinate on `core_clk`, outside the wrapper, reset by the APB reset so that a reset of the receiver keeps the configuration, and a clear of a status toggle by a reset or a disabled lane is not counted (§4.10, §5.3, Table 4-2); register map (chapter 6); the configuration clock is `core_clk` (Table 2-2, §4.1, §4.7); new parameter `PARA_CNT_WIDTH` (Table 3-1). New ADR-008: the AFE pad pairs and this IP are placed and routed in one physical block, decided A. K3 is closed pending the confirmation of the CSI team (Table 9-1). Figure 4-13 updated and the event list corrected to seven events; Figures 1-3, 2-4 and 4-10 no longer show K3, and Figure 4-10 drops the reset synchronizer of the configuration clock |
 | v0.20 (draft) | 2026-11-27 | Ho Khanh Linh | Module names take the FX1 prefix again, which the SoC physical-design flow now also uses: wrapper `m_ftel_dphy_rx_wrap` (K6 in Table 9-1), Block No. 8 `m_ftel_dphy_rx_cfg_status` (section 4.10); no technical change |
 | v0.21 (draft) | 2026-11-28 | Ho Khanh Linh | The registers of Block No. 8 are generated from the register map of chapter 6, and the HAS follows the access of the generated register file: every access takes three `pclk` cycles, with `pready` Low in the first access cycle (§5.3, Table 5-3, Figure 4-13). New Table 5-4: the ports of Block No. 8 besides the APB. Chapter 6: rows of Table 6-2 for the counters, lane fields and their reset by the lane count, no field for the deskew bypass in R1. Table 3-1: range of `PARA_CNT_WIDTH` (1 to 8), new derived parameter `PARA_LANE_SEL_W`. §4.10: the cycle of the clear of a flag, and the count of a source toggle at the release of `presetn` |
+| v0.22 (draft) | 2026-12-04 | Ho Khanh Linh | New §5.4 with Tables 5-5 to 5-10: the ports of Blocks No. 1, 2, 3, 4, 6 and 7 (name, direction, width, clock, other end), so that each block can be verified on its own, with the encoding of a line state, the one-cycle rise of `forcerxmode_x` and the bit fields of the timing values at Block No. 6 as proposals of this draft. §4.7: Block No. 6 also gives `eot_skip_bytes` to Block No. 4. No change of function |
 
 ## Conventions
 
@@ -814,7 +815,8 @@ about 18 byte clocks after LP-11 at 1500 Mb/s and 7 at 80 Mb/s, while Bn reaches
 
 ### 4.7 Timing & Init Control (Block No. 6)
 
-- Holds the programmable timer values and distributes them to Blocks No. 2 and 3.
+- Holds the programmable timer values and distributes them to Blocks No. 2 and 3, and `eot_skip_bytes`
+  to Block No. 4 (§4.6, Table 5-9).
 - Hosts the reset synchronizers of the three clock domains (`core_clk`, the DDR clock, `rxbyteclkhs`) and of Block
   No. 4 of each data lane (§4.2), and the level synchronizers
   of `cl_enable`, `dl_enable_x` and `forcerxmode_x` (§4.1). The synchronized enables go to Block No. 7.
@@ -1101,6 +1103,159 @@ second. Its address space is 128 bytes of 32-bit registers (chapter 6).
 | `phy_core_rst` | In | 1 | `phy_core_rst` of the PPI (asynchronous, active High) |
 | `cl_enable` | In | 1 | `cl_enable` of the PPI |
 | `dl_enable` | In | `PARA_NUM_LANES` | `dl_enable_x` of the PPI |
+
+### 5.4 Ports of the blocks of the receiver core
+
+Tables 5-5 to 5-10 list the ports of Blocks No. 1, 2, 3, 4, 6 and 7, so that each block can be verified
+on its own. Block No. 5 is not in R1 (§4.8) and the ports of Block No. 8 are in §5.3.
+- A name is the name of the port without the prefix of its direction (`i_`, `o_`), so one signal can
+  have a different name at each end. The column "From / to" gives the other end: a block and its port,
+  a PPI signal (Table 5-1), an AFE signal (Table 5-2) or a port of Block No. 8 (Table 5-4), which the
+  wrapper connects one to one.
+- Bit x, or field x, of a lane signal belongs to logical lane x, except at the AFE ports of Block No. 1,
+  where it belongs to physical lane x (§4.3). Blocks No. 3 and 4 have one instance per data lane: their
+  ports are those of one lane and connect to bit x, or field x, of the ports of the other blocks.
+- The column "Clock" names the clock of the register that drives the signal, through combinational logic
+  or not, also at an input that the block synchronizes (Table 4-2). At an input from outside the IP it
+  names the clock that samples the signal, or "async" when a synchronizer takes it; "-" marks a clock or a
+  constant. Table 5-1 gives the domain at the PPI as the CSI-2 Rx controller sees it.
+- A line state has two bits, {Dp, Dn}, in the order of the names LP-11, LP-10, LP-01 and LP-00: LP-01 is
+  01 ⚠️.
+- A state of the clock-lane or data-lane FSM is its code of Table 6-3.
+- A status toggle is the source half of a toggle synchronizer (§4.1): it inverts at each event, and
+  Block No. 8 turns each change into one event (§4.10).
+
+**Table 5-5: Ports of Block No. 1, AFE Adapter**
+
+| Signal | Dir | Width | Clock | From / to | Description |
+|---|---|---|---|---|---|
+| `core_clk` | In | 1 | - | PPI `core_clk` | Clock of the LP path and of the clock-activity detection (Table 4-1) |
+| `core_rst_n` | In | 1 | `core_clk` | No.6 `core_rst_n` | Reset of the `core_clk` domain, active Low (§4.2) |
+| `ddr_clk` | In | 1 | - | AFE `afe_cl_hs_clk` | DDR clock of the samplers, the deserializer, the byte-clock divider and the clock-activity toggles (Table 4-1) |
+| `ddr_rst_n` | In | 1 | DDR clock | No.6 `ddr_rst_n` | Reset of the DDR-clock domain, active Low (§4.2) |
+| `byte_clk` | In | 1 | - | No.1 `rxbyteclkhs` | `rxbyteclkhs` of this block, the clock of its HS path (§4.3) |
+| `hs_en`, `term_en` | In | `PARA_NUM_LANES` each | `core_clk` | No.3 `hs_en`, `term_en` | Bit x: HS-RX enable and termination enable requested by the FSM of logical lane x (§4.3, §4.5) |
+| `cl_hs_en`, `cl_term_en` | In | 1 each | `core_clk` | No.2 `hs_en`, `term_en` | HS-RX enable and termination enable requested by the clock-lane FSM (§4.3, Table 4-4) |
+| `byteclk_en` | In | 1 | `core_clk` | No.2 `byteclk_en` | Byte-clock enable, High in CL_HS_CLK: opens the clock gate of `rxbyteclkhs` (§4.3, Table 4-2) |
+| `lp_state` | Out | `PARA_NUM_LANES` × 2 | `core_clk` | No.3 `lp_state`, No.6 `lp_state` | Field x: line state of logical lane x after the synchronizer, the polarity swap and the glitch filter (§4.3) |
+| `lp_sync` | Out | `PARA_NUM_LANES` × 2 | `core_clk` | No.7 `lp_sync` | Field x: LP lines {Dp, Dn} of logical lane x synchronized into `core_clk`, from which Block No. 7 makes `rxclkesc_x` (§4.9) |
+| `cl_lp_state` | Out | 2 | `core_clk` | No.2 `lp_state`, No.6 `cl_lp_state` | Line state of the clock lane (§4.3) |
+| `cl_clk_active` | Out | 1 | `core_clk` | No.2 `clk_active` | Clock active: a clock-activity toggle changed within the last 8 `core_clk` cycles (§4.3) |
+| `hs_word` | Out | `PARA_NUM_LANES` × `PARA_DESER_RATIO` | `rxbyteclkhs` | No.4 `hs_word` | Field x: word of logical lane x from the HS path, bit 0 received first (§4.3) |
+| `rxbyteclkhs` | Out | 1 | - | No.1 `byte_clk`, No.4 `byte_clk`, No.6 `byte_clk`, No.7 `rxbyteclkhs` | Byte clock, line rate / 8, through the clock gate (§4.3, Table 4-1) |
+| `afe_lp_dp`, `afe_lp_dn` | In | `PARA_NUM_LANES` each | async | AFE `afe_lp_dp_x`, `afe_lp_dn_x` | Bit x: LP-RX outputs of physical lane x (Table 5-2) |
+| `afe_cl_lp_dp`, `afe_cl_lp_dn` | In | 1 each | async | AFE `afe_cl_lp_dp`, `afe_cl_lp_dn` | LP-RX outputs of the clock lane (Table 5-2) |
+| `afe_hs_bit` | In | `PARA_NUM_LANES` | DDR clock, both edges | AFE `afe_hs_bit_x` | Bit x: HS-RX output of physical lane x (Table 5-2, §4.3) |
+| `afe_hs_en`, `afe_term_en` | Out | `PARA_NUM_LANES` each | `core_clk` | AFE `afe_hs_en_x`, `afe_term_en_x` | Bit x: enables of physical lane x, the OR of the requests of the logical lanes that select it (§4.3) |
+| `afe_cl_hs_en`, `afe_cl_term_en` | Out | 1 each | `core_clk` | AFE `afe_cl_hs_en`, `afe_cl_term_en` | Enables of the clock lane: `cl_hs_en`, `cl_term_en` without a further register (§4.3) |
+| `afe_dly_tap` | Out | `PARA_NUM_LANES` × `PARA_DLY_TAP_WIDTH` | - | AFE `afe_dly_tap_x` | Field x: delay taps of physical lane x (R2, ADR-004); held at their reset value while Block No. 5 is absent (§4.8) |
+| `cfg_lane_map` | In | `PARA_NUM_LANES` × `PARA_LANE_SEL_W` | `core_clk` | No.8 `cfg_lane_map` | Field x: physical lane of logical lane x (§4.3), quasi-static (Table 4-2) |
+| `cfg_lane_pol` | In | `PARA_NUM_LANES` | `core_clk` | No.8 `cfg_lane_pol` | Bit x: P/N polarity of physical lane x inverted (§4.3), quasi-static |
+
+**Table 5-6: Ports of Block No. 2, Clock Lane Control**
+
+| Signal | Dir | Width | Clock | From / to | Description |
+|---|---|---|---|---|---|
+| `core_clk` | In | 1 | - | PPI `core_clk` | Clock of the block (Table 4-1) |
+| `core_rst_n` | In | 1 | `core_clk` | No.6 `core_rst_n` | Reset of the `core_clk` domain, active Low (§4.2) |
+| `en` | In | 1 | `core_clk` | No.6 `cl_en` | `cl_enable` synchronized into `core_clk`: Low holds the FSM in CL_INIT (§4.2, §4.7) |
+| `init_done` | In | 1 | `core_clk` | No.6 `cl_init_done` | The clock lane has seen LP-11 for `tinit_cyc`: ends CL_INIT (§4.4, §4.7) |
+| `lp_state` | In | 2 | `core_clk` | No.1 `cl_lp_state` | Line state of the clock lane (§4.3) |
+| `clk_active` | In | 1 | `core_clk` | No.1 `cl_clk_active` | Clock active (§4.3, §4.4) |
+| `stopstate`, `ulpsactivenot`, `ulpsclknot`, `rxclkactivehs` | Out | 1 each | `core_clk` | No.7 `cl_stopstate`, `cl_ulpsactivenot`, `cl_ulpsclknot`, `cl_rxclkactivehs` | `cl_stopstate`, `cl_ulpsactivenot`, `cl_ulpsclknot` and `cl_rxclkactivehs` of Table 4-4 |
+| `sts_state` | Out | 4 | `core_clk` | No.8 `sts_cl_state` | State of the clock-lane FSM (Table 4-4, Table 6-3) |
+| `sts_abort_tgl` | Out | 1 | `core_clk` | No.8 `sts_cl_abort_tgl` | Status toggle of the aborted clock-lane requests (Table 4-4, §4.10) |
+| `hs_en`, `term_en` | Out | 1 each | `core_clk` | No.1 `cl_hs_en`, `cl_term_en` | `cl_hs_en` and `cl_term_en` of Table 4-4 |
+| `byteclk_en` | Out | 1 | `core_clk` | No.1 `byteclk_en` | Byte-clock enable of Table 4-4 |
+| `cfg_clk_settle_cyc` | In | 8 | `core_clk` | No.6 `cfg_clk_settle_cyc` | `clk_settle_cyc` (Table 3-2), quasi-static (Table 4-2) |
+
+**Table 5-7: Ports of Block No. 3, Data Lane Control (one data lane)**
+
+| Signal | Dir | Width | Clock | From / to | Description |
+|---|---|---|---|---|---|
+| `core_clk` | In | 1 | - | PPI `core_clk` | Clock of the block (Table 4-1) |
+| `core_rst_n` | In | 1 | `core_clk` | No.6 `core_rst_n` | Reset of the `core_clk` domain, active Low (§4.2) |
+| `en` | In | 1 | `core_clk` | No.6 `dl_en` | `dl_enable_x` synchronized into `core_clk`: Low holds the lane in DL_INIT (§4.5) |
+| `force_rise` | In | 1 | `core_clk` | No.6 `force_rise` | High for one cycle at the rise of the synchronized `forcerxmode_x` ⚠️: returns the lane to DL_INIT (§4.2, §4.5) |
+| `init_done` | In | 1 | `core_clk` | No.6 `dl_init_done` | The lane has seen LP-11 for `tinit_cyc`: ends DL_INIT (§4.5, §4.7) |
+| `hs_rx_timeout` | In | 1 | `core_clk` | No.6 `hs_rx_timeout` | HS RX timeout expired (Table 4-5, §4.7) |
+| `esc_timeout` | In | 1 | `core_clk` | No.6 `esc_timeout` | Escape watchdog expired (§4.7) |
+| `hs_busy` | In | 1 | `rxbyteclkhs` | No.4 `hs_busy` | HS busy, synchronized in this block; used only with `PARA_STOP_DRAIN_EN` = 1 (§4.5, Table 4-2) |
+| `lp_state` | In | 2 | `core_clk` | No.1 `lp_state` | Line state of the lane (§4.3) |
+| `stopstate`, `ulpsactivenot`, `rxulpsesc`, `erresc`, `errcontrol` | Out | 1 each | `core_clk` | No.7 `stopstate`, `ulpsactivenot`, `rxulpsesc`, `erresc`, `errcontrol` | `stopstate_x`, `ulpsactivenot_x`, `rxulpsesc_x`, `erresc_x` and `errcontrol_x` of the lane (Table 4-5, §4.5) |
+| `rxtriggeresc` | Out | 4 | `core_clk` | No.7 `rxtriggeresc` | `rxtriggeresc_x`, bits in the order of Table 4-6 |
+| `sync_search_start` | Out | 1 | `core_clk` | No.4 `sync_search_start` | Sync-search start, High in DL_HS_RX; its fall is the EoT request (§4.5) |
+| `sts_state` | Out | 5 | `core_clk` | No.6 `dl_state`, No.8 `sts_dl_state` | State of the lane FSM (Table 4-5, Table 6-3) |
+| `sts_erresc_tgl` | Out | 1 | `core_clk` | No.8 `sts_erresc_tgl` | Status toggle of the escape errors (§4.10) |
+| `hs_en`, `term_en` | Out | 1 each | `core_clk` | No.1 `hs_en`, `term_en` | `hs_en_x` and `term_en_x` (§4.5) |
+| `cfg_hs_settle_cyc` | In | 8 | `core_clk` | No.6 `cfg_hs_settle_cyc` | `hs_settle_cyc` (Table 3-2), quasi-static (Table 4-2) |
+
+**Table 5-8: Ports of Block No. 4, HS Receive Datapath (one data lane)**
+
+| Signal | Dir | Width | Clock | From / to | Description |
+|---|---|---|---|---|---|
+| `byte_clk` | In | 1 | - | No.1 `rxbyteclkhs` | Clock of the block, `rxbyteclkhs` (Table 4-1) |
+| `byte_rst_n` | In | 1 | `rxbyteclkhs` | No.6 `hs_rst_n` | Reset of Block No. 4 of the lane, active Low, also while the lane is disabled (§4.2) |
+| `sync_search_start` | In | 1 | `core_clk` | No.3 `sync_search_start` | Sync-search start, synchronized in this block (Table 4-2, §4.6) |
+| `hs_word` | In | 8 | `rxbyteclkhs` | No.1 `hs_word` | Word of the lane, bit 0 received first, cut at an arbitrary boundary (§4.3, §4.6) |
+| `rxdatahs` | Out | 8 | `rxbyteclkhs` | No.7 `rxdatahs` | `rxdatahs_x` (§4.6) |
+| `rxvalidhs`, `rxactivehs`, `rxsynchs`, `rxskewcalhs`, `errsoths`, `errsotsynchs` | Out | 1 each | `rxbyteclkhs` | No.7 `rxvalidhs`, `rxactivehs`, `rxsynchs`, `rxskewcalhs`, `errsoths`, `errsotsynchs` | `rxvalidhs_x`, `rxactivehs_x`, `rxsynchs_x`, `rxskewcalhs_x`, `errsoths_x` and `errsotsynchs_x` of the lane (§4.6) |
+| `hs_busy` | Out | 1 | `rxbyteclkhs` | No.3 `hs_busy` | HS busy (§4.6) |
+| `sts_errsoths_tgl`, `sts_errsotsynchs_tgl`, `sts_erreotsync_tgl` | Out | 1 each | `rxbyteclkhs` | No.8 `sts_errsoths_tgl`, `sts_errsotsynchs_tgl`, `sts_erreotsync_tgl` | Status toggles of the SoT errors, SoT sync errors and EoT sync errors (§4.6, §4.10) |
+| `cfg_eot_skip_bytes` | In | 6 | `core_clk` | No.6 `cfg_eot_skip_bytes` | `eot_skip_bytes` (Table 3-2), quasi-static (Table 4-2) |
+
+**Table 5-9: Ports of Block No. 6, Timing & Init Control**
+
+| Signal | Dir | Width | Clock | From / to | Description |
+|---|---|---|---|---|---|
+| `core_clk` | In | 1 | - | PPI `core_clk` | Clock of the block and of the reset synchronizer of its domain (Table 4-1, §4.2) |
+| `ddr_clk` | In | 1 | - | AFE `afe_cl_hs_clk` | Clock of the reset synchronizer of the DDR-clock domain (§4.2) |
+| `byte_clk` | In | 1 | - | No.1 `rxbyteclkhs` | Clock of the reset synchronizers of the `rxbyteclkhs` domain and of Block No. 4 of each data lane (§4.2) |
+| `phy_core_rst` | In | 1 | async | PPI `phy_core_rst` | Reset of the IP, active High (Table 4-3) |
+| `cl_enable` | In | 1 | async | PPI `cl_enable` | Enable of the clock lane (Table 4-3), synchronized in this block (§4.7) |
+| `dl_enable`, `forcerxmode` | In | `PARA_NUM_LANES` each | async | PPI `dl_enable_x`, `forcerxmode_x` | Bit x: enable and force-RX-mode of data lane x (Table 4-3), synchronized in this block (§4.7) |
+| `cl_lp_state` | In | 2 | `core_clk` | No.1 `cl_lp_state` | Line state of the clock lane, for its initialization (§4.7) |
+| `lp_state` | In | `PARA_NUM_LANES` × 2 | `core_clk` | No.1 `lp_state` | Field x: line state of data lane x, for its initialization (§4.7) |
+| `dl_state` | In | `PARA_NUM_LANES` × 5 | `core_clk` | No.3 `sts_state` | Field x: state of the FSM of data lane x, for the watchdogs (§4.7) |
+| `core_rst_n` | Out | 1 | `core_clk` | No.1, No.2, No.3 `core_rst_n` | Reset of the `core_clk` domain, active Low (§4.2) |
+| `ddr_rst_n` | Out | 1 | DDR clock | No.1 `ddr_rst_n` | Reset of the DDR-clock domain, active Low (§4.2) |
+| `hs_rst_n` | Out | `PARA_NUM_LANES` | `rxbyteclkhs` | No.4 `byte_rst_n` | Bit x: reset of Block No. 4 of data lane x, active Low, also while the lane is disabled (§4.2) |
+| `cl_en` | Out | 1 | `core_clk` | No.2 `en`, No.7 `cl_en` | `cl_enable` synchronized (§4.7) |
+| `dl_en` | Out | `PARA_NUM_LANES` | `core_clk` | No.3 `en`, No.7 `dl_en` | Bit x: `dl_enable_x` synchronized (§4.7) |
+| `force_rise` | Out | `PARA_NUM_LANES` | `core_clk` | No.3 `force_rise` | Bit x: High for one cycle at the rise of the synchronized `forcerxmode_x` ⚠️ (§4.7) |
+| `cl_init_done` | Out | 1 | `core_clk` | No.2 `init_done` | The clock lane is initialized (§4.7) |
+| `dl_init_done` | Out | `PARA_NUM_LANES` | `core_clk` | No.3 `init_done` | Bit x: data lane x is initialized (§4.7) |
+| `init_done` | Out | 1 | `core_clk` | No.7 `init_done` | `init_done` (§4.7) |
+| `hs_rx_timeout`, `esc_timeout` | Out | `PARA_NUM_LANES` each | `core_clk` | No.3 `hs_rx_timeout`, `esc_timeout` | Bit x: HS RX timeout and escape watchdog of data lane x expired (§4.7) |
+| `cfg_hs_settle_cyc`, `cfg_clk_settle_cyc` | Out | 8 each | `core_clk` | No.3 `cfg_hs_settle_cyc`, No.2 `cfg_clk_settle_cyc` | `hs_settle_cyc` and `clk_settle_cyc` (Table 3-2) |
+| `cfg_eot_skip_bytes` | Out | 6 | `core_clk` | No.4 `cfg_eot_skip_bytes` | `eot_skip_bytes` (Table 3-2) |
+| `sts_hs_rx_timeout_tgl`, `sts_esc_timeout_tgl` | Out | `PARA_NUM_LANES` each | `core_clk` | No.8 `sts_hs_rx_timeout_tgl`, `sts_esc_timeout_tgl` | Bit x: status toggles of the HS RX timeouts and escape timeouts of data lane x (§4.7, §4.10) |
+| `cfg_timing` | In | 78 | `core_clk` | No.8 `cfg_hs_settle_cyc` to `cfg_eot_skip_bytes` | The six fields of Table 3-2, quasi-static (Table 4-2): `hs_settle_cyc` in bits 77:70, `clk_settle_cyc` 69:62, `tinit_cyc` 61:46, `hs_rx_timeout_cyc` 45:26, `esc_timeout_cyc` 25:6 and `eot_skip_bytes` 5:0 ⚠️ |
+
+**Table 5-10: Ports of Block No. 7, PPI Output Stage**
+
+| Signal | Dir | Width | Clock | From / to | Description |
+|---|---|---|---|---|---|
+| `cl_en` | In | 1 | `core_clk` | No.6 `cl_en` | `cl_enable` synchronized: gates the clock-lane outputs (§4.9) |
+| `dl_en` | In | `PARA_NUM_LANES` | `core_clk` | No.6 `dl_en` | Bit x: `dl_enable_x` synchronized: gates the outputs of lane x (§4.9) |
+| `cl_stopstate`, `cl_ulpsactivenot`, `cl_ulpsclknot`, `cl_rxclkactivehs` | In | 1 each | `core_clk` | No.2 `stopstate`, `ulpsactivenot`, `ulpsclknot`, `rxclkactivehs` | Clock-lane outputs of Block No. 2 |
+| `stopstate`, `ulpsactivenot`, `rxulpsesc`, `erresc`, `errcontrol` | In | `PARA_NUM_LANES` each | `core_clk` | No.3 `stopstate`, `ulpsactivenot`, `rxulpsesc`, `erresc`, `errcontrol` | Bit x: outputs of Block No. 3 of lane x |
+| `rxtriggeresc` | In | `PARA_NUM_LANES` × 4 | `core_clk` | No.3 `rxtriggeresc` | Field x: trigger bits of lane x (Table 4-6) |
+| `rxdatahs` | In | `PARA_NUM_LANES` × `PARA_DESER_RATIO` | `rxbyteclkhs` | No.4 `rxdatahs` | Field x: byte of lane x |
+| `rxvalidhs`, `rxactivehs`, `rxsynchs`, `rxskewcalhs`, `errsoths`, `errsotsynchs` | In | `PARA_NUM_LANES` each | `rxbyteclkhs` | No.4 `rxvalidhs`, `rxactivehs`, `rxsynchs`, `rxskewcalhs`, `errsoths`, `errsotsynchs` | Bit x: HS outputs of Block No. 4 of lane x |
+| `lp_sync` | In | `PARA_NUM_LANES` × 2 | `core_clk` | No.1 `lp_sync` | Field x: synchronized LP lines of lane x (§4.9) |
+| `rxbyteclkhs` | In | 1 | - | No.1 `rxbyteclkhs` | Byte clock (§4.9) |
+| `init_done` | In | 1 | `core_clk` | No.6 `init_done` | `init_done` (§4.7) |
+| `init_done` | Out | 1 | `core_clk` | PPI `init_done` | Passed through (§4.9) |
+| `cl_stopstate`, `cl_ulpsactivenot`, `cl_ulpsclknot`, `cl_rxclkactivehs` | Out | 1 each | `core_clk` | PPI `cl_stopstate`, `cl_ulpsactivenot`, `cl_ulpsclknot`, `cl_rxclkactivehs` | Gated with `cl_en` (§4.9, Table 5-1) |
+| `stopstate`, `ulpsactivenot`, `rxulpsesc`, `erresc`, `errcontrol` | Out | `PARA_NUM_LANES` each | `core_clk` | PPI `stopstate_x`, `ulpsactivenot_x`, `rxulpsesc_x`, `erresc_x`, `errcontrol_x` | Bit x: gated with bit x of `dl_en` (§4.9, Table 5-1) |
+| `rxtriggeresc` | Out | `PARA_NUM_LANES` × 4 | `core_clk` | PPI `rxtriggeresc_x` | Field x: gated with bit x of `dl_en` (§4.9) |
+| `rxbyteclkhs` | Out | 1 | - | PPI `rxbyteclkhs` | Passed through (§4.9) |
+| `rxdatahs` | Out | `PARA_NUM_LANES` × `PARA_DESER_RATIO` | `rxbyteclkhs` | PPI `rxdatahs_x` | Field x: gated with bit x of `dl_en` (§4.9) |
+| `rxvalidhs`, `rxactivehs`, `rxsynchs`, `rxskewcalhs`, `errsoths`, `errsotsynchs` | Out | `PARA_NUM_LANES` each | `rxbyteclkhs` | PPI `rxvalidhs_x`, `rxactivehs_x`, `rxsynchs_x`, `rxskewcalhs_x`, `errsoths_x`, `errsotsynchs_x` | Bit x: gated with bit x of `dl_en` (§4.9) |
+| `rxclkesc` | Out | `PARA_NUM_LANES` | `core_clk` | PPI `rxclkesc_x` | Bit x: XOR of the synchronized LP lines of lane x, gated with bit x of `dl_en` (§4.9) |
+| `rxlpdtesc`, `rxvalidesc`, `errsyncesc` | Out | `PARA_NUM_LANES` each | - | PPI `rxlpdtesc_x`, `rxvalidesc_x`, `errsyncesc_x` | Tied to 0 (K2, §4.9) |
+| `rxdataesc` | Out | `PARA_NUM_LANES` × `PARA_DESER_RATIO` | - | PPI `rxdataesc_x` | Tied to 0 (K2, §4.9) |
 
 ---
 

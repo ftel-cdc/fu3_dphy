@@ -117,12 +117,13 @@
         "pin tables in the forms of these HAS (Signal or Port, Dir, Width; In, Out, Inout); widths with parameters, N each and packed arrays, kept as written; a pin with its direction prefix keeps its name; a reset pin is no port",
         "the rules of the link tables come from has.links_section; block keys No. n read as n; no table of another subsystem",
         "--index over both HAS and a selftest with planted faults; compare() shared by --check and the selftest",
-        "P4 (2026-11-28): docstring names the manifest keys reuse and given read by make_root.py; has.pin_prefix gives the ports of a pin table their protocol tag (PRT-01 of the RTL design rules); nested(): a chapter (level 2) copied into a Part goes one level down; two selftest cases"
+        "P4 (2026-11-28): docstring names the manifest keys reuse and given read by make_root.py; has.pin_prefix gives the ports of a pin table their protocol tag (PRT-01 of the RTL design rules); nested(): a chapter (level 2) copied into a Part goes one level down; two selftest cases",
+        "P5.3 (2026-12-04): a pin table with a column From / to (ports of a block of the core, HAS digital §5.4) gives each port its other end, keyed by pin and direction, paired by position in a row of several pins, in place of the word Pin, also for a clock or reset pin; pin_ends(); one selftest case"
       ],
-      "sha256": "800f63c517322ba3956abbf8b065017f2ed5dcae00397aa9cfd69b305d6e931b",
+      "sha256": "ddacbbebe941db9ddc85e8e7c19e13e16e7d3bff2dce28bee562e8f195156008",
       "source_sha256": "ea4e279c0b14eada830d888b8b7b31c56172e4870edd771587fb34f63f541cff",
-      "diff_sha256": "c40ed7251d1388a7f0f9b919404fdd6eb9b83b9f39057a954d898c606699cf0c",
-      "diff_lines": 522
+      "diff_sha256": "34eab6bbb24bcb4ebf7908a287972e2a725fbaa8106c4a39879d418dfc4bc8fa",
+      "diff_lines": 552
     },
     "flow_import.py": {
       "source": "{kit}/gen/ftel_{name}_import.py",
@@ -205,6 +206,10 @@
     "probe/core_probe.py": {
       "kind": "new",
       "sha256": "4fe47e53178dad546ee5d69cd76b7e3747a195024f0f6970db57b778a27e7a05"
+    },
+    "probe/has_ports.py": {
+      "kind": "new",
+      "sha256": "951468d29376fc551e2876685c1e2b1ec6c4e6d717c4347f0392b152e6627b5f"
     }
   },
   "source_commit": "7b85b0725497a2defbfdd62261f16b8a02b76e00"

@@ -189,6 +189,11 @@ EXPECTED = {
     # not graded kinds. Registered after the spec edit, from the edit itself (one row added to Table 3-1)
     "v0.21": dict(_V03, param=13, runtime=6, clock=3, cdc=12, fsm_cl=11, fsm_dl=17, afe=7, open=16,
                   timing=11, c_ids=16),
+    # v0.22: no graded count changes. The new §5.4 (Tables 5-5 to 5-10, ports of Blocks No. 1, 2, 3, 4,
+    # 6 and 7) are not graded kinds, and the §4.7 bullet changes its text only (eot_skip_bytes to Block
+    # No. 4). Registered after the spec edit, from the edit itself (no graded table touched)
+    "v0.22": dict(_V03, param=13, runtime=6, clock=3, cdc=12, fsm_cl=11, fsm_dl=17, afe=7, open=16,
+                  timing=11, c_ids=16),
 }
 REVISION_RE = re.compile(r"\*\*DRAFT (v[0-9]+\.[0-9]+)\*\*")
 
