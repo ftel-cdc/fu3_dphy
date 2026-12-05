@@ -3,15 +3,22 @@ block: cl_ctrl
 block_no: 2
 title: Clock Lane Control
 top_module: m_ftel_dphy_rx_cl_ctrl
-version: "0.1"
-date: "2026-12-04"
+version: "0.2"
+date: "2026-12-05"
 has:
   function: ["4.4"]
   tables: ["Table 6-3"]
+  links_section: "5.4"
   pins: ["Table 5-6"]
   requirements: [Q2, Q3, C5]
   context: ["4.1", "4.2"]
   external:
+    R1: "the first release of the IP, the one this block is made for"
+    Table 5-1: "the PPI signals, the interface to the CSI-2 Rx controller, with the domain of each as the controller sees it; this block takes `core_clk` from it"
+    Table 5-2: "the AFE interface signals; no port of this block connects to the AFE"
+    Table 5-4: "the ports of Block No. 8 besides the APB; this block drives `sts_cl_state` and `sts_cl_abort_tgl` there"
+    "4.8": "the Deskew Controller, Block No. 5, of release R2; no part of this block"
+    "5.3": "the configuration and status interface: the ports of Block No. 8, Tables 5-3 and 5-4"
     Table 3-2: "the run-time timing fields of the IP; this block uses `clk_settle_cyc`, which reaches it at the port `cfg_clk_settle_cyc` (default 33, programmed by software through Block No. 8)"
     Table 4-1: "the clocks of the IP (Part 6, §4.1); this block runs on `core_clk`"
     Table 4-2: "the clock-domain crossings of the IP (Part 6, §4.1); the byte-clock enable of this block crosses into the DDR clock in Block No. 1, and the timer values from Block No. 8 are quasi-static: software changes them only while the affected lanes are disabled"

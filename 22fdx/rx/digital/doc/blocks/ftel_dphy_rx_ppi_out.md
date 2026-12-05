@@ -3,17 +3,26 @@ block: ppi_out
 block_no: 7
 title: PPI Output Stage
 top_module: m_ftel_dphy_rx_ppi_out
-version: "0.1"
-date: "2026-12-04"
+version: "0.2"
+date: "2026-12-05"
 has:
   function: ["4.9"]
   tables: ["Table 5-1"]
+  links_section: "5.4"
   pins: ["Table 5-10"]
   requirements: [C3, C12, C13]
   decisions: [K2]
   parameters: [PARA_NUM_LANES, PARA_DESER_RATIO]
   context: ["4.1", "4.2"]
   external:
+    Table 4-2: "the clock-domain crossings of the IP (Part 6, §4.1); this block has no flip-flop: it gates the outputs of the `rxbyteclkhs` domain with the synchronized lane enables, combinationally"
+    Table 5-2: "the AFE interface signals; no port of this block connects to the AFE"
+    Table 5-4: "the ports of Block No. 8 besides the APB; no port of this block connects to Block No. 8"
+    Table 6-3: "the codes of the lane FSM states; no port of this block carries an FSM state"
+    "4.10": "Configuration & Status, Block No. 8: it turns each change of a status toggle into one event; no port of this block connects to it"
+    "4.3": "the AFE adapter, Block No. 1: it maps the physical lanes of the AFE to the logical lanes, and gives this block `rxbyteclkhs` and `lp_sync`, the LP lines of each logical lane synchronized into `core_clk`"
+    "4.8": "the Deskew Controller, Block No. 5, of release R2; no part of this block"
+    "5.3": "the configuration and status interface: the ports of Block No. 8, Tables 5-3 and 5-4"
     Table 4-6: "the escape entry commands; the bits 0 to 3 of `rxtriggeresc_x` are Reset-Trigger, Unknown-3, Unknown-4 and Unknown-5"
     ADR-002: "the decision on LP and escape reception, A (decided): escape reception by oversampling in `core_clk`, so no logic inside the IP is clocked by `rxclkesc_x`"
     R1: "the first release of the IP, the one this block is made for: line rates of 80 to 1500 Mb/s, deskew bursts detected and flagged without calibration (Table 1-3, OPEN K1)"

@@ -3,17 +3,24 @@ block: hs_datapath
 block_no: 4
 title: HS Receive Datapath
 top_module: m_ftel_dphy_rx_hs_datapath
-version: "0.1"
-date: "2026-12-04"
+version: "0.2"
+date: "2026-12-05"
 has:
   function: ["4.6"]
   tables: []
+  links_section: "5.4"
   pins: ["Table 5-8"]
   requirements: [Q5, Q7, Q8, C5, C6, C7, C8, C9, C11]
   decisions: [ADR-001, ADR-006, ADR-007, S4, S5, S12]
   parameters: [PARA_SYNC_SEARCH_BYTES, PARA_EOT_DELAY_BYTES]
   context: ["4.1", "4.2"]
   external:
+    Table 5-1: "the PPI signals, the interface to the CSI-2 Rx controller, with the domain of each as the controller sees it; no port of this block connects to the PPI: its outputs reach it through Block No. 7"
+    Table 5-2: "the AFE interface signals; no port of this block connects to the AFE"
+    Table 5-4: "the ports of Block No. 8 besides the APB; this block drives `sts_errsoths_tgl`, `sts_errsotsynchs_tgl` and `sts_erreotsync_tgl` there"
+    Table 6-3: "the codes of the lane FSM states; no port of this block carries an FSM state"
+    "4.8": "the Deskew Controller, Block No. 5, of release R2; no part of this block"
+    "5.3": "the configuration and status interface: the ports of Block No. 8, Tables 5-3 and 5-4"
     Figure 5-2: "HS receive with a SoT sync error at the PPI: one `errsotsynchs_x` pulse `PARA_SYNC_SEARCH_BYTES` byte clocks after the first non-zero word that follows the sync-search start, then no `rxsynchs_x` or `rxvalidhs_x` until the end of the burst; a burst that ends earlier without a lock has its pulse in the last cycle of `rxactivehs_x`"
     Figure 5-3: "deskew burst at the PPI: `rxskewcalhs_x` from the detection until about `eot_skip_bytes` byte clocks after `rxactivehs_x` falls, and no `rxvalidhs_x` or `rxsynchs_x`"
     Table 3-2: "the run-time timing fields of the IP; this block uses `eot_skip_bytes` at the port `cfg_eot_skip_bytes` (default 14, rate dependent, programmed with `hs_settle_cyc` by software through Block No. 8); `hs_settle_cyc` sets, in Block No. 3, when the sync-search start rises"

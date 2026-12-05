@@ -3,17 +3,23 @@ block: dl_ctrl
 block_no: 3
 title: Data Lane Control
 top_module: m_ftel_dphy_rx_dl_ctrl
-version: "0.1"
-date: "2026-12-04"
+version: "0.2"
+date: "2026-12-05"
 has:
   function: ["4.5", "4.7"]
   tables: ["Table 6-3"]
+  links_section: "5.4"
   pins: ["Table 5-7"]
   requirements: [Q2, Q4, Q7, Q8, Q9, C9, C11, C12, C13, C14, C16]
   decisions: [ADR-006, ADR-007, T1, K2, K6, S12]
   parameters: [PARA_STOP_DRAIN_EN]
   context: ["4.1", "4.2"]
   external:
+    Table 5-1: "the PPI signals, the interface to the CSI-2 Rx controller, with the domain of each as the controller sees it; this block takes `core_clk` from it"
+    Table 5-2: "the AFE interface signals; no port of this block connects to the AFE"
+    Table 5-4: "the ports of Block No. 8 besides the APB; this block drives `sts_dl_state` and `sts_erresc_tgl` there"
+    "4.8": "the Deskew Controller, Block No. 5, of release R2; no part of this block"
+    "5.3": "the configuration and status interface: the ports of Block No. 8, Tables 5-3 and 5-4"
     Table 5-9: "the ports of Block No. 6, Timing & Init Control; those connected to this block are in Table 5-7"
     Table 1-3: "the release plan of the IP: R1 covers 80 to 1500 Mb/s, R2 80 to 1792 Mb/s (OPEN K1)"
     Table 3-2: "the run-time timing fields of the IP; this block uses `hs_settle_cyc` at the port `cfg_hs_settle_cyc` (default 19, rate dependent, programmed by software through Block No. 8); Block No. 6 uses `tinit_cyc`, `hs_rx_timeout_cyc` and `esc_timeout_cyc` for the inputs `init_done`, `hs_rx_timeout` and `esc_timeout` of this block"
