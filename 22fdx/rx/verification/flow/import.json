@@ -17,11 +17,11 @@
       "verification/cfg_status/dut_adapter.sv": "c1813991d8228cc0465ee19cef5b558fb2305803331945bab4e2a9bb80f0b81e",
       "verification/cfg_status/flow/Makefile": "02740931135e208843689638b16c1a2d557fc0cb3a6885a195449e770fab6e1b",
       "verification/cfg_status/flow/rtl.mk": "e897cca201440f5496d177e47e7889adc2b02cb05b7653eeb08b29729fe14ea0",
-      "verification/cfg_status/flow/schemas/final_config.json": "a6937db86e08decd012793c7e0439d1f71781954014bd9d9b86358dee43f3ded",
+      "verification/cfg_status/flow/schemas/final_config.json": "51645122966cc904a870a4bb0d3d6d6963402ca44cb27f640352bbbb8c592d58",
       "verification/cfg_status/flow/schemas/rtm.json": "e9127547f82f7f9e1198ef35ce7a695668cb996c02d3ee137607fc2fe1b2f596",
       "verification/cfg_status/flow/schemas/selected_testplan.json": "f9b5098ff899fa28e57fab16f023023dd9ec21059041967d9d81e34916238447",
-      "verification/cfg_status/flow/schemas/structured_spec.json": "bd63409bed8c6fdeb4fe1cbcea1bbfed619d378370c31bbcf276ba7403d95fbb",
-      "verification/cfg_status/flow/schemas/verification_contract.json": "01acb435a0a88d9677096e28c89810c146947696126259bc7fbd34d2ac4dc7ec",
+      "verification/cfg_status/flow/schemas/structured_spec.json": "a6c482009ac20442a6fb84cfa2a5852e0e5cfb1ddf94e334b6b9fce81cdc2dfd",
+      "verification/cfg_status/flow/schemas/verification_contract.json": "0a0993556b76f4d1d7b40a479e66adf68fdb73c942f5a61a91c289731b2cf77a",
       "verification/cfg_status/flow/schemas/verification_report.json": "7bf8766375d3927c08f25d85c221c8a1ad51f9761e5daa1aced7c20dd24ba856",
       "verification/cfg_status/flow/src/rtl/README.md": "36118cfda8c1f481ded0e4ad70aac64caf7eb01d3dc014cc3b2989540e02359d",
       "verification/cfg_status/flow/src/verification/cm_hier.cfg": "a28fd7fb1da866465135a2205d58b9f9f773cfd958057a461eb461decef1754b",
@@ -62,7 +62,7 @@
     },
     "spec": {
       "file": "spec/ftel_dphy_rx_cfg_status_spec.md",
-      "sha256": "df5246a230933f7fc60ce2f2a7c287185fa1296de3ba3a13c5c69db2c492895b",
+      "sha256": "5b470f4eb8095611f850cae4b01ce9295b5d3c44b5e78f916f1967cf5e003e31",
       "sha256_body": "3c69735b184a6608aa53dc25ebe23b3406873e0a828c17ccaac2bbe60a414185"
     },
     "gates": {

@@ -172,6 +172,12 @@ $PY verification/flow/probe/csr_probe.py   # measure the generated file on VCS a
   its reason, in `not_verified` (RD-20 0.8).
 - A change of the HAS can make the specification of a unit stale: make the root again (`make_root.py --update`),
   parse it again and refresh the sha256 of the spec in every record.
+- The records of an imported unit cite the HAS by revision, sha256 and line number, so any new revision of the
+  HAS fails `L1-<unit>-full` of every imported unit, even when the unit is untouched (HAS v0.22 left
+  `L1-cfg_status-full` failing from af6b563 until P5.4 found it). A commit that changes the HAS runs those tests;
+  when only the revision, the sha256 and the line numbers of the citations differ (the body sha256 of the unit
+  spec equal), refresh: `make_root.py <unit> --update`, then the import again with `--check`. For cfg_status the
+  user kept Gate 5 of 2026-12-01 (2026-12-07); ask again for another unit.
 - Coverage is a baseline only. Bits held constant by the specification are exclusions with a reason, never removed
   from the count. Holes come from the report of the current run.
 - A root of a unit at the stage "sources" needs `src/sva/filelist_sva.f` and `src/tb/filelist_tb.f` (`+incdir+src/tb`

@@ -2,7 +2,7 @@
   "metadata": {
     "ip_name": "ftel_dphy_rx_cfg_status",
     "contract_revision": "0.1",
-    "spec_revision": "0.21",
+    "spec_revision": "0.22",
     "config_revision": "0.1",
     "status": "approved"
   },
@@ -10,7 +10,7 @@
     {
       "kind": "design_spec",
       "document": "spec/ftel_dphy_rx_cfg_status_spec.md",
-      "revision": "0.21",
+      "revision": "0.22",
       "clauses": [
         "Part 2",
         "Part 3",
@@ -19,7 +19,7 @@
       ],
       "errata": [],
       "profile": null,
-      "sha256": "df5246a230933f7fc60ce2f2a7c287185fa1296de3ba3a13c5c69db2c492895b"
+      "sha256": "5b470f4eb8095611f850cae4b01ce9295b5d3c44b5e78f916f1967cf5e003e31"
     },
     {
       "kind": "approved_config",
@@ -31,7 +31,7 @@
       ],
       "errata": [],
       "profile": null,
-      "sha256": "f4d0d5b0193980566073927f44494db12d55e7f0757704b91ea91b955e04273d"
+      "sha256": "a90917c1aab4856816c74e321e0a86f9c3dd76bed218353f2947a6dfce37889a"
     }
   ],
   "interface_contract": {
@@ -340,7 +340,7 @@
     {
       "req_id": "REQ-029",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 2.2 Top level, line 257; spec of the unit, part 1"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 2.2 Top level, line 258; spec of the unit, part 1"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -394,7 +394,7 @@
     {
       "req_id": "REQ-030",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 269; spec of the unit, part 5"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 270; spec of the unit, part 5"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -447,7 +447,7 @@
     {
       "req_id": "REQ-393",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 280; spec of the unit, part 5"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 281; spec of the unit, part 5"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -484,7 +484,7 @@
     {
       "req_id": "REQ-419",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 281; spec of the unit, part 5"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 3. Parameters, line 282; spec of the unit, part 5"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -513,7 +513,7 @@
     {
       "req_id": "REQ-054",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 323; spec of the unit, part 6"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 324; spec of the unit, part 6"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -558,7 +558,7 @@
     {
       "req_id": "REQ-055",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 323; spec of the unit, part 6"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 324; spec of the unit, part 6"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -592,7 +592,7 @@
     {
       "req_id": "REQ-394",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 324; spec of the unit, part 6"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 325; spec of the unit, part 6"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -630,7 +630,7 @@
     {
       "req_id": "REQ-057",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 326; spec of the unit, part 6"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 327; spec of the unit, part 6"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -661,7 +661,7 @@
     {
       "req_id": "REQ-059",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 330; spec of the unit, part 6"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 331; spec of the unit, part 6"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -704,7 +704,7 @@
     {
       "req_id": "REQ-060",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 332; spec of the unit, part 6"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 333; spec of the unit, part 6"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -747,7 +747,7 @@
     {
       "req_id": "REQ-061",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 335; spec of the unit, part 6"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.1 Clock, line 336; spec of the unit, part 6"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -793,7 +793,7 @@
     {
       "req_id": "REQ-395",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 873; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 875; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -844,7 +844,7 @@
     {
       "req_id": "REQ-210",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 878; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 880; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -878,7 +878,7 @@
     {
       "req_id": "REQ-420",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 880; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 882; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -911,7 +911,7 @@
     {
       "req_id": "REQ-212",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 883; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 885; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -952,7 +952,7 @@
     {
       "req_id": "REQ-214",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 889; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 891; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -984,7 +984,7 @@
     {
       "req_id": "REQ-215",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 891; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 893; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1020,7 +1020,7 @@
     {
       "req_id": "REQ-396",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 901; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 903; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1056,7 +1056,7 @@
     {
       "req_id": "REQ-397",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 904; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 906; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1090,7 +1090,7 @@
     {
       "req_id": "REQ-398",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 906; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 908; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1126,7 +1126,7 @@
     {
       "req_id": "REQ-399",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 909; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 911; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1165,7 +1165,7 @@
     {
       "req_id": "REQ-421",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 911; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 913; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1201,7 +1201,7 @@
     {
       "req_id": "REQ-216",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 913; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 915; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1232,7 +1232,7 @@
     {
       "req_id": "REQ-400",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 915; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 917; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1271,7 +1271,7 @@
     {
       "req_id": "REQ-441",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 917; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 4.10 Configuration & Status (Block No. 8), line 919; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1305,7 +1305,7 @@
     {
       "req_id": "REQ-401",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1060; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1062; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1341,7 +1341,7 @@
     {
       "req_id": "REQ-402",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1069; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1071; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1371,7 +1371,7 @@
     {
       "req_id": "REQ-403",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1071; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1073; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1403,7 +1403,7 @@
     {
       "req_id": "REQ-422",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1074; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1076; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1435,7 +1435,7 @@
     {
       "req_id": "REQ-423",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1077; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1079; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1471,7 +1471,7 @@
     {
       "req_id": "REQ-406",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1079; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1081; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1505,7 +1505,7 @@
     {
       "req_id": "REQ-407",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1080; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1082; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1560,7 +1560,7 @@
     {
       "req_id": "REQ-424",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1089; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1091; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1590,7 +1590,7 @@
     {
       "req_id": "REQ-425",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1090; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1092; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1620,7 +1620,7 @@
     {
       "req_id": "REQ-426",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1091; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1093; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1650,7 +1650,7 @@
     {
       "req_id": "REQ-427",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1092; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1094; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1680,7 +1680,7 @@
     {
       "req_id": "REQ-428",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1093; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1095; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1712,7 +1712,7 @@
     {
       "req_id": "REQ-429",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1094; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1096; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1744,7 +1744,7 @@
     {
       "req_id": "REQ-430",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1095; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1097; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1773,7 +1773,7 @@
     {
       "req_id": "REQ-431",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1096; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1098; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1802,7 +1802,7 @@
     {
       "req_id": "REQ-432",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1097; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1099; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1837,7 +1837,7 @@
     {
       "req_id": "REQ-433",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1098; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1100; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1870,7 +1870,7 @@
     {
       "req_id": "REQ-434",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1099; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1101; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1903,7 +1903,7 @@
     {
       "req_id": "REQ-435",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1100; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1102; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1936,7 +1936,7 @@
     {
       "req_id": "REQ-436",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1101; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1103; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -1971,7 +1971,7 @@
     {
       "req_id": "REQ-437",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1102; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1104; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2004,7 +2004,7 @@
     {
       "req_id": "REQ-438",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1103; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 5.3 Configuration and status interface, line 1105; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2037,7 +2037,7 @@
     {
       "req_id": "REQ-408",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1111; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1266; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2073,7 +2073,7 @@
     {
       "req_id": "REQ-409",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1119; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1274; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2105,7 +2105,7 @@
     {
       "req_id": "REQ-410",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1127; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1282; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2140,7 +2140,7 @@
     {
       "req_id": "REQ-411",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1128; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1283; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2178,7 +2178,7 @@
     {
       "req_id": "REQ-412",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1140; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1295; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2206,7 +2206,7 @@
     {
       "req_id": "REQ-413",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1146; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1301; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2238,7 +2238,7 @@
     {
       "req_id": "REQ-414",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1148; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1303; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2265,7 +2265,7 @@
     {
       "req_id": "REQ-439",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1157; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1312; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2301,7 +2301,7 @@
     {
       "req_id": "REQ-440",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1163; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1318; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
@@ -2337,7 +2337,7 @@
     {
       "req_id": "REQ-415",
       "sources": [
-        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1169; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cfg_status_spec.md, HAS 6. Registers, line 1324; spec of the unit, part 2"
       ],
       "preconditions": [
         "presetn released synchronously to pclk after at least two rising edges of pclk (§5.3)",
