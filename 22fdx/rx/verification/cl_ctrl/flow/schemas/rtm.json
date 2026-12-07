@@ -1,0 +1,2186 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cl_ctrl",
+    "spec_revision": "0.22",
+    "gate_3a_approved": true,
+    "gate_3a_at": "2026-12-05",
+    "gate_3b_approved": true,
+    "gate_3b_at": "2026-12-07",
+    "gate_5_approved": true,
+    "gate_5_at": "2026-12-07",
+    "last_updated": "2026-12-07",
+    "note": "HW owner: the user, who answers the gates in the session; the RTL of Block No. 2 is verified in place (RD-20); the contract (Phase 3a) and the checker and bench (Phase 3b, 4) are written by separate agents that never read the RTL. Gate 5 signed by the HW owner on 2026-12-07; Phase 6 not run in the flow: synthesis is done by the syn/ and PD flows of the IP, in the full tier at P5.10 (text proposed by the session before the signature; the HW owner signed without changing it and named no requirement to exclude)."
+  },
+  "requirements": [
+    {
+      "req_id": "REQ-047",
+      "text": "core_clk shall be a free-running 200 MHz system clock that runs all LP-state, escape and timer logic of Blocks No. 1 (LP path and clock-activity detection), 2, 3 and 6, and Block No. 8 as its APB clock pclk; escape reception shall be done by oversampling.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 307; spec of the unit, part 6",
+        "digital/doc/spec.md DRAFT v0.22, Table 4-1"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010",
+        "SVA-006"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: one_clock_domain, clock_edges",
+        "checks": [
+          {
+            "check": "one clock domain",
+            "pass": true,
+            "evidence": "every always_ff on the one clock (see clock_edges)"
+          },
+          {
+            "check": "every flip-flop on the rising edge of i_core_clk, reset i_core_rst_n active low and asynchronous",
+            "pass": true,
+            "evidence": "2 always_ff blocks; other sensitivities: none"
+          }
+        ],
+        "not_verified": [
+          "the frequency of 200 MHz and the free-running system clock are properties of the clock source and of timing closure: the bench runs core_clk at 5 ns and the block counts cycles only; the other blocks the requirement names (No. 1, 3, 6 and 8) and the oversampling of escape reception are outside this unit"
+        ],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-057",
+      "text": "Timer values, lane map and polarity from Block No. 8 (core_clk) shall be treated as quasi-static into core_clk and rxbyteclkhs; software shall change them only while the affected lanes are disabled.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 327; spec of the unit, part 6",
+        "digital/doc/spec.md DRAFT v0.22, Table 4-2, Table 3-2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-006",
+        "SVA-012"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-003",
+        "TC-005",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-003": "pass",
+        "TC-005": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-061",
+      "text": "Two events of one kind crossing a toggle synchronizer shall be at least three destination cycles apart; each event crossing this way occurs at most once per burst or per LP sequence.",
+      "category": "timing",
+      "feature_id": "HAS-4.1",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 336; spec of the unit, part 6",
+        "digital/doc/spec.md DRAFT v0.22, §5.4 l.1125",
+        "digital/doc/spec.md DRAFT v0.22, §4.1 toggle synchronizer"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008",
+        "SVA-009"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-009",
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-009": "pass",
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-063",
+      "text": "When cl_enable or dl_enable_x is Low the lane shall be shut down: AFE enables off, lane FSM held in reset, and the PPI outputs of the lane at their inactive values.",
+      "category": "functional",
+      "feature_id": "HAS-4.2",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.2 Reset, line 349; spec of the unit, part 6",
+        "digital/doc/spec.md DRAFT v0.22, Table 4-3, §4.10, Table 5-1"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007",
+        "SVA-003",
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-003",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-084",
+      "text": "Block No. 2 shall implement the CIL-SCNN function of the clock lane: HS entry and exit and clock-lane ULPS (D-PHY [1]).",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 479; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Table 2-1, Figure 4-4"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-004",
+        "SVA-005",
+        "SVA-006"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-085",
+      "text": "In CL_INIT the clock-lane FSM shall ignore line states until LP-11 has been held for tinit_cyc core_clk cycles, then enter CL_STOP; no PPI output is asserted in CL_INIT.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 485; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, §4.7"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-086",
+      "text": "In CL_STOP (LP-11) the FSM shall assert cl_stopstate = 1 and move to CL_HS_RQST on LP-01 or to CL_ULPS_RQST on LP-10.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 486; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-004",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-004",
+        "TC-008",
+        "TC-010",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-004": "pass",
+        "TC-008": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 65,
+        "killed": 65,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-087",
+      "text": "In CL_HS_RQST (LP-01) the clock-lane FSM shall move to CL_HS_PRPR on LP-00, to CL_STOP on LP-11, and to CL_WAIT on LP-10 (aborted request: status flag, no PPI error).",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 487; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-004",
+        "SVA-005",
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-007",
+        "TC-010",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-007": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 23,
+        "killed": 23,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-088",
+      "text": "In CL_HS_PRPR (LP-00) the FSM shall assert cl_term_en = 1 and move to CL_HS_TERM once the termination enable has been issued.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 488; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Appendix B l.1762-1763, §4.3 design note"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-005",
+        "TC-010",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 65,
+        "killed": 65,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-089",
+      "text": "In CL_HS_TERM the FSM shall assert cl_hs_en = 1 and move to CL_HS_CLK once clk_settle_cyc core_clk cycles have elapsed and the clock is active.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 489; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Table 3-2, Appendix B, Figure 5-7"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-006",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-005",
+        "TC-010",
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 65,
+        "killed": 65,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-090",
+      "text": "In CL_HS_CLK the FSM shall assert cl_rxclkactivehs = 1 and the byte-clock enable = 1 while the HS clock is received, and move to CL_HS_END when clock activity is lost (TCLK-MISS).",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 490; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, §4.3, Table 4-2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-006",
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-006": "pass",
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 65,
+        "killed": 65,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-091",
+      "text": "In CL_HS_END the FSM shall keep HS-RX disabled and return to CL_STOP on LP-11.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 491; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Figure 4-4, Figure 5-7"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-006",
+        "TC-010",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-006": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-092",
+      "text": "In CL_ULPS_RQST (LP-10) the clock-lane FSM shall move to CL_ULPS on LP-00, to CL_STOP on LP-11, and to CL_WAIT on LP-01 (aborted entry).",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 492; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-004",
+        "SVA-005",
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 23,
+        "killed": 23,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-093",
+      "text": "In CL_ULPS (LP-00) the FSM shall drive cl_ulpsclknot = 0 and cl_ulpsactivenot = 0, and move to CL_ULPS_EXIT on LP-10 (Mark-1).",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 493; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Figure 5-7"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-008",
+        "TC-010",
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-008": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 65,
+        "killed": 65,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-094",
+      "text": "In CL_ULPS_EXIT (LP-10) the FSM shall drive cl_ulpsclknot = 0 and cl_ulpsactivenot = 1, and return to CL_STOP on LP-11.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 494; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Figure 5-7"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-008",
+        "TC-010",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-008": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 65,
+        "killed": 65,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-095",
+      "text": "In CL_WAIT the clock-lane FSM shall wait for LP-11 and then enter CL_STOP.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 495; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-009",
+        "TC-010",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-096",
+      "text": "Every clock-lane state except CL_INIT shall go to CL_STOP on LP-11.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 498; spec of the unit, part 2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-004",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-010",
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-097",
+      "text": "Clock-lane FSM outputs not listed in the table shall keep their inactive value, except cl_term_en, which stays 1 from CL_HS_PRPR to CL_HS_END, and cl_hs_en, which stays 1 in CL_HS_TERM and CL_HS_CLK.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 500; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Figure 4-4, Table 5-1"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-001",
+        "SVA-007"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 45,
+        "killed": 45,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-098",
+      "text": "The clock-lane FSM outputs shall be registers, so the AFE controls are glitch-free.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 501; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, §4.4 l.499-501"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 45,
+        "killed": 45,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      },
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: outputs_registered, no_other_process, lint_clean",
+        "checks": [
+          {
+            "check": "o_stopstate driven by a register",
+            "pass": true,
+            "evidence": "m_ftel_dphy_rx_cl_ctrl.o_stopstate <- reg_stopstate"
+          },
+          {
+            "check": "o_ulpsactivenot driven by a register",
+            "pass": true,
+            "evidence": "m_ftel_dphy_rx_cl_ctrl.o_ulpsactivenot <- reg_ulpsactivenot"
+          },
+          {
+            "check": "o_ulpsclknot driven by a register",
+            "pass": true,
+            "evidence": "m_ftel_dphy_rx_cl_ctrl.o_ulpsclknot <- reg_ulpsclknot"
+          },
+          {
+            "check": "o_rxclkactivehs driven by a register",
+            "pass": true,
+            "evidence": "m_ftel_dphy_rx_cl_ctrl.o_rxclkactivehs <- reg_rxclkactivehs"
+          },
+          {
+            "check": "o_hs_en driven by a register",
+            "pass": true,
+            "evidence": "m_ftel_dphy_rx_cl_ctrl.o_hs_en <- reg_hs_en"
+          },
+          {
+            "check": "o_term_en driven by a register",
+            "pass": true,
+            "evidence": "m_ftel_dphy_rx_cl_ctrl.o_term_en <- reg_term_en"
+          },
+          {
+            "check": "o_byteclk_en driven by a register",
+            "pass": true,
+            "evidence": "m_ftel_dphy_rx_cl_ctrl.o_byteclk_en <- reg_byteclk_en"
+          },
+          {
+            "check": "every output outside registered_ports is named with its reason in not_verified",
+            "pass": true,
+            "evidence": "left out: ['o_sts_state']; without a reason: none"
+          },
+          {
+            "check": "no other process (always @, always_latch, initial)",
+            "pass": true,
+            "evidence": "modules with one: none"
+          },
+          {
+            "check": "lint of every module clean (VCS +lint=all, RTL branch)",
+            "pass": true,
+            "evidence": "{'lint_m_ftel_dphy_rx_cl_ctrl.rc': '0'}; modules without a lint result: none"
+          }
+        ],
+        "not_verified": [
+          "Block No. 1 passes cl_hs_en and cl_term_en to the AFE pins without a further register (§4.3, Table 5-5), and Block No. 7 gates the PPI flags combinationally (§4.9): glitch-freedom at the AFE pins and at the PPI is outside this unit and no chapter 8 item checks it, so it is not verified by the flow; it is to be checked with afe_adapter and ppi_out, and an IP-level item is proposed for HAS v0.23",
+          "o_sts_state: the HAS demands no register (§5.4 l.1118-1121; Block No. 8 reads it without a synchronizer, §4.10 l.915); its driver is not inspected (user decision D8, 2026-12-05); its value is checked at every edge by SVA-002, SVA-003 and SVA-005",
+          "zero-delay simulation cannot tell a register from a decode of registers: the structure of the seven outputs rests on the per-port inspection (outputs_registered on the ports of registered_ports)"
+        ],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement; outputs_registered on the ports that inspection.registered_ports names for it (user decision D8)"
+      }
+    },
+    {
+      "req_id": "REQ-099",
+      "text": "CL_INIT shall end when Block No. 6 reports that the clock lane has seen LP-11 for tinit_cyc.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 502; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, §4.7, Figure 5-8"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-003",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-100",
+      "text": "The settle counter of Block No. 2 shall count core_clk cycles in CL_HS_TERM and restart outside it; CL_HS_TERM shall last at least clk_settle_cyc cycles and end once the clock is active.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 503; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Table 3-2, Table 6-2, Appendix B (Table B-1), Figure 4-4"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-006"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-003",
+        "TC-005",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-003": "pass",
+        "TC-005": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 10,
+        "killed": 10,
+        "survived": 0,
+        "equivalent": 2,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-101",
+      "text": "CL_HS_TERM shall also wait for clock activity, so that cl_rxclkactivehs is asserted only once the clock runs, because TCLK-ZERO can outlast TCLK-SETTLE and the CSI-2 Rx controller takes cl_rxclkactivehs as the only indication that rxbyteclkhs is running; rxbyteclkhs starts within about one byte clock after it rises.",
+      "category": "interface",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 505; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, §5.1 clock lane, Figure 5-7"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-006",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-005",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-102",
+      "text": "The clock-lane FSM shall take 'clock active' and 'clock activity lost' from the clock-activity detection of Block No. 1, and its byte-clock enable shall open the clock gate of rxbyteclkhs.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 508; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, Table 4-2, §4.3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-005",
+        "TC-006"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": 1.0,
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "mutation_detail": {
+        "total": 20,
+        "killed": 20,
+        "survived": 0,
+        "equivalent": 0,
+        "compile_error": 0
+      }
+    },
+    {
+      "req_id": "REQ-103",
+      "text": "Loss of the HS clock shall be detected within TCLK-MISS (<= 60 ns) at every supported rate; because rxbyteclkhs alone cannot do this at 80 Mb/s, Block No. 1 shall also watch toggles of the DDR clock, so that cl_rxclkactivehs falls at most 60 ns after the last clock edge.",
+      "category": "timing",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 513; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.22, §4.3, Appendix B TCLK-MISS"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-006",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-006": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-442",
+      "text": "The ports of Blocks No. 1, 2, 3, 4, 6 and 7 shall be named with the prefix of their direction, i_ or o_, followed by the names of Tables 5-5 to 5-10; the column From / to gives the other end of each port.",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1111; spec of the unit, part 3"
+      ],
+      "sva_traced": false,
+      "sva_assertions": [],
+      "sva_files": [],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: module_files, no_foreign_instance, port_names, ports_match_spec",
+        "checks": [
+          {
+            "check": "1 files, file name = module name",
+            "pass": true,
+            "evidence": "['m_ftel_dphy_rx_cl_ctrl']"
+          },
+          {
+            "check": "no instance but the modules of the unit (no memory macro)",
+            "pass": true,
+            "evidence": "instances: []"
+          },
+          {
+            "check": "port names start with i_ or o_ and have at most 30 characters",
+            "pass": true,
+            "evidence": "too long: none"
+          },
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-444",
+      "text": "A line state at the ports of Tables 5-5 to 5-10 shall have two bits, {Dp, Dn}, in the order of the names: LP-11 is 11, LP-10 is 10, LP-01 is 01 and LP-00 is 00.",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1122; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-008",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-008": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-445",
+      "text": "A state of the clock-lane or data-lane FSM at the ports of Tables 5-5 to 5-10 shall be its code of Table 6-3.",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1124; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-002",
+        "SVA-003",
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-446",
+      "text": "A status toggle at the ports of Tables 5-5 to 5-10 shall be the source half of a toggle synchronizer: it shall invert at each event, and Block No. 8 shall turn each change into one event.",
+      "category": "functional",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1125; spec of the unit, part 3",
+        "digital/doc/spec.md DRAFT v0.22, §4.1, §4.10, §5.4 l.1125"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-001",
+        "SVA-008",
+        "SVA-009"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-003",
+        "TC-007",
+        "TC-009",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-003": "pass",
+        "TC-007": "pass",
+        "TC-009": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: outputs_registered",
+        "checks": [
+          {
+            "check": "o_sts_abort_tgl driven by a register",
+            "pass": true,
+            "evidence": "m_ftel_dphy_rx_cl_ctrl.o_sts_abort_tgl <- reg_abort_tgl"
+          },
+          {
+            "check": "every output outside registered_ports is named with its reason in not_verified",
+            "pass": true,
+            "evidence": "left out: ['o_sts_state']; without a reason: none"
+          }
+        ],
+        "not_verified": [
+          "the turning of each change of sts_abort_tgl into one event is made by Block No. 8 (§4.10), checked with that block; this unit checks the source half, exactly one inversion per aborted HS request, and that its driver is a flip-flop (user decision D8)"
+        ],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement; outputs_registered on the ports that inspection.registered_ports names for it (user decision D8)"
+      }
+    },
+    {
+      "req_id": "REQ-469",
+      "text": "Block No. 2 shall take the input core_clk, 1 bit, a clock, from PPI core_clk: Clock of the block (Table 4-1).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1159; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-010"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec, clock_edges",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          },
+          {
+            "check": "every flip-flop on the rising edge of i_core_clk, reset i_core_rst_n active low and asynchronous",
+            "pass": true,
+            "evidence": "2 always_ff blocks; other sensitivities: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-470",
+      "text": "Block No. 2 shall take the input core_rst_n, 1 bit, in core_clk, from No.6 core_rst_n: Reset of the core_clk domain, active Low (§4.2).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1160; spec of the unit, part 3",
+        "digital/doc/spec.md DRAFT v0.22, Table 4-3, §4.2"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-001"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec, clock_edges, no_reset_sync",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          },
+          {
+            "check": "every flip-flop on the rising edge of i_core_clk, reset i_core_rst_n active low and asynchronous",
+            "pass": true,
+            "evidence": "2 always_ff blocks; other sensitivities: none"
+          },
+          {
+            "check": "no reset synchronizer inside the block (the reset is released synchronously outside)",
+            "pass": true,
+            "evidence": "no instance or signal named *rst_sync*"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-471",
+      "text": "Block No. 2 shall take the input en, 1 bit, in core_clk, from No.6 cl_en: cl_enable synchronized into core_clk: Low holds the FSM in CL_INIT (§4.2, §4.7).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1161; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-007"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-003",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-472",
+      "text": "Block No. 2 shall take the input init_done, 1 bit, in core_clk, from No.6 cl_init_done: The clock lane has seen LP-11 for tinit_cyc: ends CL_INIT (§4.4, §4.7).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1162; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-473",
+      "text": "Block No. 2 shall take the input lp_state, 2 bits, in core_clk, from No.1 cl_lp_state: Line state of the clock lane (§4.3).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1163; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-474",
+      "text": "Block No. 2 shall take the input clk_active, 1 bit, in core_clk, from No.1 cl_clk_active: Clock active (§4.3, §4.4).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1164; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-006",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-005",
+        "TC-006"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-005": "pass",
+        "TC-006": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-475",
+      "text": "Block No. 2 shall drive the outputs stopstate, ulpsactivenot, ulpsclknot, rxclkactivehs, 1 bit each, in core_clk, to No.7 cl_stopstate, cl_ulpsactivenot, cl_ulpsclknot, cl_rxclkactivehs: cl_stopstate, cl_ulpsactivenot, cl_ulpsclknot and cl_rxclkactivehs of Table 4-4.",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1165; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-001",
+        "SVA-003"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-004",
+        "TC-008",
+        "TC-011"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-004": "pass",
+        "TC-008": "pass",
+        "TC-011": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-476",
+      "text": "Block No. 2 shall drive the output sts_state, 4 bits, in core_clk, to No.8 sts_cl_state: State of the clock-lane FSM (Table 4-4, Table 6-3).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1166; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-002",
+        "SVA-003"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-001": "pass",
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-012": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-477",
+      "text": "Block No. 2 shall drive the output sts_abort_tgl, 1 bit, in core_clk, to No.8 sts_cl_abort_tgl: Status toggle of the aborted clock-lane requests (Table 4-4, §4.10).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1167; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-008",
+        "SVA-009"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-009",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-009": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-478",
+      "text": "Block No. 2 shall drive the outputs hs_en, term_en, 1 bit each, in core_clk, to No.1 cl_hs_en, cl_term_en: cl_hs_en and cl_term_en of Table 4-4.",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1168; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-005",
+        "TC-006"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-479",
+      "text": "Block No. 2 shall drive the output byteclk_en, 1 bit, in core_clk, to No.1 byteclk_en: Byte-clock enable of Table 4-4.",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1169; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-003",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-004",
+        "TC-006"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-004": "pass",
+        "TC-006": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    },
+    {
+      "req_id": "REQ-480",
+      "text": "Block No. 2 shall take the input cfg_clk_settle_cyc, 8 bits, in core_clk, from No.6 cfg_clk_settle_cyc: clk_settle_cyc (Table 3-2), quasi-static (Table 4-2).",
+      "category": "interface",
+      "feature_id": "HAS-5.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1170; spec of the unit, part 3"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-006",
+        "SVA-012"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-003",
+        "TC-005"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-003": "pass",
+        "TC-005": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true,
+      "implementation_audit": {
+        "method": "mechanical checks of verification/flow/inspect_rtl.py: ports_match_spec",
+        "checks": [
+          {
+            "check": "ports equal the port table of the specification (name, direction, width)",
+            "pass": true,
+            "evidence": "16 ports; differences: none"
+          }
+        ],
+        "not_verified": [],
+        "pass": true,
+        "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
+      }
+    }
+  ],
+  "gap_report": {
+    "req_ids_no_spec": [],
+    "req_ids_no_standard": [],
+    "req_ids_no_oracle": [],
+    "req_ids_no_sva": [
+      "REQ-442"
+    ],
+    "req_ids_no_tc": [],
+    "req_ids_sim_fail": [],
+    "req_ids_low_mut": [],
+    "req_ids_unsigned": []
+  }
+}

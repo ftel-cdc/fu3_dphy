@@ -1,0 +1,129 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cl_ctrl",
+    "spec_revision": "0.22",
+    "phase": 2,
+    "gate_status": "approved",
+    "gate_2_approved": true,
+    "approved_at": "2026-12-05",
+    "rtl_in_place": true
+  },
+  "parameters": {},
+  "constraints": {},
+  "style_constraints": {
+    "source_file": "digital/doc/rtl_rule.md",
+    "source_kind": "user_supplied",
+    "lint_rules": [
+      {
+        "id": "RTL-RULE-IP",
+        "source": "rtl_rule.md",
+        "rule": "every rule of rtl_rule.md 1.x of the IP, checked by check_rtl_rules.py (test L0-rtl-rules); the RTL is never edited by the flow"
+      },
+      {
+        "id": "RULE-DELTA-RD20",
+        "source": "user_rule_file",
+        "rule": "RD-20 of verification/flow/RULE_DELTA.md 0.7, approved 2026-12-01: the RTL is verified in place, rule_check.py of the flow is no gate, the style checks of the inspection are not assigned, RD-12 and RD-16 apply"
+      }
+    ]
+  },
+  "feature_matrix": {
+    "HAS-4.1": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [],
+      "req_ids": [
+        "REQ-047",
+        "REQ-057",
+        "REQ-061"
+      ]
+    },
+    "HAS-4.2": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [],
+      "req_ids": [
+        "REQ-063"
+      ]
+    },
+    "HAS-4.4": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [],
+      "req_ids": [
+        "REQ-084",
+        "REQ-085",
+        "REQ-086",
+        "REQ-087",
+        "REQ-088",
+        "REQ-089",
+        "REQ-090",
+        "REQ-091",
+        "REQ-092",
+        "REQ-093",
+        "REQ-094",
+        "REQ-095",
+        "REQ-096",
+        "REQ-097",
+        "REQ-098",
+        "REQ-099",
+        "REQ-100",
+        "REQ-101",
+        "REQ-102",
+        "REQ-103"
+      ]
+    },
+    "HAS-5.4": {
+      "enabled": true,
+      "mandatory": true,
+      "parameters_driving": [],
+      "req_ids": [
+        "REQ-442",
+        "REQ-444",
+        "REQ-445",
+        "REQ-446",
+        "REQ-469",
+        "REQ-470",
+        "REQ-471",
+        "REQ-472",
+        "REQ-473",
+        "REQ-474",
+        "REQ-475",
+        "REQ-476",
+        "REQ-477",
+        "REQ-478",
+        "REQ-479",
+        "REQ-480"
+      ]
+    }
+  },
+  "verification_configurations": [
+    {
+      "role": "the only configuration: the module has no parameter"
+    }
+  ],
+  "runtime_values": {
+    "cfg_clk_settle_cyc": {
+      "width": 8,
+      "default": 33,
+      "quasi_static": "changed only while en is Low (REQ-057)",
+      "values": [
+        {
+          "value": 33,
+          "role": "primary: default of Table 3-2 and reset value of CFG_CLK_SETTLE (0x21)"
+        },
+        {
+          "value": 1,
+          "role": "smallest value that still asks for a settle time"
+        },
+        {
+          "value": 255,
+          "role": "largest value of the 8-bit field"
+        },
+        {
+          "value": 0,
+          "role": "zero: the HAS asks CL_HS_TERM to last at least clk_settle_cyc cycles and to end once the clock is active; 0 is a value software can write"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+RTL before the fix: sha256 31dec311965cd3a88da1a1ba4ff975f904ab3c40292fbce76dabbb938d75d2da
+RTL of the root:    sha256 250f6e2eb3af75f1495564b12d8da7b468d9ee24a3ae1e030ecf00479ed4da1c
+difference:
+132c132,133
+<   // An aborted HS or ULPS request (entry into CL_WAIT) is a status event, not a PPI error.
+---
+>   // An aborted HS request (CL_HS_RQST left for CL_WAIT) is a status event, not a PPI error; an
+>   // aborted ULPS entry (CL_ULPS_RQST left for CL_WAIT) is not (Table 4-4, rtl_notes D-14).
+134c135
+<   assign w_abort = (w_state_nxt == CL_WAIT) && (reg_state != CL_WAIT);
+---
+>   assign w_abort = (w_state_nxt == CL_WAIT) && (reg_state == CL_HS_RQST);
+compile exit 0, Error lines 0
+tc_001 RESULT: FAIL (tc_001: 2 scoreboard errors, 6 assertion failures, 0 environment faults)
+       properties with failures: SVA-008=2 SVA-009=4 
+tc_002 RESULT: FAIL (tc_002: 153 scoreboard errors, 17 assertion failures, 0 environment faults)
+       properties with failures: SVA-008=9 SVA-009=8 
+tc_003 RESULT: FAIL (tc_003: 219 scoreboard errors, 18 assertion failures, 0 environment faults)
+       properties with failures: SVA-008=6 SVA-009=12 
+tc_004 RESULT: ALL PASS (tc_004)
+       properties with failures: 
+tc_005 RESULT: ALL PASS (tc_005)
+       properties with failures: 
+tc_006 RESULT: ALL PASS (tc_006)
+       properties with failures: 
+tc_007 RESULT: ALL PASS (tc_007)
+       properties with failures: 
+tc_008 RESULT: ALL PASS (tc_008)
+       properties with failures: 
+tc_009 RESULT: FAIL (tc_009: 3516 scoreboard errors, 188 assertion failures, 0 environment faults)
+       properties with failures: SVA-008=80 SVA-009=108 
+tc_010 RESULT: ALL PASS (tc_010)
+       properties with failures: 
+tc_011 RESULT: FAIL (tc_011: 264 scoreboard errors, 161 assertion failures, 0 environment faults)
+       properties with failures: SVA-008=80 SVA-009=81 
+tc_012 RESULT: ALL PASS (tc_012)
+       properties with failures: 
+tc_013 RESULT: FAIL (tc_013: 92141 scoreboard errors, 60 assertion failures, 0 environment faults)
+       properties with failures: SVA-008=25 SVA-009=35 

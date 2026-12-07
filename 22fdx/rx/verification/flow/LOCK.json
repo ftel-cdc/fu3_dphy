@@ -65,12 +65,13 @@
         "Design.ports reads the ports typed by a typedef of the packages in src/reuse/ (enum logic [..], struct packed, with packed dimensions) and names a type it cannot size in unresolved; before, a typed port was not read: 4 of the 6 tops of the core type ports (cl_ctrl 2, timing_init 4, dl_ctrl 2, afe_adapter 2) (RD-20 0.8, P5.4, 2026-12-05)",
         "driver() of outputs_registered: a port passes when it is written by a non-blocking assignment in an always_ff (labelled or not), or assigned from a bare name, with constant selects only, written that way, or connected to such an output of a child; before, assign port = reg_x passed on the declared name alone (a reg_ written in always_comb passed) and a constant select or an always_ff without a label failed (review of Gate 3a of cl_ctrl; RD-20 0.8, P5.4, 2026-12-05)",
         "optional key inspection.registered_ports {REQ: [ports]}: the check of a requirement covers the ports a sentence of the HAS demands a register for, every output left out is named with its reason in not_verified, a malformed key exits 2; the positive control drives the first such port (else the first output with a register) through logic in the top, is caught only by the row of that port, and is a row not caught when no port can be planted (before: no row, exit 0); command selftest (RD-20 0.8, P5.4, 2026-12-05)",
-        "const and package_values: the conditional operator ?: (nested, right associative) and the constant functions of the packages whose body is one return statement, callable in the ranges of ports and in localparams; before, the port i_cfg_lane_map of afe_adapter, sized by f_lane_sel_w of the package, was unresolved (V3 of P5.4: 5 of 6 tops; now the 154 ports of the 6 tops equal the HAS) (RD-20 0.8, P5.4, 2026-12-07)"
+        "const and package_values: the conditional operator ?: (nested, right associative) and the constant functions of the packages whose body is one return statement, callable in the ranges of ports and in localparams; before, the port i_cfg_lane_map of afe_adapter, sized by f_lane_sel_w of the package, was unresolved (V3 of P5.4: 5 of 6 tops; now the 154 ports of the 6 tops equal the HAS) (RD-20 0.8, P5.4, 2026-12-07)",
+        "declarations reads the width of a register typed by the packages (enum, struct packed) and multiplies it by the packed dimensions; a type neither the packages nor the module define leaves the register unresolved; before, such a register counted as one bit, so the flip-flops of the Gate 5 dashboard were short (cl_ctrl 17 for 20, dl_ctrl 23 for 28) (RD-20 0.8, P5.4, 2026-12-07)"
       ],
-      "sha256": "02dca6518564eec02d8036ba0498a7b7da82b17e15266387b98b4785f69686b1",
+      "sha256": "861879117bcb263e35abf1a7a1c82546abd6fb9057af862f926cfab27ac8a2ff",
       "source_sha256": "1337ce335ec4e853adc836d31b8deef31c1a93bca6ef762792f498724ba890a0",
-      "diff_sha256": "654ef31c19a69cec87a21b19913a61fb65db6e6965b7c5652bf024e5f06da659",
-      "diff_lines": 384
+      "diff_sha256": "f4f6f17a1311c9f24d0f013c454f3567d4c651da2197d528fda38e445e2947da",
+      "diff_lines": 405
     },
     "rule_check.py": {
       "source": "{kit}/sim/flow/rule_check.py",

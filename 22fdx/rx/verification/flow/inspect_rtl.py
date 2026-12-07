@@ -224,19 +224,21 @@ def size(rng, d):
 DECL = re.compile(r"^\s*(logic|\w+_t|t_\w+|\w+)\s*((?:\[[^\]]+\]\s*)*)(reg_\w+)\s*((?:\[[^\]]+\]\s*)*);", re.M)
 
 
-def declarations(t, d, unresolved=None):
+def declarations(t, d, unresolved=None, known=None):
     """({register: bits of one element}, {register: (bits of one element, [unpacked sizes])}) of the reg_
-    declarations of a module: the packed dimensions multiplied, an enum type by its width. A declaration whose sizes
-    cannot be computed is left out and named in unresolved."""
-    types = {}
+    declarations of a module: the packed dimensions multiplied, times the width of the type when it is not logic or
+    bit. The type is an enum of the module or a type of the packages (known: {type: bits}, package_types, P5.4); a
+    type neither defines, or sizes that cannot be computed, leave the declaration out and name it in unresolved
+    (before P5.4 such a register counted as one bit, the enum registers of the core among them)."""
+    types = dict(known or {})
     for m in re.finditer(r"typedef\s+enum\s+logic\s*(\[[^\]]+\])\s*\{[^}]*\}\s*(\w+)\s*;", t):
         types[m.group(2)] = width(m.group(1), d)
     regs, shapes = {}, {}
     for m in DECL.finditer(t):
         try:
-            w = types.get(m.group(1)) if m.group(1) != "logic" else None
-            if w is None:
-                w = math.prod(width(x, d) for x in re.findall(r"\[[^\]]+\]", m.group(2)))
+            w = math.prod(width(x, d) for x in re.findall(r"\[[^\]]+\]", m.group(2)))
+            if m.group(1) not in ("logic", "bit"):
+                w *= types[m.group(1)]
             dims = [size(x, d) for x in re.findall(r"\[[^\]]+\]", m.group(4))]
         except Exception:
             if unresolved is not None and m.group(3) not in unresolved:
@@ -402,7 +404,7 @@ class Design:
                 self.ports[m.group(5)] = (m.group(1), None)
                 self.unresolved.append(f"port {m.group(5)}: type {m.group(3)}")
         for mod, t in self.src.items():
-            self.regs[mod], self.shapes[mod] = declarations(t, self.lp[mod], self.unresolved)
+            self.regs[mod], self.shapes[mod] = declarations(t, self.lp[mod], self.unresolved, self.types)
             self.ffs[mod] = blocks(t, "always_ff")
         self.flip_flops = self.count_flip_flops()
         sens_ok = (f"posedge {self.clk}, negedge {self.rst}", f"posedge {self.clk}")
@@ -418,7 +420,7 @@ class Design:
         per, reached = {mod: 0 for mod in self.src}, set()
 
         def bits(mod, env):
-            _, shapes = declarations(self.src[mod], env, self.unresolved)
+            _, shapes = declarations(self.src[mod], env, self.unresolved, self.types)
             written = set().union(*(lhs_nb(b) for _, _, b in self.ffs[mod]))
             return sum(shapes[r][0] * math.prod(shapes[r][1]) for r in written if r in shapes)
 
@@ -1083,6 +1085,32 @@ ST_DEC = """module m_st_dec (
 endmodule
 """
 
+ST_FF = """module m_st_ff
+  import ftel_st_pkg::*;
+(
+  input  logic i_clk,
+  input  logic i_rst_n,
+  output logic o_y
+);
+  st_t                reg_st;
+  pair_t              reg_pair;
+  logic [LPARA_W-1:0] reg_w;
+  other_t             reg_o;
+  always_ff @(posedge i_clk or negedge i_rst_n) begin : p_ff
+    if (!i_rst_n) begin
+      reg_st   <= ST_A;
+      reg_pair <= '0;
+      reg_w    <= '0;
+    end else begin
+      reg_st   <= ST_B;
+      reg_pair <= '1;
+      reg_w    <= reg_w + 1'b1;
+    end
+  end
+  assign o_y = reg_st[0] ^ reg_pair[0] ^ reg_w[0];
+endmodule
+"""
+
 ST_DRIVERS = (   # (port, passes, why, expression quoted in the evidence of a failure or None)
     ("o_lab", True, "assign from a register of a labelled always_ff", None),
     ("o_direct", True, "written in an always_ff without a label", None),
@@ -1169,6 +1197,13 @@ def selftest():
              lambda: const("(N > 2) ? ((N > 4) ? 3 : 2) : 1", {"N": 3}) == 2
              and [const("N == 1 ? 7 : N == 2 ? 8 : 9", {"N": n}) for n in (1, 2, 5)] == [7, 8, 9]
              and const("A + (N > 1 ? 4 : 1)", {"N": 2, "A": 1}) == 5 and bad_conditional())
+
+        # registers typed by the packages: their width in the count of flip-flops (P5.4)
+        dff = Design(root, unit("m_st_ff", ["m_st_ff"], {}), {"m_st_ff": ST_FF})
+        case("registers of an enum (4 bits) and a struct (3 bits) of the package and logic [LPARA_W-1:0] (5 bits): "
+             "12 flip-flops; a register of a type nobody defines is named in unresolved",
+             lambda: dff.regs["m_st_ff"] == {"reg_st": 4, "reg_pair": 3, "reg_w": 5}
+             and dff.flip_flops == {"m_st_ff": 12} and "reg_o" in dff.unresolved)
 
         # the driver rule (G2)
         d = Design(root, unit("m_st_drv", mods, one), drv)

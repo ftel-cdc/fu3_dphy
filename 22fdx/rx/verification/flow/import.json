@@ -86,5 +86,88 @@
       "requirements": 57,
       "signed_off": 57
     }
+  },
+  "cl_ctrl": {
+    "unit": "cl_ctrl",
+    "target": "digital",
+    "stage": "imported",
+    "flow_commit": "b786e33",
+    "flow_branch": "dphy/cl_ctrl",
+    "token_patterns_used": 17,
+    "files": {
+      "verification/cl_ctrl/cl_ctrl_sva.sv": "7bf198bf4a64af7cedb3a93abd024b12c932c25f112e501c6be85ed84d2b7435",
+      "verification/cl_ctrl/dut_adapter.sv": "4e53f54e604a659c8ce3e655db1a0f5a2d9703553b316a880630cfdcacfa8579",
+      "verification/cl_ctrl/flow/Makefile": "41314ae7e6a65d53ebf70a839bfec82236be643415446dd4e73e5591fe7e99ae",
+      "verification/cl_ctrl/flow/rtl.mk": "e0939c1f630c9e01c542f87156483373a4e8681d73b47386b759d1fd11b078e0",
+      "verification/cl_ctrl/flow/schemas/final_config.json": "a855beaed021687d664932f40f8d78e561a3dffeb610aa8a43d85682e44b7fe3",
+      "verification/cl_ctrl/flow/schemas/rtm.json": "98fedd2c69032d2964d716082153373758fcfa94f4f54bac1eb55ca1801e6c0e",
+      "verification/cl_ctrl/flow/schemas/selected_testplan.json": "c39aa5e72815188e40b718188c84b56fc83697eb64d104356341e3e45cc73933",
+      "verification/cl_ctrl/flow/schemas/structured_spec.json": "3fd21f06b67a0ce47cb0c7c127e58b58087031159fcc6da45eeaa57cf6b42592",
+      "verification/cl_ctrl/flow/schemas/verification_contract.json": "1d4e823cee816e06ddc352a6642b503c403ca57cbf8d6ec5d404f66852a6b727",
+      "verification/cl_ctrl/flow/schemas/verification_report.json": "3e2ffc0ad49d41c5a7dc1849c27859eb2222e5f57851b09430c2eb3067eab7b2",
+      "verification/cl_ctrl/flow/src/verification/cm_hier.cfg": "30fe1ee47573d10ecff12d4c0fb4bc99bb5902523487d99986a406a1d2db7454",
+      "verification/cl_ctrl/flow/src/verification/contract_if.sv": "6a1f8f0de5b92cb3775ef1c328ee381022f04dd0716753f4f83353c445caf7af",
+      "verification/cl_ctrl/flow/src/verification/filelist_adapter.f": "801d67d7e971dbd574a8c686573087c3442a27bc7dc8efc11a5ecfe47de4e47c",
+      "verification/cl_ctrl/flow/src/verification/filelist_contract.f": "4462de2ffdcbb975150a94c940599bcebedfb59d24f7be9692216cd837cdaf3f",
+      "verification/cl_ctrl/flow/src/verification/mutation_equivalent.json": "262e5ec31fd51f6455238356247862b1482c58bee552e441fb16b9de82dca833",
+      "verification/cl_ctrl/flow/verif.mk": "313c518f88e7a728af533d52dde86229fd04db65c56b6babfa5ee11b5f506999",
+      "verification/cl_ctrl/flow/work/build_config.py": "93cacfa481faa109e11e8f3b922dda91d4cd5d89716698ab2ff7f752a9fb1c8f",
+      "verification/cl_ctrl/flow/work/build_contract.py": "1b9d484eb1a954243c0a1c2bc0ec650b0afb96c028a2d97bf432c3e0081c34ab",
+      "verification/cl_ctrl/flow/work/build_structured_spec.py": "826a381215398fb7cc1bdd2371696c759949074b61dd99b37f7e1eabe8cadef9",
+      "verification/cl_ctrl/flow/work/explore/d6_before.log": "4d87af29474fd2c5580ce2f9338994140ce40940f87e6e39b38eaa3b3a61123f",
+      "verification/cl_ctrl/flow/work/explore/d6_before.sh": "5fe35262f8619743416c20d9a5e5db53f65707a1febb7bfbf9c03606cf454bc2",
+      "verification/cl_ctrl/flow/work/explore/d6_whatif.log": "b30679c8fd6fadbe8d4cf1126930002b48456c3ee456351b3a7cb4f98eff302d",
+      "verification/cl_ctrl/flow/work/explore/d6_whatif.sh": "136f1044cbec99a0c23292b6afe89012eeb4b21a0aa191ab5068cd446893fe46",
+      "verification/cl_ctrl/flow/work/gate5_dashboard.md": "c21b6526415d050729000abcba05ed8161c668ea5c123d0868fc55892e9ebd58",
+      "verification/cl_ctrl/flow/work/gate5_evidence.md": "2baa5b60a484095b8b4ddc013aaa457b886c294aa6fedbddf11449683b1bf8cf",
+      "verification/cl_ctrl/flow/work/gate5_signoff.json": "4568ffa84e699f17db30483d01d5643f787ca55831102d93dc739e247d0325eb",
+      "verification/cl_ctrl/tb_cl_ctrl.sv": "52d8ae85370f15517dfa091d1a563b1cdd7ef8bc1bdc4f98e4ae19c5bc531feb",
+      "verification/cl_ctrl/tests/tc_001.svh": "dce89d0eb1d8c335066a56deb4ef089dae84481232eb90d70194c925a26484c9",
+      "verification/cl_ctrl/tests/tc_002.svh": "cf3f06c488769c7021bb174605025a227b84d1f15c81d3831fe30ba68ba3f34c",
+      "verification/cl_ctrl/tests/tc_003.svh": "33b286a962d07bdf137b478467a860999c67993a8527bdc366fecfe299b7fb7e",
+      "verification/cl_ctrl/tests/tc_004.svh": "4d43cde4d384892748b882e0b81feb8a7a8587b8e0dd40fc02803ab08a63ec65",
+      "verification/cl_ctrl/tests/tc_005.svh": "331b0c1c932594d6ef2f314cce1b92de6c36a2eb762d8ef4b7c693725d163579",
+      "verification/cl_ctrl/tests/tc_006.svh": "3eeda9193db404a390b4076ee8182f2cfa9c3ab8e9c22f665131519489be436c",
+      "verification/cl_ctrl/tests/tc_007.svh": "201fbb05b19db74f796747a46e5f1763aa3f92c4202abcfc1a8634b717f52eaa",
+      "verification/cl_ctrl/tests/tc_008.svh": "ef052488be08cc4e7ae744989c21b6cb7100fdc3fdc98c1619dc0334e270b268",
+      "verification/cl_ctrl/tests/tc_009.svh": "763acd892c836575f121a8325a1a0c12897389adf4cc07f806d67d14cff9eec9",
+      "verification/cl_ctrl/tests/tc_010.svh": "302bdd92ea9f321597603bccd617b37d0b2a6d1404c73ce0fd7c9332a98a4ad3",
+      "verification/cl_ctrl/tests/tc_011.svh": "d4ff26a1c0b71f36e1398127e7fc08cd75389a5ce96b9ea72fa4ae17ad9bdd9c",
+      "verification/cl_ctrl/tests/tc_012.svh": "a0973ceab68b897601543cbd992d7ca9a4678e27cf25b10772b1e15d0483f9a0",
+      "verification/cl_ctrl/tests/tc_013.svh": "db399054260e14fa8f1ebbb9cdaaf5c1b976da82be43b71346014ad6c426f099"
+    },
+    "reuse": {
+      "ftel_dphy_rx_config_pkg": "47db4b2642fa1f80ab641415eff82f214b81adebad5ca7cf34ecf43da475435a",
+      "ftel_dphy_rx_pkg": "5a04754e2101c5be228fb78823410a16ea20d2b5bcaaf32e6f2adf7609b8100e"
+    },
+    "rtl_in_place": {
+      "m_ftel_dphy_rx_cl_ctrl": "250f6e2eb3af75f1495564b12d8da7b468d9ee24a3ae1e030ecf00479ed4da1c"
+    },
+    "spec": {
+      "file": "spec/ftel_dphy_rx_cl_ctrl_spec.md",
+      "sha256": "c0ee2eb32aaccbc637407ecad4547f4c5b75636b63648cae626a841715439158",
+      "sha256_body": "5b34fc0b1bcaa7f697aaccb9086fe74a09560731d32fb341c6b838ab267f11a8"
+    },
+    "gates": {
+      "1": "approved",
+      "3a": "approved",
+      "3b": true,
+      "5": true,
+      "note": "HW owner: the user, who answers the gates in the session; the RTL of Block No. 2 is verified in place (RD-20); the contract (Phase 3a) and the checker and bench (Phase 3b, 4) are written by separate agents that never read the RTL. Gate 5 signed by the HW owner on 2026-12-07; Phase 6 not run in the flow: synthesis is done by the syn/ and PD flows of the IP, in the full tier at P5.10 (text proposed by the session before the signature; the HW owner signed without changing it and named no requirement to exclude)."
+    },
+    "results": {
+      "tests": "13/13 pass",
+      "sva_violations": 0,
+      "mutation_global_score": 1.0,
+      "mutation_killed": "78/78",
+      "code_coverage": {
+        "status": "baseline_only",
+        "metric": "condition",
+        "baseline_pct": 100.0
+      },
+      "eligible_for_signoff": 40,
+      "requirements": 40,
+      "signed_off": 40
+    }
   }
 }

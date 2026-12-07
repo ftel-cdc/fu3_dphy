@@ -1,0 +1,583 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cl_ctrl",
+    "spec_revision": "0.22",
+    "verification_contract_revision": "0.2",
+    "golden_baseline_hashes": {
+      "spec/ftel_dphy_rx_cl_ctrl_spec.md": "c0ee2eb32aaccbc637407ecad4547f4c5b75636b63648cae626a841715439158",
+      "digital/doc/spec.md": "57bbd817b88867462464ef10727ea66f4d4697b349852ccb35f6bdc65c3dab4b",
+      "schemas/final_config.json": "a855beaed021687d664932f40f8d78e561a3dffeb610aa8a43d85682e44b7fe3"
+    },
+    "dut_sha256": "250f6e2eb3af75f1495564b12d8da7b468d9ee24a3ae1e030ecf00479ed4da1c",
+    "phase": 5,
+    "gate_5_approved": true,
+    "approved_at": "2026-12-07"
+  },
+  "tool_versions": {
+    "vcs": "X-2025.06_Full64",
+    "yosys": "not installed",
+    "pdk": "none (synthesis not run)",
+    "riscv_gcc": "not used"
+  },
+  "sim_summary": {
+    "total_tc": 13,
+    "pass": 13,
+    "fail": 0,
+    "timeout": 0,
+    "sva_violations": 0,
+    "tc_results": [
+      {
+        "tc_id": "TC-001",
+        "name": "tc_001",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_001.log"
+      },
+      {
+        "tc_id": "TC-002",
+        "name": "tc_002",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_002.log"
+      },
+      {
+        "tc_id": "TC-003",
+        "name": "tc_003",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_003.log"
+      },
+      {
+        "tc_id": "TC-004",
+        "name": "tc_004",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_004.log"
+      },
+      {
+        "tc_id": "TC-005",
+        "name": "tc_005",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_005.log"
+      },
+      {
+        "tc_id": "TC-006",
+        "name": "tc_006",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_006.log"
+      },
+      {
+        "tc_id": "TC-007",
+        "name": "tc_007",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_007.log"
+      },
+      {
+        "tc_id": "TC-008",
+        "name": "tc_008",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_008.log"
+      },
+      {
+        "tc_id": "TC-009",
+        "name": "tc_009",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_009.log"
+      },
+      {
+        "tc_id": "TC-010",
+        "name": "tc_010",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_010.log"
+      },
+      {
+        "tc_id": "TC-011",
+        "name": "tc_011",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_011.log"
+      },
+      {
+        "tc_id": "TC-012",
+        "name": "tc_012",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_012.log"
+      },
+      {
+        "tc_id": "TC-013",
+        "name": "tc_013",
+        "status": "pass",
+        "cycles": null,
+        "sva_violations": 0,
+        "log_file": "work/sim/tc_013.log"
+      }
+    ]
+  },
+  "code_coverage": {
+    "status": "baseline_only",
+    "metric": "condition",
+    "baseline_pct": 100.0,
+    "final_pct": 100.0,
+    "target_pct": null,
+    "covered_points": 168,
+    "coverable_points": 168,
+    "scope": "tb_cl_ctrl.u_dut (the module of src/rtl at the one configuration; the two packages of src/reuse/ are outside the score); merged over 39 runs (13 tests x seeds 1,2,3)",
+    "exclusions": [],
+    "simulator": "VCS",
+    "simulator_version": "X-2025.06_Full64",
+    "iterations": 1,
+    "added_test_ids": [],
+    "added_test_files": [],
+    "make_targets": [
+      "make coverage"
+    ],
+    "raw_database": "work/sim/cov.vdb",
+    "report_file": "$FTEL_RTL_ROOT/work/sim/cov_report/dashboard.txt",
+    "log_files": [
+      "work/sim/urg.log",
+      "work/sim/compile.log"
+    ],
+    "note": "Every metric, merged: score 98.92, line 98.15, condition 100.0, toggle 100.0, FSM 100.0, branch 96.43 (percent). Per instance: 98.92  98.15 100.00 100.00 100.00  96.43 u_dut. First baseline of cl_ctrl."
+  },
+  "mutation_summary": {
+    "threshold": 0.85,
+    "total_req_ids": 40,
+    "above_threshold": 20,
+    "below_threshold": 0,
+    "na": 20,
+    "total_mutations": 78,
+    "total_killed": 78,
+    "global_score": 1.0,
+    "per_req_id": [
+      {
+        "req_id": "REQ-047",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-057",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-061",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-063",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-084",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-085",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-086",
+        "total": 65,
+        "killed": 65,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-087",
+        "total": 23,
+        "killed": 23,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-088",
+        "total": 65,
+        "killed": 65,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-089",
+        "total": 65,
+        "killed": 65,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-090",
+        "total": 65,
+        "killed": 65,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-091",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-092",
+        "total": 23,
+        "killed": 23,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-093",
+        "total": 65,
+        "killed": 65,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-094",
+        "total": 65,
+        "killed": 65,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-095",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-096",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-097",
+        "total": 45,
+        "killed": 45,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-098",
+        "total": 45,
+        "killed": 45,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-099",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-100",
+        "total": 10,
+        "killed": 10,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-101",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-102",
+        "total": 20,
+        "killed": 20,
+        "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-103",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-442",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-444",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-445",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-446",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-469",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-470",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-471",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-472",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-473",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-474",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-475",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-476",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-477",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-478",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-479",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-480",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      }
+    ],
+    "injected": 80,
+    "equivalent": 2,
+    "survived_test_gap": 0,
+    "raw_score": 0.975,
+    "tool": "text mutant schema (mutate.py) run on VCS (run_mutation.py)",
+    "equivalence_file": "src/verification/mutation_equivalent.json"
+  },
+  "rtm_summary": {
+    "total_req_ids": 40,
+    "signed_off": 40,
+    "pending": 0,
+    "locked": 0,
+    "sign_off_pct": 100.0,
+    "gap_report": {
+      "no_spec": [],
+      "no_standard": [],
+      "no_oracle": [],
+      "no_sva": [
+        "REQ-442"
+      ],
+      "no_tc": [],
+      "sim_fail": [],
+      "low_mut": []
+    }
+  },
+  "synth_sign_off": {
+    "status": "not_run",
+    "cell_count": null,
+    "area_um2": null,
+    "pdk": "none",
+    "corner": "none"
+  },
+  "sva_hits": {
+    "SVA-001": 718,
+    "SVA-002": 412720,
+    "SVA-003": 412720,
+    "SVA-004": 412046,
+    "SVA-005": 412046,
+    "SVA-006": 42347,
+    "SVA-007": 8699,
+    "SVA-008": 558,
+    "SVA-009": 272,
+    "SVA-010": 6326,
+    "SVA-011": 413548,
+    "SVA-012": 412159
+  },
+  "functional_coverage_bins": [
+    "CL_HS_CLK to CL_HS_END",
+    "CL_HS_END to CL_STOP",
+    "CL_HS_PRPR for one cycle then CL_HS_TERM",
+    "CL_HS_RQST to CL_HS_PRPR",
+    "CL_HS_RQST to CL_STOP",
+    "CL_HS_RQST to CL_WAIT",
+    "CL_HS_TERM cut by LP-11 and by en Low, then a new entry",
+    "CL_HS_TERM length with the clock active from the entry at 33, 1, 255 and 0",
+    "CL_HS_TERM to CL_HS_CLK at each of the four run-time values",
+    "CL_STOP to CL_HS_RQST",
+    "CL_STOP to CL_ULPS_RQST",
+    "CL_ULPS held more than 1000 cycles",
+    "CL_ULPS to CL_ULPS_EXIT",
+    "CL_ULPS_EXIT to CL_STOP",
+    "CL_ULPS_RQST to CL_STOP",
+    "CL_ULPS_RQST to CL_ULPS",
+    "CL_ULPS_RQST to CL_WAIT",
+    "CL_WAIT of one cycle and of more after an aborted HS request and after an aborted ULPS entry",
+    "CL_WAIT of one cycle and of more after an aborted ULPS entry",
+    "CL_WAIT to CL_STOP",
+    "LP-00 and LP-01 in CL_ULPS (no exit)",
+    "LP-00 and LP-11 in CL_STOP (no exit)",
+    "LP-00, LP-01 and LP-10 in CL_HS_END (no exit)",
+    "LP-00, LP-01 and LP-10 in CL_ULPS_EXIT (no exit)",
+    "LP-00, LP-01 and LP-10 in CL_WAIT for 200 cycles",
+    "LP-00, LP-01 and LP-10 sampled in CL_HS_CLK",
+    "LP-01 and LP-10 sampled in CL_HS_PRPR",
+    "LP-01 held in CL_HS_RQST",
+    "LP-10 held in CL_ULPS_RQST",
+    "LP-11 at the edge that ends CL_HS_PRPR, at the settle end with the clock active, and with the clock lost in CL_HS_CLK",
+    "LP-11 in CL_HS_PRPR",
+    "LP-11 in CL_INIT for longer than the bench tinit with init_done Low",
+    "LP-11 in each of the 10 states other than CL_INIT",
+    "LP-11 sampled at the settle-end decision edge with clk_active High",
+    "a fall of core_rst_n inside the window of an abort arc",
+    "a one-cycle en Low from CL_STOP, CL_HS_CLK, CL_ULPS and CL_WAIT with init_done held High",
+    "a one-cycle en Low right after an HS abort arc",
+    "a one-cycle en Low with init_done held High from CL_STOP, CL_HS_CLK, CL_ULPS and CL_WAIT",
+    "aborted ULPS entry with sts_abort_tgl at 0 and at 1",
+    "an HS entry in the first LP sequence after the change",
+    "byteclk_en at 0 and at 1",
+    "byteclk_en rise and fall with CL_HS_CLK",
+    "cfg_clk_settle_cyc at 33, 1, 255 and 0",
+    "cfg_clk_settle_cyc changed while en is Low to each of 33, 1, 255 and 0",
+    "clk_active High again in CL_HS_END (no exit)",
+    "clk_active first sampled High after a = M + 1, beyond 256 for 255",
+    "clk_active first sampled High at f + a for a = M - 2, M - 1, M and M + 1",
+    "clk_active rise in CL_HS_TERM and fall in CL_HS_CLK",
+    "clk_active toggling in CL_ULPS",
+    "clock active before, at and after the settle end",
+    "clock active pulse that ends before the settle end",
+    "clock lost after 1 cycle and after 20000 cycles of CL_HS_CLK",
+    "clock lost in CL_HS_CLK after 1, 2, 3 and more cycles",
+    "clock never active",
+    "core_rst_n falling between edges in each of the 11 states",
+    "each code of lp_state in each state",
+    "each of lp_state, clk_active and init_done glitched inside a cycle in every state",
+    "each of the four codes of lp_state in CL_STOP",
+    "each of the four outputs at 0 and at 1",
+    "en Low for one cycle and for 10 to 100 cycles",
+    "en Low in each of the 11 states",
+    "en Low with sts_abort_tgl at 1",
+    "en falling between two edges in every state",
+    "en sampled Low at n(k) = M - 1, then a new entry",
+    "en sampled Low at the first and at the second edge after an HS abort arc, with sts_abort_tgl at 0 and at 1",
+    "every arc of reference_model.legal_arcs",
+    "every lp_state value in CL_INIT with init_done Low",
+    "every state code 0 to 10",
+    "every state code with all seven outputs sampled",
+    "every test run with core_clk at 5 ns",
+    "hs_en and term_en at 0 and at 1",
+    "init_done High across the rise of en (stale rise)",
+    "init_done falling at the edge where en rises",
+    "init_done rise in CL_INIT",
+    "init_done rising after en with lp_state LP-11",
+    "init_done rising with lp_state LP-01, LP-10 and LP-00",
+    "lp_state LP-01 and LP-10 sampled in CL_HS_TERM",
+    "reset with sts_abort_tgl at 1",
+    "sts_abort_tgl from 0 to 1 and from 1 to 0",
+    "the regular late rise: clk_active first High 55 to 120 edges after LP-00 at 33",
+    "the window edge where the change lands, first or second (informational, not a goal)",
+    "two aborted HS requests three edges apart (lp_state changed at every edge)",
+    "two aborted HS requests with lp_state held 3 cycles"
+  ]
+}

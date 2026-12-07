@@ -1,0 +1,25 @@
+{
+ "note": "Equivalent mutants of the mutation run of cl_ctrl (one configuration), analysed in Phase 5 on 2026-12-07 by the session that runs the flow (it reads the RTL; the bench branch does not). Reviewed by the HW owner at Gate 5. Evidence: work/gate5_evidence.md, item E2.",
+ "mutants": [
+  {
+   "id": 74,
+   "file": "m_ftel_dphy_rx_cl_ctrl.sv",
+   "line": 172,
+   "original": "reg_settle_cnt <= '0;",
+   "mutated": "reg_settle_cnt <= '1;",
+   "class": "a value reloaded before it is read",
+   "reason": "reg_settle_cnt is read only while reg_state is CL_HS_TERM (the exit of CL_HS_TERM and the increment branch, which follows the clear 'else if (reg_state != CL_HS_TERM) reg_settle_cnt <= 0'); a reset leaves reg_state at CL_INIT, so the first rising edge after the release loads 0 through that clear, and CL_HS_TERM is at least four edges away (CL_INIT, CL_STOP, CL_HS_RQST, CL_HS_PRPR); while core_rst_n is Low the state is held in reset and the counter reaches no output, so the reset value never shows at a port",
+   "evidence": "survives the 13 tests at the one configuration, and again on a mutation schema compiled with -xprop=tmerge (work/mut_xprop, RUNBOOK section 6: a reset value is not hidden by X optimism); tc_001 closes the coverage point 'core_rst_n falling between edges in each of the 11 states', CL_HS_TERM included"
+  },
+  {
+   "id": 75,
+   "file": "m_ftel_dphy_rx_cl_ctrl.sv",
+   "line": 172,
+   "original": "reg_settle_cnt <= '0;",
+   "mutated": "reg_settle_cnt <= reg_settle_cnt;",
+   "class": "a value reloaded before it is read",
+   "reason": "reg_settle_cnt is read only while reg_state is CL_HS_TERM (the exit of CL_HS_TERM and the increment branch, which follows the clear 'else if (reg_state != CL_HS_TERM) reg_settle_cnt <= 0'); a reset leaves reg_state at CL_INIT, so the first rising edge after the release loads 0 through that clear, and CL_HS_TERM is at least four edges away (CL_INIT, CL_STOP, CL_HS_RQST, CL_HS_PRPR); while core_rst_n is Low the state is held in reset and the counter reaches no output, so the reset value never shows at a port",
+   "evidence": "survives the 13 tests at the one configuration, and again on a mutation schema compiled with -xprop=tmerge (work/mut_xprop, RUNBOOK section 6: a reset value is not hidden by X optimism); tc_001 closes the coverage point 'core_rst_n falling between edges in each of the 11 states', CL_HS_TERM included"
+  }
+ ]
+}

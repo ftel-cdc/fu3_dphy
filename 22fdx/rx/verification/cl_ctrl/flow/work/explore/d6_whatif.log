@@ -1,0 +1,23 @@
+sha256 before: 31dec311965cd3a88da1a1ba4ff975f904ab3c40292fbce76dabbb938d75d2da  src/rtl/m_ftel_dphy_rx_cl_ctrl.sv
+lines equal to the abort event of the RTL: 1 (must be 1)
+diff of the scratch copy against the RTL:
+134c134
+<   assign w_abort = (w_state_nxt == CL_WAIT) && (reg_state != CL_WAIT);
+---
+>   assign w_abort = (w_state_nxt == CL_WAIT) && (reg_state == CL_HS_RQST);
+compile exit 0, Error lines 0
+tc_001 exit 0 RESULT: ALL PASS (tc_001)
+tc_002 exit 0 RESULT: ALL PASS (tc_002)
+tc_003 exit 0 RESULT: ALL PASS (tc_003)
+tc_004 exit 0 RESULT: ALL PASS (tc_004)
+tc_005 exit 0 RESULT: ALL PASS (tc_005)
+tc_006 exit 0 RESULT: ALL PASS (tc_006)
+tc_007 exit 0 RESULT: ALL PASS (tc_007)
+tc_008 exit 0 RESULT: ALL PASS (tc_008)
+tc_009 exit 0 RESULT: ALL PASS (tc_009)
+tc_010 exit 0 RESULT: ALL PASS (tc_010)
+tc_011 exit 0 RESULT: ALL PASS (tc_011)
+tc_012 exit 0 RESULT: ALL PASS (tc_012)
+tc_013 exit 0 RESULT: ALL PASS (tc_013)
+sha256 after:  31dec311965cd3a88da1a1ba4ff975f904ab3c40292fbce76dabbb938d75d2da  src/rtl/m_ftel_dphy_rx_cl_ctrl.sv
+d6_whatif: every test passes with the abort event of D6

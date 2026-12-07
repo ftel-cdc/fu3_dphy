@@ -324,6 +324,34 @@ tests:
           REQ-420, REQ-421, REQ-422, REQ-423, REQ-424, REQ-425, REQ-426, REQ-427, REQ-428, REQ-429, REQ-430, REQ-431,
           REQ-432, REQ-433, REQ-434, REQ-435, REQ-436, REQ-437, REQ-438, REQ-439, REQ-440, REQ-441]
 
+  - id: L1-cl_ctrl
+    level: L1
+    tiers: [smoke, full]
+    what: Block No. 2 regressed from the repository alone (flow/unit_regress.py) - the root restored from the import, the RTL verified in place (RD-20), its 13 tests at the one configuration
+    cwd: verification
+    cmd: python3 flow/unit_regress.py cl_ctrl
+    minutes: 0.5
+    needs: {tools: [vcs, git], env: [FTEL_RTL_FLOW, FTEL_PYTHON], python: [jsonschema, yaml]}
+    pass: {expect: ['^unit_regress cl_ctrl: \d+/\d+ steps: PASS'], reject: ['^unit_regress: FAIL ']}
+    reqs: [REQ-047, REQ-057, REQ-061, REQ-063, REQ-084, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090,
+          REQ-091, REQ-092, REQ-093, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-099, REQ-100, REQ-101,
+          REQ-102, REQ-103, REQ-442, REQ-444, REQ-445, REQ-446, REQ-469, REQ-470, REQ-471, REQ-472, REQ-473,
+          REQ-474, REQ-475, REQ-476, REQ-477, REQ-478, REQ-479, REQ-480]
+
+  - id: L1-cl_ctrl-full
+    level: L1
+    tiers: [full]
+    what: Gate 5 of Block No. 2 made again from the repository (unit_regress.py --full) - regression, mutation, coverage, inspection, report, gates and results equal to the import record
+    cwd: verification
+    cmd: python3 flow/unit_regress.py cl_ctrl --full
+    minutes: 1
+    needs: {tools: [vcs, urg, git], env: [FTEL_RTL_FLOW, FTEL_PYTHON], python: [jsonschema, yaml]}
+    pass: {expect: ['^unit_regress cl_ctrl --full: \d+/\d+ steps: PASS'], reject: ['^unit_regress: FAIL ']}
+    reqs: [REQ-047, REQ-057, REQ-061, REQ-063, REQ-084, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090,
+          REQ-091, REQ-092, REQ-093, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-099, REQ-100, REQ-101,
+          REQ-102, REQ-103, REQ-442, REQ-444, REQ-445, REQ-446, REQ-469, REQ-470, REQ-471, REQ-472, REQ-473,
+          REQ-474, REQ-475, REQ-476, REQ-477, REQ-478, REQ-479, REQ-480]
+
   # ------------------------------------------------------------------- L2: receiver core at the PPI
   - id: L2-checkers-selftest
     level: L2

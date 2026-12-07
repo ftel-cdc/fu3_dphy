@@ -1,0 +1,619 @@
+{
+  "metadata": {
+    "ip_name": "ftel_dphy_rx_cl_ctrl",
+    "contract_revision": "0.2",
+    "approved_at": "2026-12-05",
+    "configurations": [
+      {
+        "role": "the only configuration: the module has no parameter",
+        "runtime_values": {
+          "cfg_clk_settle_cyc": {
+            "width": 8,
+            "default": 33,
+            "primary": 33,
+            "quasi_static": "changed only while en is Low (REQ-057)",
+            "values": [
+              {
+                "value": 33,
+                "role": "primary: default of Table 3-2 and reset value of CFG_CLK_SETTLE (0x21)"
+              },
+              {
+                "value": 1,
+                "role": "smallest value that still asks for a settle time"
+              },
+              {
+                "value": 255,
+                "role": "largest value of the 8-bit field"
+              },
+              {
+                "value": 0,
+                "role": "zero: the HAS asks CL_HS_TERM to last at least clk_settle_cyc cycles and to end once the clock is active; 0 is a value software can write"
+              }
+            ],
+            "how": "written while en is Low (never while it is High); a test with several values takes them in the order given, each for its own part of the stimulus; a test with one value keeps it for the whole run",
+            "per_test": {
+              "TC-001": [
+                33
+              ],
+              "TC-002": [
+                33
+              ],
+              "TC-003": [
+                33,
+                1,
+                255,
+                0
+              ],
+              "TC-004": [
+                33
+              ],
+              "TC-005": [
+                33,
+                1,
+                255,
+                0
+              ],
+              "TC-006": [
+                33
+              ],
+              "TC-007": [
+                33
+              ],
+              "TC-008": [
+                33
+              ],
+              "TC-009": [
+                33
+              ],
+              "TC-010": [
+                33,
+                1
+              ],
+              "TC-011": [
+                33,
+                1
+              ],
+              "TC-012": [
+                33
+              ],
+              "TC-013": [
+                33,
+                1,
+                255,
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "environment": [
+      "core_clk free-running with a period of 5 ns (200 MHz, Table 4-1) from time 0; core_rst_n Low at time 0 for at least 2 rising edges and released at a falling edge of core_clk (asynchronous assertion, synchronous release, Table 4-3)",
+      "the one configuration of Gate 2 (the module has no parameter); cfg_clk_settle_cyc at 33 unless the test names other run-time values (cfg_clk_settle_cyc of the test in selected_testplan.json)",
+      "every input other than core_rst_n changes at a falling edge of core_clk, so that it is stable at the rising edge that samples it; TC-012 also changes lp_state, clk_active and init_done for part of a cycle, never within 0.5 ns of a rising edge",
+      "lp_state uses the codes of §5.4: LP-11 = 2'b11, LP-10 = 2'b10, LP-01 = 2'b01, LP-00 = 2'b00 (bit 1 = Dp, bit 0 = Dn)",
+      "init_done comes from a model of Block No. 6 (§4.7): it falls 0, 1 or 2 edges after a fall of en, also when en is High again by then (lag 0 unless the test names another; each lag in TC-002 and TC-003, random per disable in TC-013), and rises again only when en is High and lp_state has been LP-11 for 16 to 64 consecutive cycles (a short tinit: the block never sees tinit_cyc), then stays High until en falls or core_rst_n is asserted; TC-002 drives init_done directly in the cases of user decision D4",
+      "cfg_clk_settle_cyc changes only while en is Low (quasi-static, Table 4-2, REQ-057)",
+      "in the regular sequences each value of lp_state is held at least 3 cycles, as the glitch filter of Block No. 1 gives (PARA_LP_FILTER_CYC + 1 = 3, §4.3); the stress parts of TC-007, TC-009, TC-010, TC-011 and TC-013 change it at any edge, since the block follows Table 4-4 at every edge"
+    ]
+  },
+  "tests": [
+    {
+      "tc_id": "TC-001",
+      "file": "src/tb/tests/tc_001.svh",
+      "title": "reset values and asynchronous reset in every state",
+      "stimulus": "core_rst_n Low at time 0 for 5 rising edges and released at a falling edge with en and init_done Low: sts_state 0 and every output at its reset value from time 0 on, CL_INIT until the edge after the first edge where en and init_done are both sampled High. Then the FSM is driven into each of the 11 states in turn (sequences of TC-004, TC-007, TC-008), once with sts_abort_tgl at 0 and once at 1, and core_rst_n falls at a random time between two edges (0.5 to 4.5 ns after a rising edge) for 1 to 40 cycles while lp_state, clk_active, en and init_done hold values that would otherwise move the FSM: sts_state 0, sts_abort_tgl 0 and the inactive values in the time step of the fall and at every edge while Low (SVA-001). Directed (user decision D7): core_rst_n falls inside the window of an abort arc sampled at edge j, once between edges j and j + 1 and once between edges j + 1 and j + 2, with sts_abort_tgl at 0 and at 1 before the arc: 0 at once, the pending change cancelled, no change of the toggle after the release. After each release, CL_INIT until en and init_done, and the next aborted HS request inverts sts_abort_tgl from 0",
+      "cfg_clk_settle_cyc": [
+        33
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-084",
+        "REQ-085",
+        "REQ-097",
+        "REQ-098",
+        "REQ-442",
+        "REQ-445",
+        "REQ-446",
+        "REQ-469",
+        "REQ-470",
+        "REQ-475",
+        "REQ-476"
+      ]
+    },
+    {
+      "tc_id": "TC-002",
+      "file": "src/tb/tests/tc_002.svh",
+      "title": "initialization: CL_INIT and init_done, en and init_done together",
+      "stimulus": "after reset with en Low: (1) en High, init_done Low for 1 to 200 cycles while lp_state takes all four values for random spans (LP-11 included, longer than the bench tinit) and clk_active toggles: CL_INIT and inactive outputs throughout; then init_done High (Block No. 6 model) with lp_state LP-11: CL_STOP at the next edge, stopstate 1. (2) en and init_done together (user decision D4: init_done is a level, en sampled Low always wins): (i) init_done High while en is Low for 1 to 50 cycles and Low again before en rises: CL_INIT throughout, then until init_done rises again; (ii) init_done High across the rise of en: CL_STOP at the edge after the first edge where both are sampled High; (iii) init_done rising at the edge where en rises: the same; (iv) init_done falling at the edge where en rises: CL_INIT until it is High again; (v) en Low for 1 and for 2 cycles from CL_STOP, CL_HS_CLK, CL_ULPS and CL_WAIT with init_done held High: code 0 and the inactive values at the edge after each edge that samples en Low, code 1 at the edge after the first edge where en is sampled High again; (vi) the same with init_done falling 0 or 1 edge after en and raised again by the Block No. 6 model after the bench tinit of LP-11: CL_INIT until then. (3) init_done rising with lp_state LP-01, LP-10 and LP-00 at that edge: CL_STOP, then the exit of CL_STOP for that line state at the next edge. (4) init_done falling and rising again while the FSM is in CL_STOP, CL_HS_CLK, CL_ULPS and CL_WAIT: no effect. (5) init_done a one-cycle pulse in CL_INIT: CL_STOP",
+      "cfg_clk_settle_cyc": [
+        33
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-063",
+        "REQ-084",
+        "REQ-085",
+        "REQ-086",
+        "REQ-097",
+        "REQ-098",
+        "REQ-099",
+        "REQ-442",
+        "REQ-445",
+        "REQ-469",
+        "REQ-471",
+        "REQ-472",
+        "REQ-476"
+      ]
+    },
+    {
+      "tc_id": "TC-003",
+      "file": "src/tb/tests/tc_003.svh",
+      "title": "en Low in every state, settle value changed while en is Low",
+      "stimulus": "for each of the 11 states (reached by the sequences of TC-004, TC-007, TC-008, TC-009), en falls at a falling edge for 1 cycle, 2 cycles and 10 to 100 cycles, with sts_abort_tgl at 0 and at 1: at the first edge that samples en Low, the values SVA-005 gives from the edge before (SVA-007 (a)); CL_INIT and the inactive values at every later edge m with en sampled Low at m - 1 (SVA-007 (b), user decision D5); no output change between edges (SVA-010); sts_abort_tgl unchanged except the one change owed to an abort arc (SVA-007 (c)); init_done falls 0, 1 or 2 edges after en (Block No. 6 model, each lag in turn) and rises after the bench tinit of LP-11. Directed (user decision D7): an abort arc at edge j with sts_abort_tgl at 0 and at 1, then en sampled Low first at j + 1 and first at j + 2, for 1 cycle and for 10 cycles: exactly one change of sts_abort_tgl in the window of the arc and none after it. While en is Low, cfg_clk_settle_cyc changes to the next of 33, 1, 255, 0 and an HS entry follows the next CL_STOP: its CL_HS_TERM has the length of the new value (REQ-057). en sampled Low in CL_HS_TERM at n(k) = 1, M / 2 and M - 1 (those that exist for M = max(cfg_clk_settle_cyc, 1)), then a new HS entry: the count starts again from its own f (REQ-100)",
+      "cfg_clk_settle_cyc": [
+        33,
+        1,
+        255,
+        0
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-057",
+        "REQ-063",
+        "REQ-084",
+        "REQ-085",
+        "REQ-097",
+        "REQ-098",
+        "REQ-099",
+        "REQ-100",
+        "REQ-442",
+        "REQ-445",
+        "REQ-446",
+        "REQ-469",
+        "REQ-471",
+        "REQ-476",
+        "REQ-480"
+      ]
+    },
+    {
+      "tc_id": "TC-004",
+      "file": "src/tb/tests/tc_004.svh",
+      "title": "regular HS clock entry and exit",
+      "stimulus": "50 clock-lane HS cycles: LP-11 (CL_STOP), LP-01 for 3 to 20 cycles (CL_HS_RQST), LP-00 (CL_HS_PRPR for one cycle, then CL_HS_TERM); clk_active first High 55 to 120 edges after the first edge that samples LP-00 (the late rise of the field: at 33, with the clock active from the entry, code 5 would come 35 edges after that edge) until 1 to 2000 cycles after CL_HS_CLK is entered, lp_state LP-00 throughout HS; clk_active Low (CL_HS_END); LP-11 after 1 to 30 cycles (CL_STOP). Two continuous-clock runs hold CL_HS_CLK for 20000 cycles. Checked: the codes 1, 2, 3, 4, 5, 6, 1 at sts_state, code 5 at the edge after the first edge with clk_active sampled High (user decision D1); the outputs of each state (SVA-003): stopstate falls on LP-01 and rises on LP-11, term_en from CL_HS_PRPR to CL_HS_END, hs_en in CL_HS_TERM and CL_HS_CLK, rxclkactivehs and byteclk_en in CL_HS_CLK only; the one-edge reactions of SVA-005 and SVA-011",
+      "cfg_clk_settle_cyc": [
+        33
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-084",
+        "REQ-086",
+        "REQ-087",
+        "REQ-088",
+        "REQ-089",
+        "REQ-090",
+        "REQ-091",
+        "REQ-097",
+        "REQ-098",
+        "REQ-101",
+        "REQ-102",
+        "REQ-442",
+        "REQ-444",
+        "REQ-445",
+        "REQ-469",
+        "REQ-473",
+        "REQ-475",
+        "REQ-476",
+        "REQ-478",
+        "REQ-479"
+      ]
+    },
+    {
+      "tc_id": "TC-005",
+      "file": "src/tb/tests/tc_005.svh",
+      "title": "settle counter at the four run-time values",
+      "stimulus": "for each value N of cfg_clk_settle_cyc in 33, 1, 255, 0 (written while en is Low), M = max(N, 1), f the first edge of a visit at which code 4 is sampled and a the offset of the first edge f + a from which clk_active is sampled High and stays High until code 5 is shown (reference_model.settle_notation): (a) High from before the entry; (b) a = M - 2, M - 1, M and M + 1 (those >= 0); (c) a = M + 2 to M + 300, random (past 256 for N = 255); (d) never: Low for 2 x N + 600 cycles, then LP-11 (CL_STOP) or en Low; (e) a pulse High for 1 to 4 cycles that ends before n(k) = M, Low at the edge where n(k) = M, High again later and staying High: code 5 at f + max(M, a + 1) with a taken at that second rise, not at the pulse; (f) High from the entry, Low for 1 to 3 edges around n(k) = M; (g) two entries back to back, and an entry after a CL_HS_TERM cut by LP-11 at n(k) = M / 2: each counts from its own f; (h) stress at 33: clk_active first High 5 to 25 edges after the first edge that samples LP-00. Checked by SVA-006 and SVA-011: code 5 at k + 1 if and only if n(k) >= M and clk_active is sampled High at k, so first at f + max(M, a + 1) while the clock stays High (user decisions D1, D2), rxclkactivehs only with it; the length of each visit written to the log",
+      "cfg_clk_settle_cyc": [
+        33,
+        1,
+        255,
+        0
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-057",
+        "REQ-084",
+        "REQ-088",
+        "REQ-089",
+        "REQ-097",
+        "REQ-098",
+        "REQ-100",
+        "REQ-101",
+        "REQ-102",
+        "REQ-442",
+        "REQ-445",
+        "REQ-469",
+        "REQ-474",
+        "REQ-476",
+        "REQ-478",
+        "REQ-480"
+      ]
+    },
+    {
+      "tc_id": "TC-006",
+      "file": "src/tb/tests/tc_006.svh",
+      "title": "clock loss in CL_HS_CLK and CL_HS_END",
+      "stimulus": "CL_HS_CLK reached as in TC-004, clk_active Low after 1, 2, 3 and 4 to 5000 cycles (random): at the next edge CL_HS_END, rxclkactivehs, byteclk_en and hs_en 0, term_en 1 (one cycle, §4.3). In CL_HS_CLK, lp_state LP-00, LP-01 and LP-10 for 3 to 100 cycles each with clk_active High: CL_HS_CLK kept (user decision D9). In CL_HS_END, clk_active High again for 1 to 100 cycles and lp_state LP-00, LP-01, LP-10 for 3 to 100 cycles each: CL_HS_END kept, outputs unchanged (D9); then LP-11: CL_STOP, term_en 0, stopstate 1. clk_active Low for a single sampled edge in CL_HS_CLK: CL_HS_END (the block has no filter of its own: the activity window of 8 core_clk cycles is in Block No. 1, §4.3, user decision D9)",
+      "cfg_clk_settle_cyc": [
+        33
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-084",
+        "REQ-090",
+        "REQ-091",
+        "REQ-097",
+        "REQ-098",
+        "REQ-102",
+        "REQ-103",
+        "REQ-442",
+        "REQ-445",
+        "REQ-469",
+        "REQ-474",
+        "REQ-476",
+        "REQ-478",
+        "REQ-479"
+      ]
+    },
+    {
+      "tc_id": "TC-007",
+      "file": "src/tb/tests/tc_007.svh",
+      "title": "aborted HS request and the abort toggle",
+      "stimulus": "LP-11, LP-01 (CL_HS_RQST) for 3 to 20 cycles, LP-10: CL_WAIT and exactly one change of sts_abort_tgl at the first or the second edge after the abort arc (user decision D7), no other output change; in CL_WAIT lp_state LP-10, LP-00 and LP-01 for 1 to 200 cycles each: no exit; LP-11: CL_STOP. 40 times with each line state held 3 cycles and 40 times with lp_state changed at every edge (LP-11, LP-01, LP-10 repeated: abort arcs three edges apart, the minimum, CL_WAIT for one cycle); CL_HS_RQST also left on LP-11 and on LP-00 (no change of the toggle, user decision D6). Checked: one change per abort arc, in both directions 0 to 1 and 1 to 0, two changes at least three edges apart with CL_STOP at an edge e, j1 + 1 < e < j2, between their arcs j1 and j2 (SVA-008, SVA-009)",
+      "cfg_clk_settle_cyc": [
+        33
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-061",
+        "REQ-084",
+        "REQ-087",
+        "REQ-095",
+        "REQ-097",
+        "REQ-098",
+        "REQ-442",
+        "REQ-445",
+        "REQ-446",
+        "REQ-469",
+        "REQ-476",
+        "REQ-477"
+      ]
+    },
+    {
+      "tc_id": "TC-008",
+      "file": "src/tb/tests/tc_008.svh",
+      "title": "clock-lane ULPS entry and exit",
+      "stimulus": "LP-11, LP-10 (CL_ULPS_RQST) for 3 to 20 cycles, LP-00: CL_ULPS with ulpsclknot 0 and ulpsactivenot 0, held 10 to 20000 cycles while lp_state also shows LP-01 for 3 to 50 cycles and clk_active toggles (no exit, user decision D9); LP-10 (Mark-1): CL_ULPS_EXIT, ulpsactivenot 1, ulpsclknot 0, held 3 to 2000 cycles while lp_state also shows LP-00 and LP-01 for 3 to 50 cycles (no exit, D9); LP-11: CL_STOP, ulpsclknot 1, stopstate 1. Also CL_ULPS left on LP-11 directly (CL_STOP, ulpsclknot and ulpsactivenot 1 at the same edge) and CL_ULPS_RQST left on LP-11",
+      "cfg_clk_settle_cyc": [
+        33
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-084",
+        "REQ-086",
+        "REQ-092",
+        "REQ-093",
+        "REQ-094",
+        "REQ-097",
+        "REQ-098",
+        "REQ-442",
+        "REQ-444",
+        "REQ-445",
+        "REQ-469",
+        "REQ-475",
+        "REQ-476"
+      ]
+    },
+    {
+      "tc_id": "TC-009",
+      "file": "src/tb/tests/tc_009.svh",
+      "title": "aborted ULPS entry",
+      "stimulus": "LP-11, LP-10 (CL_ULPS_RQST), LP-01: CL_WAIT with every output inactive and sts_abort_tgl unchanged (user decision D6), with sts_abort_tgl at 0 and at 1 (an aborted HS request between); LP-10, LP-00 and LP-01 in CL_WAIT for 1 to 200 cycles each: no exit; LP-11 right after LP-01 (CL_WAIT for one cycle) and later: CL_STOP. 40 times with each line state held 3 cycles and 40 times changed at every edge, mixed at random with the aborted HS requests of TC-007, so that only those change the toggle",
+      "cfg_clk_settle_cyc": [
+        33
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-061",
+        "REQ-084",
+        "REQ-092",
+        "REQ-095",
+        "REQ-097",
+        "REQ-098",
+        "REQ-442",
+        "REQ-445",
+        "REQ-446",
+        "REQ-469",
+        "REQ-476",
+        "REQ-477"
+      ]
+    },
+    {
+      "tc_id": "TC-010",
+      "file": "src/tb/tests/tc_010.svh",
+      "title": "LP-11 from every state, LP-11 together with another exit",
+      "stimulus": "for each state of codes 1 to 10, reached by its regular sequence, lp_state LP-11 for 1 to 10 cycles: CL_STOP at the next edge with stopstate 1 and every other output inactive (user decision D3). CL_HS_PRPR: LP-11 at the edge that samples CL_HS_PRPR (LP-00 sampled at one edge only). CL_HS_TERM with clk_active High from the entry: LP-11 sampled at the decision edges f + M - 2, f + M - 1 and f + M (those >= f; f the first edge with code 4 sampled): code 1 at the next edge, no code 5 when LP-11 is sampled at f + M - 2 or f + M - 1, and at f + M code 5 is shown and LP-11 ends CL_HS_CLK. CL_HS_CLK: LP-11 at the same edge as clk_active Low, and with clk_active High. CL_INIT: LP-11 for 2 x 64 cycles with init_done Low: no exit",
+      "cfg_clk_settle_cyc": [
+        33,
+        1
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-084",
+        "REQ-086",
+        "REQ-087",
+        "REQ-088",
+        "REQ-089",
+        "REQ-091",
+        "REQ-092",
+        "REQ-093",
+        "REQ-094",
+        "REQ-095",
+        "REQ-096",
+        "REQ-097",
+        "REQ-098",
+        "REQ-442",
+        "REQ-445",
+        "REQ-469",
+        "REQ-476"
+      ]
+    },
+    {
+      "tc_id": "TC-011",
+      "file": "src/tb/tests/tc_011.svh",
+      "title": "every input combination in every state",
+      "stimulus": "with en High, for each state of codes 0 to 10 and each combination of lp_state (4 values), clk_active (2) and init_done (2): the bench drives the state by its regular sequence, applies the combination at one edge, then for 3 edges, and checks the next state and the outputs against the model (SVA-005); in CL_HS_TERM each combination before and after the settle end; in CL_HS_PRPR the combination at the edge that samples CL_HS_PRPR. Every one of the 192 cases at least once at each of the two run-time values",
+      "cfg_clk_settle_cyc": [
+        33,
+        1
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-061",
+        "REQ-084",
+        "REQ-085",
+        "REQ-086",
+        "REQ-087",
+        "REQ-088",
+        "REQ-089",
+        "REQ-090",
+        "REQ-091",
+        "REQ-092",
+        "REQ-093",
+        "REQ-094",
+        "REQ-095",
+        "REQ-096",
+        "REQ-097",
+        "REQ-098",
+        "REQ-442",
+        "REQ-444",
+        "REQ-445",
+        "REQ-469",
+        "REQ-473",
+        "REQ-475",
+        "REQ-476"
+      ]
+    },
+    {
+      "tc_id": "TC-012",
+      "file": "src/tb/tests/tc_012.svh",
+      "title": "registered outputs: inputs changing inside a cycle",
+      "stimulus": "the sequences of TC-004, TC-006, TC-007 and TC-008 with glitches on lp_state, clk_active and init_done: another value applied 1.0 ns after a rising edge and removed at 3.5 ns, or applied at 2.5 ns and removed at 4.0 ns, so that the value sampled at the next rising edge is unchanged; every kind of glitch in every state: no output changes between rising edges (SVA-010, event-based: every change of an output at any time step is seen) and the FSM ignores what it does not sample (SVA-005). en and core_rst_n are not glitched here (en changing between edges is in TC-003)",
+      "cfg_clk_settle_cyc": [
+        33
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-084",
+        "REQ-097",
+        "REQ-098",
+        "REQ-442",
+        "REQ-445",
+        "REQ-469",
+        "REQ-476"
+      ]
+    },
+    {
+      "tc_id": "TC-013",
+      "file": "src/tb/tests/tc_013.svh",
+      "title": "random sequences against the reference model",
+      "stimulus": "200000 cycles: line-state sequences drawn from the regular HS entry and exit, the ULPS entry and exit, the two aborts, LP-11 from any state and random values (20 percent), each value held 1 to 300 cycles (3 or more in 80 percent); clk_active following the HS windows with random rise and fall times, plus random toggles (10 percent); en Low 20 times at random, cfg_clk_settle_cyc changed to a random one of 33, 1, 255, 0 while it is Low, init_done from the Block No. 6 model with a random lag of 0, 1 or 2 edges on its fall; core_rst_n asserted 5 times at random times between edges. Every property and the reference model check every edge; the seed comes from a plusarg of the bench",
+      "cfg_clk_settle_cyc": [
+        33,
+        1,
+        255,
+        0
+      ],
+      "req_ids": [
+        "REQ-047",
+        "REQ-057",
+        "REQ-061",
+        "REQ-063",
+        "REQ-084",
+        "REQ-089",
+        "REQ-090",
+        "REQ-093",
+        "REQ-096",
+        "REQ-097",
+        "REQ-098",
+        "REQ-099",
+        "REQ-100",
+        "REQ-101",
+        "REQ-103",
+        "REQ-442",
+        "REQ-445",
+        "REQ-446",
+        "REQ-469",
+        "REQ-470",
+        "REQ-471",
+        "REQ-472",
+        "REQ-476",
+        "REQ-477"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "SVA-001",
+      "check": "reset: in the time step of every fall of core_rst_n (asynchronous assertion, Table 4-3) and at every rising edge while core_rst_n is Low, sts_state = 0 (CL_INIT), sts_abort_tgl = 0 (§4.10: phy_core_rst clears the source toggles; a pending change of the toggle is cancelled) and the inactive values: stopstate 0, rxclkactivehs 0, ulpsactivenot 1, ulpsclknot 1, hs_en 0, term_en 0, byteclk_en 0, whatever the other inputs are; it owns every interval (k, k + 1] in which core_rst_n is Low",
+      "req_ids": [
+        "REQ-097",
+        "REQ-446",
+        "REQ-470",
+        "REQ-475"
+      ]
+    },
+    {
+      "id": "SVA-002",
+      "check": "codes and known values: at every rising edge, sts_state is one of the codes 0 to 10 of Table 6-3 (11 to 15 never appear) and no output is X or Z",
+      "req_ids": [
+        "REQ-445",
+        "REQ-476"
+      ]
+    },
+    {
+      "id": "SVA-003",
+      "check": "outputs per state: at every rising edge, the seven outputs equal the row of reference_model.outputs_per_state for the code at sts_state (Table 4-4, its bullets, Figure 4-4)",
+      "req_ids": [
+        "REQ-063",
+        "REQ-084",
+        "REQ-085",
+        "REQ-086",
+        "REQ-087",
+        "REQ-088",
+        "REQ-089",
+        "REQ-090",
+        "REQ-091",
+        "REQ-092",
+        "REQ-093",
+        "REQ-094",
+        "REQ-095",
+        "REQ-097",
+        "REQ-102",
+        "REQ-445",
+        "REQ-475",
+        "REQ-476",
+        "REQ-478",
+        "REQ-479"
+      ]
+    },
+    {
+      "id": "SVA-004",
+      "check": "legal arcs (no latency): from one rising edge k to the next, sts_state keeps its code or changes along an arc of reference_model.legal_arcs; sts_state changes to 0 from edge k to k + 1 only if the code at k is 0, or en was sampled Low at k, or core_rst_n was Low at some time in (k, k + 1]; disabled for the pair of edges k, k + 1 when core_rst_n is Low at any time in (k, k + 1], an interval that SVA-001 owns; never disabled on en",
+      "req_ids": [
+        "REQ-084",
+        "REQ-086",
+        "REQ-087",
+        "REQ-092",
+        "REQ-096"
+      ]
+    },
+    {
+      "id": "SVA-005",
+      "check": "next state (one-edge model, total): at every rising edge k with core_rst_n sampled High, the code sampled at edge k + 1 equals reference_model.next_state applied to en, sts_state, lp_state, clk_active and init_done sampled at edge k, in the order of reference_model.priority (en sampled Low gives code 0 at k + 1, user decision D5), with the settle rule of SVA-006 in CL_HS_TERM (user decisions D1, D2, D3, D4, D9); disabled for the pair of edges k, k + 1 when core_rst_n is Low at any time in (k, k + 1], an interval that SVA-001 owns; never disabled on en",
+      "req_ids": [
+        "REQ-084",
+        "REQ-085",
+        "REQ-086",
+        "REQ-087",
+        "REQ-088",
+        "REQ-090",
+        "REQ-091",
+        "REQ-092",
+        "REQ-093",
+        "REQ-094",
+        "REQ-095",
+        "REQ-096",
+        "REQ-099",
+        "REQ-444",
+        "REQ-445",
+        "REQ-472",
+        "REQ-473"
+      ]
+    },
+    {
+      "id": "SVA-006",
+      "check": "settle: f is the first edge of a visit of CL_HS_TERM at which code 4 is sampled, n(k) = k - f + 1 and M = max(cfg_clk_settle_cyc, 1). At an edge k with code 4, en and core_rst_n sampled High, no fall of core_rst_n before k + 1 and lp_state not LP-11, the code at k + 1 is 5 if and only if n(k) >= M and clk_active is sampled High at k, and 4 otherwise; with clk_active first sampled High at f + a and staying High, code 5 is first sampled at f + max(M, a + 1). Each visit counts from its own f (user decisions D1, D2); any other change from code 4 is to 1 on LP-11 or to 0 on en sampled Low (SVA-005)",
+      "req_ids": [
+        "REQ-047",
+        "REQ-057",
+        "REQ-084",
+        "REQ-089",
+        "REQ-100",
+        "REQ-101",
+        "REQ-474",
+        "REQ-480"
+      ]
+    },
+    {
+      "id": "SVA-007",
+      "check": "enable (synchronous hold, user decision D5): when en is sampled Low at edge j with core_rst_n High: (a) the values sampled at edge j are those SVA-005 gives from edge j - 1; (b) at every edge m > j with en sampled Low at edge m - 1, sts_state is 0 and the seven outputs have their inactive values; (c) at each of those edges sts_abort_tgl equals its value at the edge before, except the one change that SVA-008 (a) places at edge j + 1 for an abort arc at edge j - 1 (user decision D7). An attempt started at edge j ends at a fall of core_rst_n, and SVA-001 then owns the interval (E2)",
+      "req_ids": [
+        "REQ-063",
+        "REQ-097",
+        "REQ-471"
+      ]
+    },
+    {
+      "id": "SVA-008",
+      "check": "abort toggle (user decisions D6, D7): an abort arc is an edge j at which core_rst_n and en are sampled High, sts_state is 2 (CL_HS_RQST) and lp_state is LP-10; its window is the edges j + 1 and j + 2. (a) For every abort arc at edge j with core_rst_n High through edge j + 2, sts_abort_tgl changes at exactly one edge of the window, whatever en is sampled at j + 1 and j + 2; 'exactly one' is a count of the changes over the two edges, never written as ##[0:1] $changed, which lets a double change through. (b) After the release of core_rst_n it changes at no edge outside a window: not at a change from 7 to 10 (D6), not on LP-11 from 2 or 10, not in CL_WAIT, not when en falls or rises; a change of sts_abort_tgl at edge k + 1 with core_rst_n Low at any time in (k, k + 1] belongs to SVA-001 and is neither a change outside a window nor one of a pair. (c) A fall of core_rst_n ends every window, and SVA-001 then requires 0",
+      "req_ids": [
+        "REQ-061",
+        "REQ-087",
+        "REQ-092",
+        "REQ-446",
+        "REQ-477"
+      ]
+    },
+    {
+      "id": "SVA-009",
+      "check": "toggle spacing (REQ-061): two changes of sts_abort_tgl after the release of core_rst_n lie in the windows of two different abort arcs j1 < j2, are at least 3 rising edges apart, and sts_state shows 1 (CL_STOP) at an edge e with j1 + 1 < e < j2; only changes made while core_rst_n is High are compared: a change of sts_abort_tgl at edge k + 1 with core_rst_n Low at any time in (k, k + 1] belongs to SVA-001 and is neither a change outside a window nor one of a pair",
+      "req_ids": [
+        "REQ-061",
+        "REQ-446",
+        "REQ-477"
+      ]
+    },
+    {
+      "id": "SVA-010",
+      "check": "registered outputs, event-based: the checker sees every change of an output at any time step, not only at rising edges; from the first rising edge on, an output changes only in the time step of a rising edge of core_clk or of a fall of core_rst_n; a change of en, lp_state, clk_active, init_done or cfg_clk_settle_cyc between two edges never changes an output before the next rising edge",
+      "req_ids": [
+        "REQ-047",
+        "REQ-063",
+        "REQ-098",
+        "REQ-469"
+      ]
+    },
+    {
+      "id": "SVA-011",
+      "check": "clock indication: rxclkactivehs equals byteclk_en at every edge; rxclkactivehs is 0 at k and 1 at k + 1 only if code 4 and clk_active High are sampled at k; with sts_state 5 and clk_active sampled Low at edge k (en High, lp_state not LP-11), rxclkactivehs and byteclk_en are 0 and sts_state is 6 at edge k + 1 (§4.3: cl_rxclkactivehs falls one core_clk cycle later); disabled for the pair of edges k, k + 1 when core_rst_n is Low at any time in (k, k + 1], an interval that SVA-001 owns; never disabled on en",
+      "req_ids": [
+        "REQ-089",
+        "REQ-090",
+        "REQ-101",
+        "REQ-102",
+        "REQ-103",
+        "REQ-474",
+        "REQ-479"
+      ]
+    },
+    {
+      "id": "SVA-012",
+      "check": "environment (faults of the bench, reported apart from the design): cfg_clk_settle_cyc changes only while en or core_rst_n is Low; en, init_done, lp_state, clk_active and cfg_clk_settle_cyc are known at every rising edge after the release of core_rst_n; no rule ties init_done to en (the oracle of user decision D4 is total)",
+      "req_ids": [
+        "REQ-057",
+        "REQ-480"
+      ]
+    }
+  ]
+}
