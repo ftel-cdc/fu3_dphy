@@ -1,5 +1,5 @@
-// TC-009 REQ-047, REQ-061, REQ-084, REQ-092, REQ-095, REQ-097, REQ-098, REQ-442, REQ-445, REQ-446,
-// REQ-469, REQ-476, REQ-477
+// TC-009 REQ-047, REQ-061, REQ-084, REQ-092, REQ-095, REQ-549, REQ-097, REQ-098, REQ-551, REQ-552,
+// REQ-442, REQ-445, REQ-446, REQ-469, REQ-476, REQ-477
 // Aborted ULPS entry (user decision D6: no change of sts_abort_tgl). LP-11, LP-10 (CL_ULPS_RQST), LP-01:
 // CL_WAIT with every output inactive and sts_abort_tgl unchanged, with the toggle at 0 and at 1 (an
 // aborted HS request between); LP-10, LP-00 and LP-01 in CL_WAIT for 1 to 200 cycles each: no exit;

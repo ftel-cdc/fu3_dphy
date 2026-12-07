@@ -158,7 +158,7 @@
       ],
       "REQ-063": [
         "the PPI outputs of the clock lane while it is disabled pass through the gating of Block No. 7 (§4.9): they are exercised at the level of the IP by the chapter 8 scenario 'Enables, also changed during a burst', and the HAS does not state whether the PPI monitor of chapter 8 checks their inactive values (Table 4-3); this unit checks its own part, CL_INIT and the inactive values of its outputs while en is Low",
-        "the AFE enables at the AFE ports pass through Block No. 1 (§4.3): no chapter 8 item checks them while the lane is disabled, so that part of the shutdown is not verified by the flow; HAS v0.23 erratum 8 proposes a structural or glitch item for the AFE enables, not a check of them while the lane is disabled: no erratum proposes such a check yet; it could be added to erratum 8"
+        "the AFE enables at the AFE ports pass through Block No. 1 (§4.3): no chapter 8 item checks them while the lane is disabled, so that part of the shutdown is not verified by the flow; HAS v0.23 added to chapter 8 only the re-initialization at the PPI (erratum 8), and no item for the AFE enables"
       ],
       "REQ-084": [
         "conformance of Table 4-4 to the CIL-SCNN of D-PHY [1] is a review of the HAS, not a check of the RTL: this unit is checked against Table 4-4"
@@ -167,8 +167,8 @@
         "the count of tinit_cyc cycles of LP-11 is made by Block No. 6 (§4.7) and checked with that block; this unit checks that CL_INIT ignores the line state until init_done"
       ],
       "REQ-098": [
-        "Block No. 1 passes cl_hs_en and cl_term_en to the AFE pins without a further register (§4.3, Table 5-5), and Block No. 7 gates the PPI flags combinationally (§4.9): glitch-freedom at the AFE pins and at the PPI is outside this unit and no chapter 8 item checks it, so it is not verified by the flow; it is to be checked with afe_adapter and ppi_out, and an IP-level item is proposed for HAS v0.23",
-        "o_sts_state: the HAS demands no register (§5.4 l.1118-1121; Block No. 8 reads it without a synchronizer, §4.10 l.915); its driver is not inspected (user decision D8, 2026-12-05); its value is checked at every edge by SVA-002, SVA-003 and SVA-005",
+        "Block No. 1 passes cl_hs_en and cl_term_en to the AFE pins without a further register (§4.3, Table 5-5), and Block No. 7 gates the PPI flags combinationally (§4.9): glitch-freedom at the AFE pins and at the PPI is outside this unit and no chapter 8 item checks it, so it is not verified by the flow; it is to be checked with afe_adapter and ppi_out; HAS v0.23 added no IP-level item for it (erratum 8 was made without the optional structural or glitch item)",
+        "o_sts_state: the HAS demands no register (§5.4 l.1127-1130; Block No. 8 reads it without a synchronizer, §4.10 l.923); its driver is not inspected (user decision D8, 2026-12-05); its value is checked at every edge by SVA-002, SVA-003 and SVA-005",
         "zero-delay simulation cannot tell a register from a decode of registers: the structure of the seven outputs rests on the per-port inspection (outputs_registered on the ports of registered_ports)"
       ],
       "REQ-101": [
@@ -182,6 +182,12 @@
       ],
       "REQ-446": [
         "the turning of each change of sts_abort_tgl into one event is made by Block No. 8 (§4.10), checked with that block; this unit checks the source half, exactly one inversion per aborted HS request, and that its driver is a flip-flop (user decision D8)"
+      ],
+      "REQ-551": [
+        "the status event itself, a change of sts_abort_tgl turned into the sticky bit cl_abort and the counter CNT_CL_ABORT (Table 6-2), is made by Block No. 8 (§4.10), checked with that block; this unit checks the source half: exactly one change of sts_abort_tgl per aborted HS request and none on any other exit (SVA-008), with no other output change (SVA-003)"
+      ],
+      "REQ-552": [
+        "that Block No. 8 counts nothing while sts_abort_tgl does not change is checked with that block (§4.10); this unit checks that the toggle does not change when CL_HS_RQST ends on LP-11 or CL_ULPS_RQST is left on LP-01 (SVA-008 (b))"
       ],
       "ports": [
         "the other end of each port (column From / to of Table 5-6) is a connection of the receiver core: not verified by the flow (no chapter 8 item checks the connections of the core); this unit checks the name, the direction and the width (ports_match_spec) and the behaviour at the port"

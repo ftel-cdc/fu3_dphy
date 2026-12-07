@@ -1,7 +1,7 @@
 {
   "metadata": {
     "ip_name": "ftel_dphy_rx_cl_ctrl",
-    "spec_revision": "0.22",
+    "spec_revision": "0.23",
     "gate_3a_approved": true,
     "gate_3a_at": "2026-12-05",
     "gate_3b_approved": true,
@@ -21,8 +21,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 307; spec of the unit, part 6",
-        "digital/doc/spec.md DRAFT v0.22, Table 4-1"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 308; spec of the unit, part 6",
+        "digital/doc/spec.md DRAFT v0.23, Table 4-1"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -67,7 +67,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -100,8 +100,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 327; spec of the unit, part 6",
-        "digital/doc/spec.md DRAFT v0.22, Table 4-2, Table 3-2"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 328; spec of the unit, part 6",
+        "digital/doc/spec.md DRAFT v0.23, Table 4-2, Table 3-2"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -126,7 +126,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true
     },
@@ -139,9 +139,9 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 336; spec of the unit, part 6",
-        "digital/doc/spec.md DRAFT v0.22, §5.4 l.1125",
-        "digital/doc/spec.md DRAFT v0.22, §4.1 toggle synchronizer"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.1 Clock, line 337; spec of the unit, part 6",
+        "digital/doc/spec.md DRAFT v0.23, §5.4 l.1134",
+        "digital/doc/spec.md DRAFT v0.23, §4.1 toggle synchronizer"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -168,21 +168,21 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true
     },
     {
       "req_id": "REQ-063",
-      "text": "When cl_enable or dl_enable_x is Low the lane shall be shut down: AFE enables off, lane FSM held in reset, and the PPI outputs of the lane at their inactive values.",
+      "text": "When cl_enable or dl_enable_x is Low the lane shall be shut down: AFE enables off, lane FSM held in its INIT state (the clock lane from the next core_clk edge, a hold and not a reset, so its status toggle keeps its value), and the PPI outputs of the lane at their inactive values.",
       "category": "functional",
       "feature_id": "HAS-4.2",
       "spec_traced": true,
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.2 Reset, line 349; spec of the unit, part 6",
-        "digital/doc/spec.md DRAFT v0.22, Table 4-3, §4.10, Table 5-1"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.2 Reset, line 350; spec of the unit, part 6",
+        "digital/doc/spec.md DRAFT v0.23, Table 4-3, §4.10, Table 5-1"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -208,7 +208,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -228,8 +228,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 479; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Table 2-1, Figure 4-4"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 480; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Table 2-1, Figure 4-4"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -276,7 +276,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -296,8 +296,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 485; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, §4.7"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 486; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.7"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -324,7 +324,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -344,7 +344,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 486; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 487; spec of the unit, part 2"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -374,7 +374,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -387,14 +387,14 @@
     },
     {
       "req_id": "REQ-087",
-      "text": "In CL_HS_RQST (LP-01) the clock-lane FSM shall move to CL_HS_PRPR on LP-00, to CL_STOP on LP-11, and to CL_WAIT on LP-10 (aborted request: status flag, no PPI error).",
+      "text": "In CL_HS_RQST (LP-01) the clock-lane FSM shall move to CL_HS_PRPR on LP-00, to CL_STOP on LP-11, and to CL_WAIT on LP-10 (aborted HS request: status event, no PPI error).",
       "category": "functional",
       "feature_id": "HAS-4.4",
       "spec_traced": true,
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 487; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 488; spec of the unit, part 2"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -423,7 +423,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -443,8 +443,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 488; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Appendix B l.1762-1763, §4.3 design note"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 489; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Appendix B l.1777-1778, §4.3 design note"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -471,7 +471,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -491,8 +491,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 489; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Table 3-2, Appendix B, Figure 5-7"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 490; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Table 3-2, Appendix B, Figure 5-7"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -522,7 +522,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -542,8 +542,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 490; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, §4.3, Table 4-2"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 491; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.3, Table 4-2"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -571,7 +571,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -591,8 +591,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 491; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Figure 4-4, Figure 5-7"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 492; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Figure 4-4, Figure 5-7"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -619,7 +619,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -632,14 +632,14 @@
     },
     {
       "req_id": "REQ-092",
-      "text": "In CL_ULPS_RQST (LP-10) the clock-lane FSM shall move to CL_ULPS on LP-00, to CL_STOP on LP-11, and to CL_WAIT on LP-01 (aborted entry).",
+      "text": "In CL_ULPS_RQST (LP-10) the clock-lane FSM shall move to CL_ULPS on LP-00, to CL_STOP on LP-11, and to CL_WAIT on LP-01 (aborted entry, no status event).",
       "category": "functional",
       "feature_id": "HAS-4.4",
       "spec_traced": true,
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 492; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 493; spec of the unit, part 2"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -668,7 +668,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -688,8 +688,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 493; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Figure 5-7"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 494; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Figure 5-7"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -716,7 +716,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -736,8 +736,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 494; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Figure 5-7"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 495; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Figure 5-7"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -762,7 +762,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -782,7 +782,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 495; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 496; spec of the unit, part 2"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -809,7 +809,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -821,15 +821,69 @@
       }
     },
     {
-      "req_id": "REQ-096",
-      "text": "Every clock-lane state except CL_INIT shall go to CL_STOP on LP-11.",
+      "req_id": "REQ-549",
+      "text": "Each exit of the clock-lane FSM shall take effect at the next core_clk edge after its condition is sampled.",
       "category": "functional",
       "feature_id": "HAS-4.4",
       "spec_traced": true,
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 498; spec of the unit, part 2"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 499; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.4 l.499"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005",
+        "SVA-006",
+        "SVA-011"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-004": "pass",
+        "TC-005": "pass",
+        "TC-006": "pass",
+        "TC-007": "pass",
+        "TC-008": "pass",
+        "TC-009": "pass",
+        "TC-010": "pass",
+        "TC-011": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-096",
+      "text": "Every clock-lane state except CL_INIT shall go to CL_STOP on LP-11, and LP-11 shall take precedence over every other exit.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 500; spec of the unit, part 2"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -854,7 +908,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -866,6 +920,45 @@
       }
     },
     {
+      "req_id": "REQ-550",
+      "text": "The hold of a disabled clock lane in CL_INIT shall take precedence over LP-11.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 501; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.4 l.500-501, Table 5-6 l.1170"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005",
+        "SVA-007"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-002",
+        "TC-003",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-002": "pass",
+        "TC-003": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
+    },
+    {
       "req_id": "REQ-097",
       "text": "Clock-lane FSM outputs not listed in the table shall keep their inactive value, except cl_term_en, which stays 1 from CL_HS_PRPR to CL_HS_END, and cl_hs_en, which stays 1 in CL_HS_TERM and CL_HS_CLK.",
       "category": "functional",
@@ -874,8 +967,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 500; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Figure 4-4, Table 5-1"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 503; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Figure 4-4, Table 5-1"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -921,7 +1014,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -934,15 +1027,15 @@
     },
     {
       "req_id": "REQ-098",
-      "text": "The clock-lane FSM outputs shall be registers, so the AFE controls are glitch-free.",
+      "text": "The outputs of Table 4-4 (cl_stopstate, cl_term_en, cl_hs_en, cl_rxclkactivehs, the byte-clock enable, cl_ulpsclknot and cl_ulpsactivenot) shall be registers, so the AFE controls are glitch-free.",
       "category": "functional",
       "feature_id": "HAS-4.4",
       "spec_traced": true,
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 501; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, §4.4 l.499-501"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 504; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.4 l.503-504"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -986,7 +1079,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -1051,13 +1144,92 @@
           }
         ],
         "not_verified": [
-          "Block No. 1 passes cl_hs_en and cl_term_en to the AFE pins without a further register (§4.3, Table 5-5), and Block No. 7 gates the PPI flags combinationally (§4.9): glitch-freedom at the AFE pins and at the PPI is outside this unit and no chapter 8 item checks it, so it is not verified by the flow; it is to be checked with afe_adapter and ppi_out, and an IP-level item is proposed for HAS v0.23",
-          "o_sts_state: the HAS demands no register (§5.4 l.1118-1121; Block No. 8 reads it without a synchronizer, §4.10 l.915); its driver is not inspected (user decision D8, 2026-12-05); its value is checked at every edge by SVA-002, SVA-003 and SVA-005",
+          "Block No. 1 passes cl_hs_en and cl_term_en to the AFE pins without a further register (§4.3, Table 5-5), and Block No. 7 gates the PPI flags combinationally (§4.9): glitch-freedom at the AFE pins and at the PPI is outside this unit and no chapter 8 item checks it, so it is not verified by the flow; it is to be checked with afe_adapter and ppi_out; HAS v0.23 added no IP-level item for it (erratum 8 was made without the optional structural or glitch item)",
+          "o_sts_state: the HAS demands no register (§5.4 l.1127-1130; Block No. 8 reads it without a synchronizer, §4.10 l.923); its driver is not inspected (user decision D8, 2026-12-05); its value is checked at every edge by SVA-002, SVA-003 and SVA-005",
           "zero-delay simulation cannot tell a register from a decode of registers: the structure of the seven outputs rests on the per-port inspection (outputs_registered on the ports of registered_ports)"
         ],
         "pass": true,
         "contract_disposition": "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement; outputs_registered on the ports that inspection.registered_ports names for it (user decision D8)"
       }
+    },
+    {
+      "req_id": "REQ-551",
+      "text": "Only an HS request that leaves CL_HS_RQST on LP-10 shall be an aborted HS request; it shall be a status event of Block No. 8 and no PPI error.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 505; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.4 l.505-506, Table 4-4 l.488"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005",
+        "SVA-003",
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-009",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-009": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
+    },
+    {
+      "req_id": "REQ-552",
+      "text": "An HS request that ends on LP-11, and an aborted ULPS entry (CL_ULPS_RQST left on LP-01), shall not be counted as status events.",
+      "category": "functional",
+      "feature_id": "HAS-4.4",
+      "spec_traced": true,
+      "standard_traced": true,
+      "oracle_reviewed": true,
+      "source_refs": [
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 507; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.4 l.506-507, Table 4-4 l.493"
+      ],
+      "sva_traced": true,
+      "sva_assertions": [
+        "SVA-005",
+        "SVA-008"
+      ],
+      "sva_files": [
+        "src/sva/cl_ctrl_sva.sv"
+      ],
+      "tc_traced": true,
+      "tc_ids": [
+        "TC-007",
+        "TC-009",
+        "TC-013"
+      ],
+      "sim_pass": true,
+      "sim_tc_results": {
+        "TC-007": "pass",
+        "TC-009": "pass",
+        "TC-013": "pass"
+      },
+      "sva_violation_count": 0,
+      "mutation_score": "N/A",
+      "signed_off": true,
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
+      "sign_off_at": "2026-12-07",
+      "eligible_for_signoff": true
     },
     {
       "req_id": "REQ-099",
@@ -1068,8 +1240,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 502; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, §4.7, Figure 5-8"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 508; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.7, Figure 5-8"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1093,7 +1265,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -1113,8 +1285,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 503; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Table 3-2, Table 6-2, Appendix B (Table B-1), Figure 4-4"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 509; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Table 3-2, Table 6-2, Appendix B (Table B-1), Figure 4-4"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1138,7 +1310,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -1158,8 +1330,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 505; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, §5.1 clock lane, Figure 5-7"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 511; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §5.1 clock lane, Figure 5-7"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1184,7 +1356,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -1204,8 +1376,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 508; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, Table 4-2, §4.3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 514; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, Table 4-2, §4.3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1230,7 +1402,7 @@
       "sva_violation_count": 0,
       "mutation_score": 1.0,
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "mutation_detail": {
@@ -1250,8 +1422,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 513; spec of the unit, part 2",
-        "digital/doc/spec.md DRAFT v0.22, §4.3, Appendix B TCLK-MISS"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 4.4 Clock Lane Control (Block No. 2), line 519; spec of the unit, part 2",
+        "digital/doc/spec.md DRAFT v0.23, §4.3, Appendix B TCLK-MISS"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1273,7 +1445,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true
     },
@@ -1286,7 +1458,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1111; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1120; spec of the unit, part 3"
       ],
       "sva_traced": false,
       "sva_assertions": [],
@@ -1326,7 +1498,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1367,7 +1539,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1122; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1131; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1391,7 +1563,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true
     },
@@ -1404,7 +1576,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1124; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1133; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1450,7 +1622,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true
     },
@@ -1463,8 +1635,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1125; spec of the unit, part 3",
-        "digital/doc/spec.md DRAFT v0.22, §4.1, §4.10, §5.4 l.1125"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1134; spec of the unit, part 3",
+        "digital/doc/spec.md DRAFT v0.23, §4.1, §4.10, §5.4 l.1134"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1494,7 +1666,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1527,7 +1699,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1159; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1168; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1571,7 +1743,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1602,8 +1774,8 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1160; spec of the unit, part 3",
-        "digital/doc/spec.md DRAFT v0.22, Table 4-3, §4.2"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1169; spec of the unit, part 3",
+        "digital/doc/spec.md DRAFT v0.23, Table 4-3, §4.2"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1625,7 +1797,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1654,14 +1826,14 @@
     },
     {
       "req_id": "REQ-471",
-      "text": "Block No. 2 shall take the input en, 1 bit, in core_clk, from No.6 cl_en: cl_enable synchronized into core_clk: Low holds the FSM in CL_INIT (§4.2, §4.7).",
+      "text": "Block No. 2 shall take the input en, 1 bit, in core_clk, from No.6 cl_en: cl_enable synchronized into core_clk: Low holds the FSM in CL_INIT from the next core_clk edge, before every exit of Table 4-4. A hold, not a reset: core_rst_n is the only reset of the block, and sts_abort_tgl keeps its value (§4.2, §4.7).",
       "category": "interface",
       "feature_id": "HAS-5.4",
       "spec_traced": true,
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1161; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1170; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1685,7 +1857,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1711,7 +1883,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1162; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1171; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1733,7 +1905,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1759,7 +1931,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1163; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1172; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1781,7 +1953,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1807,7 +1979,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1164; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1173; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1830,7 +2002,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1856,7 +2028,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1165; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1174; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1883,7 +2055,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1909,7 +2081,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1166; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1175; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -1954,7 +2126,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -1973,14 +2145,14 @@
     },
     {
       "req_id": "REQ-477",
-      "text": "Block No. 2 shall drive the output sts_abort_tgl, 1 bit, in core_clk, to No.8 sts_cl_abort_tgl: Status toggle of the aborted clock-lane requests (Table 4-4, §4.10).",
+      "text": "Block No. 2 shall drive the output sts_abort_tgl, 1 bit, in core_clk, to No.8 sts_cl_abort_tgl: Status toggle of the aborted HS requests of the clock lane, CL_HS_RQST left on LP-10 (Table 4-4, §4.10).",
       "category": "interface",
       "feature_id": "HAS-5.4",
       "spec_traced": true,
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1167; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1176; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -2005,7 +2177,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -2031,7 +2203,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1168; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1177; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -2055,7 +2227,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -2081,7 +2253,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1169; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1178; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -2104,7 +2276,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {
@@ -2130,7 +2302,7 @@
       "standard_traced": true,
       "oracle_reviewed": true,
       "source_refs": [
-        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1170; spec of the unit, part 3"
+        "spec/ftel_dphy_rx_cl_ctrl_spec.md, HAS 5.4 Ports of the blocks of the receiver core, line 1179; spec of the unit, part 3"
       ],
       "sva_traced": true,
       "sva_assertions": [
@@ -2153,7 +2325,7 @@
       "sva_violation_count": 0,
       "mutation_score": "N/A",
       "signed_off": true,
-      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 của cl_ctrl\" (work/gate5_signoff.json)",
+      "sign_off_note": "Signed by the HW owner: \"tôi ký Gate 5 này\" (work/gate5_signoff.json)",
       "sign_off_at": "2026-12-07",
       "eligible_for_signoff": true,
       "implementation_audit": {

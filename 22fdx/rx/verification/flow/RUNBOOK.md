@@ -178,13 +178,20 @@ $PY verification/flow/probe/csr_probe.py   # measure the generated file on VCS a
   when only the revision, the sha256 and the line numbers of the citations differ (the body sha256 of the unit
   spec equal), refresh: `make_root.py <unit> --update`, then the import again with `--check`. For cfg_status the
   user kept Gate 5 of 2026-12-01 (2026-12-07); ask again for another unit.
+- When a refresh adds requirements to a unit whose Gate 5 is signed, ask the HW owner to sign again before the
+  import: `build_report.py` reads no list from `work/gate5_signoff.json` and marks every eligible requirement as
+  signed, the new ones too (cl_ctrl on HAS v0.23 showed 44 signed on a signature given on 40). Record the new words
+  with the list of the requirements (`requirements`) and keep the old signature as `previous`.
+- A new requirement mapped onto existing tests is not shown reached by the mapping: measure it on the ports with a
+  probe in `work/explore/` before Gate 5. REQ-550 of cl_ctrl (HAS v0.23) was sampled in 1 of the 10 states it
+  names; the contract and bench authors then added a directed part to TC-003.
 - Coverage is a baseline only. Bits held constant by the specification are exclusions with a reason, never removed
   from the count. Holes come from the report of the current run.
 - A root of a unit at the stage "sources" needs `src/sva/filelist_sva.f` and `src/tb/filelist_tb.f` (`+incdir+src/tb`
   first) in its sources; a `verif.mk` of the unit that starts with the include of `verif.mk` is kept as it is.
 - The scratch of the verification side stays in `work/explore/` of the root, never where the RTL agent reads it.
-  Scratch that the evidence cites is a script and its log there, which the import copies; the rest goes into a
-  subfolder, which it does not copy.
+  Scratch that the evidence cites is a script and its log there, which the import copies (`*.sh` and `*.log`
+  only: a script that needs another file writes it itself); the rest goes into a subfolder, which it does not copy.
 - The records of the root hold its paths and the names of the rule files: they enter this repository through the
   import only, never by hand.
 - `open(p, "w").write(open(p).read() ...)` empties the file before reading it: read first, then write.

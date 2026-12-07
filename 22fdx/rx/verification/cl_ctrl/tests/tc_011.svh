@@ -1,6 +1,6 @@
 // TC-011 REQ-047, REQ-061, REQ-084, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091,
-// REQ-092, REQ-093, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-442, REQ-444, REQ-445, REQ-469,
-// REQ-473, REQ-475, REQ-476
+// REQ-092, REQ-093, REQ-094, REQ-095, REQ-549, REQ-096, REQ-097, REQ-098, REQ-442, REQ-444, REQ-445,
+// REQ-469, REQ-473, REQ-475, REQ-476
 // Every input combination in every state. With en High, for each state of codes 0 to 10 and each
 // combination of lp_state (4), clk_active (2) and init_done (2), the bench drives the state by its
 // regular sequence, applies the combination at one edge, and again for 3 edges; the reference model

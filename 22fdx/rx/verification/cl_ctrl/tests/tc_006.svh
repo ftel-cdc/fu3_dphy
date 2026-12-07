@@ -1,5 +1,5 @@
-// TC-006 REQ-047, REQ-084, REQ-090, REQ-091, REQ-097, REQ-098, REQ-102, REQ-103, REQ-442, REQ-445,
-// REQ-469, REQ-474, REQ-476, REQ-478, REQ-479
+// TC-006 REQ-047, REQ-084, REQ-090, REQ-091, REQ-549, REQ-097, REQ-098, REQ-102, REQ-103, REQ-442,
+// REQ-445, REQ-469, REQ-474, REQ-476, REQ-478, REQ-479
 // Clock loss in CL_HS_CLK and CL_HS_END. CL_HS_CLK reached as in TC-004, clk_active Low after 1, 2, 3
 // and 4 to 5000 cycles (random): at the next edge CL_HS_END, rxclkactivehs, byteclk_en and hs_en 0,
 // term_en 1 (HAS 4.3: one core_clk cycle). In CL_HS_CLK lp_state LP-00, LP-01 and LP-10 for 3 to 100

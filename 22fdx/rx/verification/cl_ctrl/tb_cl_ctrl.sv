@@ -1,9 +1,10 @@
 // Bench of the unit cl_ctrl (Clock Lane Control, Block No. 2): plain SystemVerilog, no UVM. Every
 // stimulus and expected value comes from the verification contract (schemas/verification_contract.json,
-// approved at Gate 3a on 2026-12-05), the test plan (schemas/selected_testplan.json), the run-time
-// values of schemas/final_config.json and the unit specification (spec/ftel_dphy_rx_cl_ctrl_spec.md),
-// never from RTL. u_dut is cl_ctrl_dut: the contract shell (syntax only) or the adapter with the RTL
-// (Phase 5). u_sva is the checker cl_ctrl_sva on the same signals.
+// approved at Gate 3a on 2026-12-05, revision 0.3 with REQ-550 approved on 2026-12-07), the test plan
+// (schemas/selected_testplan.json), the run-time values of schemas/final_config.json and the unit
+// specification (spec/ftel_dphy_rx_cl_ctrl_spec.md), never from RTL. u_dut is cl_ctrl_dut: the contract
+// shell (syntax only) or the adapter with the RTL (Phase 5). u_sva is the checker cl_ctrl_sva on the
+// same signals.
 //
 // Reference model (in this file, cycle accurate, written apart from the model of the checker), from
 // reference_model of the contract. Edge k is the rising edge of core_clk whose index is k; a value "at
@@ -98,7 +99,7 @@ module tb_cl_ctrl;
   endfunction
 
   // ------------------------------------------------------------------ coverage of the contract
-  localparam int NCP = 83;
+  localparam int NCP = 84;
   string cp_name [NCP];
   int    cp_nsub [NCP];
   bit    cp_sub  [NCP][64];
@@ -280,6 +281,9 @@ module tb_cl_ctrl;
     cp_nsub[81] = 2;
     cp_name[82] = "cfg_clk_settle_cyc at 33, 1, 255 and 0";
     cp_nsub[82] = 4;
+    // added with revision 0.3 of the contract (REQ-550), one bin per code 1 to 10
+    cp_name[83] = "en sampled Low at the same edge as LP-11 in each of the 10 states other than CL_INIT";
+    cp_nsub[83] = 10;
   end
 
   function automatic int cfg_idx(input int v);   // the four run-time values of final_config.json
@@ -521,6 +525,8 @@ module tb_cl_ctrl;
     end
     cov(77, 4 * c + s_lp);
     if (c == CL_STOP && s_en) cov(70, s_lp);
+    // REQ-550: en sampled Low with LP-11 at an edge with code 1 to 10
+    if (c != CL_INIT && !s_en && s_lp == LP11) cov(83, c - 1);
     // CL_INIT
     if (c == CL_INIT && s_en && !s_id) cov(13, s_lp);
     if (c == CL_INIT && s_en && !s_id && s_lp == LP11) run_init11++;

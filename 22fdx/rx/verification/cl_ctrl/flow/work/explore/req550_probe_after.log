@@ -1,0 +1,54 @@
+RTL of the root: sha256 250f6e2eb3af75f1
+compile exit 0, Error lines 0
+tc_001 seed 1 RESULT: ALL PASS (tc_001)
+tc_002 seed 1 RESULT: ALL PASS (tc_002)
+tc_003 seed 1 RESULT: ALL PASS (tc_003)
+tc_004 seed 1 RESULT: ALL PASS (tc_004)
+tc_005 seed 1 RESULT: ALL PASS (tc_005)
+tc_006 seed 1 RESULT: ALL PASS (tc_006)
+tc_007 seed 1 RESULT: ALL PASS (tc_007)
+tc_008 seed 1 RESULT: ALL PASS (tc_008)
+tc_009 seed 1 RESULT: ALL PASS (tc_009)
+tc_010 seed 1 RESULT: ALL PASS (tc_010)
+tc_011 seed 1 RESULT: ALL PASS (tc_011)
+tc_012 seed 1 RESULT: ALL PASS (tc_012)
+tc_013 seed 1 RESULT: ALL PASS (tc_013)
+tc_001 seed 2 RESULT: ALL PASS (tc_001)
+tc_002 seed 2 RESULT: ALL PASS (tc_002)
+tc_003 seed 2 RESULT: ALL PASS (tc_003)
+tc_004 seed 2 RESULT: ALL PASS (tc_004)
+tc_005 seed 2 RESULT: ALL PASS (tc_005)
+tc_006 seed 2 RESULT: ALL PASS (tc_006)
+tc_007 seed 2 RESULT: ALL PASS (tc_007)
+tc_008 seed 2 RESULT: ALL PASS (tc_008)
+tc_009 seed 2 RESULT: ALL PASS (tc_009)
+tc_010 seed 2 RESULT: ALL PASS (tc_010)
+tc_011 seed 2 RESULT: ALL PASS (tc_011)
+tc_012 seed 2 RESULT: ALL PASS (tc_012)
+tc_013 seed 2 RESULT: ALL PASS (tc_013)
+tc_001 seed 3 RESULT: ALL PASS (tc_001)
+tc_002 seed 3 RESULT: ALL PASS (tc_002)
+tc_003 seed 3 RESULT: ALL PASS (tc_003)
+tc_004 seed 3 RESULT: ALL PASS (tc_004)
+tc_005 seed 3 RESULT: ALL PASS (tc_005)
+tc_006 seed 3 RESULT: ALL PASS (tc_006)
+tc_007 seed 3 RESULT: ALL PASS (tc_007)
+tc_008 seed 3 RESULT: ALL PASS (tc_008)
+tc_009 seed 3 RESULT: ALL PASS (tc_009)
+tc_010 seed 3 RESULT: ALL PASS (tc_010)
+tc_011 seed 3 RESULT: ALL PASS (tc_011)
+tc_012 seed 3 RESULT: ALL PASS (tc_012)
+tc_013 seed 3 RESULT: ALL PASS (tc_013)
+
+edges with en Low and LP-11, per state (sum of 13 tests x 3 seeds); tests that reach the state
+ 0 CL_INIT           1948  tc_001_s1 tc_001_s2 tc_001_s3 tc_002_s1 tc_002_s2 tc_002_s3 tc_003_s1 tc_003_s2 tc_003_s3 tc_004_s1 tc_004_s2 tc_004_s3 tc_005_s1 tc_005_s2 tc_005_s3 tc_006_s1 tc_006_s2 tc_006_s3 tc_007_s1 tc_007_s2 tc_007_s3 tc_008_s1 tc_008_s2 tc_008_s3 tc_009_s1 tc_009_s2 tc_009_s3 tc_010_s1 tc_010_s2 tc_010_s3 tc_011_s1 tc_011_s2 tc_011_s3 tc_012_s1 tc_012_s2 tc_012_s3 tc_013_s1 tc_013_s2 tc_013_s3 
+ 1 CL_STOP            391  tc_001_s1 tc_001_s2 tc_001_s3 tc_002_s1 tc_002_s2 tc_002_s3 tc_003_s1 tc_003_s2 tc_003_s3 tc_005_s1 tc_005_s2 tc_005_s3 tc_010_s1 tc_010_s2 tc_010_s3 tc_011_s1 tc_011_s2 tc_011_s3 tc_012_s1 tc_012_s2 tc_012_s3 tc_013_s1 tc_013_s2 tc_013_s3 
+ 2 CL_HS_RQST           6  tc_003_s1 tc_003_s2 tc_003_s3 
+ 3 CL_HS_PRPR           6  tc_003_s1 tc_003_s2 tc_003_s3 
+ 4 CL_HS_TERM           6  tc_003_s1 tc_003_s2 tc_003_s3 
+ 5 CL_HS_CLK            6  tc_003_s1 tc_003_s2 tc_003_s3 
+ 6 CL_HS_END            6  tc_003_s1 tc_003_s2 tc_003_s3 
+ 7 CL_ULPS_RQST         6  tc_003_s1 tc_003_s2 tc_003_s3 
+ 8 CL_ULPS              6  tc_003_s1 tc_003_s2 tc_003_s3 
+ 9 CL_ULPS_EXIT         6  tc_003_s1 tc_003_s2 tc_003_s3 
+10 CL_WAIT              6  tc_003_s1 tc_003_s2 tc_003_s3 

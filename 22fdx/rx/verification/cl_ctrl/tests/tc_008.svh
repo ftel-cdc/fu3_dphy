@@ -1,5 +1,5 @@
-// TC-008 REQ-047, REQ-084, REQ-086, REQ-092, REQ-093, REQ-094, REQ-097, REQ-098, REQ-442, REQ-444,
-// REQ-445, REQ-469, REQ-475, REQ-476
+// TC-008 REQ-047, REQ-084, REQ-086, REQ-092, REQ-093, REQ-094, REQ-549, REQ-097, REQ-098, REQ-442,
+// REQ-444, REQ-445, REQ-469, REQ-475, REQ-476
 // Clock-lane ULPS entry and exit. LP-11, LP-10 (CL_ULPS_RQST) for 3 to 20 cycles, LP-00: CL_ULPS with
 // ulpsclknot 0 and ulpsactivenot 0, held 10 to 20000 cycles (20000 and more than 1000 once each) while
 // lp_state also shows LP-01 for 3 to 50 cycles and clk_active toggles (no exit, user decision D9);

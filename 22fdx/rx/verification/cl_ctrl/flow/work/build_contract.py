@@ -15,8 +15,15 @@ readings, the hardware owner decided at Gate 3a on 2026-12-05 (the consensus of 
 D1 to D10 is a user_decision of golden_sources and an item of "decisions" with its options, votes and explanation,
 and every row that rests on it cites it; no row stays needs_clarification. Validated against the schema of the flow;
 two builds in one run must give the same bytes, and nothing is written before every check passes.
+
+Revision 0.3 (2026-12-07) is the delta of decision D10: HAS DRAFT v0.23 carries the errata 1 to 8 (LANDED gives where
+each one landed, checked here against the HAS text and its figures), Phase 1 was rebuilt from it (44 requirements),
+and the four new requirements REQ-549 to REQ-552 are mapped to the tests and properties that already check them. The
+decisions keep their record of 2026-12-05, and their "l.NNN" citations stay lines of HAS DRAFT v0.22 (commit
+af6b563), as decision_line_citations of the contract states; the rows cite lines of v0.23.
 """
 import hashlib
+import html
 import json
 import os
 import re
@@ -27,10 +34,19 @@ ROOT = os.environ["FTEL_RTL_ROOT"]
 IP = os.environ["DPHY_RX_PATH"]
 SCH = os.path.join(ROOT, ".claude", "skills", "rtl-flow-maintainer", "schemas", "verification_contract_schema.json")
 HAS_DOC = "digital/doc/spec.md"
-GATE = ("approved", "2026-12-05")  # Gate 3a: approved 2026-12-05, the consensus of the round-2 review taken by the hardware owner
-REVISION = "0.2"
-DATE = "2026-12-05"
+GATE = ("approved", "2026-12-07")  # Gate 3a of the second delta of 2026-12-07 (REQ-550 stimulus in TC-003 and coverage point): approved by the hardware owner
+GATE_HISTORY = ("Gate 3a approved 2026-12-05 for contract revision 0.2: the decisions D1 to D10 are the consensus of "
+                "the round-2 review, taken by the hardware owner; every row reviewed, the encoding checked by the four "
+                "critics (0 mismatches left). ")
+REVISION = "0.3"
+DATE = "2026-12-05"          # the date of the decisions of Gate 3a (unchanged by the delta)
+DELTA_DATE = "2026-12-07"    # HAS v0.23, the Phase 1 rebuild (Gate 1 delta approved) and this revision
 TAKEN = "taken by the hardware owner as the consensus of the round-2 Gate 3a review"
+HAS_REV = "DRAFT v0.23"
+DEC_LINES = ("every 'l.NNN' in decisions, in the clauses of the user_decision entries of golden_sources and in the "
+             "texts of the errata is a line of HAS DRAFT v0.22 (commit af6b563), the baseline of Gate 3a on 2026-12-05; "
+             "the decisions are kept as recorded then. The rows and the HAS entry of golden_sources cite lines of HAS "
+             "DRAFT v0.23, and each erratum names the lines of v0.23 where it was made (errata_made_in)")
 
 ALL4 = [33, 1, 255, 0]
 OUT_FILES = ("schemas/verification_contract.json", "schemas/selected_testplan.json", "work/unit_draft.json")
@@ -40,6 +56,23 @@ RD20_ALLOWED = {"lint_clean", "no_other_process", "module_files", "port_names", 
                 "ports_match_spec", "clock_edges", "one_clock_domain", "no_reset_sync", "outputs_registered"}
 RD20_NEVER = {"reset_all", "block_names", "internal_names", "localparam_names", "rule_check", "no_parameter",
               "clock_reset_ports", "instances", "top_structural"}
+
+# ---- second delta of 2026-12-07 (hardware owner): REQ-550 in each of the 10 states other than CL_INIT ----
+TC003_EN_LP11 = (
+    "Directed (REQ-550): in each of the 10 states other than CL_INIT, en falls and lp_state changes to LP-11 at the "
+    "same falling edge, so that the next rising edge k samples en Low and LP-11 together with that state; en is then "
+    "held Low for 1 cycle and for 10 cycles with LP-11 held throughout. Each state is reached from CL_STOP along "
+    "reference_model.next_state, each line state held at least 3 cycles unless named: CL_STOP (LP-11 held); "
+    "CL_HS_RQST (LP-01); CL_HS_PRPR (LP-01, then LP-00 sampled at one edge only, so that edge k is the one edge that "
+    "samples CL_HS_PRPR, as in TC-010); CL_HS_TERM (LP-01, LP-00, clk_active Low, so that code 4 holds whatever "
+    "cfg_clk_settle_cyc is); CL_HS_CLK (as in TC-004, clk_active High at edge k); CL_HS_END (from CL_HS_CLK, "
+    "clk_active Low, LP-00); CL_ULPS_RQST (LP-10); CL_ULPS (LP-10, LP-00); CL_ULPS_EXIT (LP-10, LP-00, LP-10); "
+    "CL_WAIT (LP-10, LP-01: the aborted ULPS entry, so that no change of sts_abort_tgl is owed). Expected from "
+    "reference_model (priority: en sampled Low above LP-11): code 0 (CL_INIT) and the inactive values at edge "
+    "k + 1, never code 1; CL_INIT and the inactive values at every later edge while en is sampled Low; sts_abort_tgl "
+    "unchanged; then CL_INIT until the edge after the first edge where en and init_done are both sampled High "
+    "(SVA-005, SVA-007)")
+COV_550 = "COVBIN en sampled Low at the same edge as LP-11 in each of the 10 states other than CL_INIT"
 
 # ---- tests: id -> (file stem, title, stimulus and what is checked, run-time values of cfg_clk_settle_cyc) ----
 TESTS = {
@@ -87,7 +120,7 @@ TESTS = {
                "cfg_clk_settle_cyc changes to the next of 33, 1, 255, 0 and an HS entry follows the next CL_STOP: "
                "its CL_HS_TERM has the length of the new value (REQ-057). en sampled Low in CL_HS_TERM at n(k) = "
                "1, M / 2 and M - 1 (those that exist for M = max(cfg_clk_settle_cyc, 1)), then a new HS entry: the "
-               "count starts again from its own f (REQ-100)", ALL4),
+               "count starts again from its own f (REQ-100). " + TC003_EN_LP11, ALL4),
     "TC-004": ("tc_004", "regular HS clock entry and exit",
                "50 clock-lane HS cycles: LP-11 (CL_STOP), LP-01 for 3 to 20 cycles (CL_HS_RQST), LP-00 (CL_HS_PRPR "
                "for one cycle, then CL_HS_TERM); clk_active first High 55 to 120 edges after the first edge that "
@@ -245,7 +278,8 @@ PROPS = {
                "user decision D4 is total)",
 }
 
-# ---- HAS v0.23 errata the decisions cite (the HAS itself is not edited here) ----
+# ---- HAS v0.23 errata the decisions cite, in the wording planned at Gate 3a (lines of v0.22; the HAS is not
+# edited here). LANDED: where HAS v0.23 made each one (lines of v0.23) and the phrases build() finds there ----
 ERRATA = {
     1: "Figure 4-4: the settle counter (count from the entry, compare and saturation as in Table 3-2), the en input "
        "and the en and reset arc to CL_INIT, the byte-clock enable, and the abort note (the aborted ULPS entry sets "
@@ -267,6 +301,63 @@ ERRATA = {
        "LP-11 has lasted TINIT, l.825), and a structural or glitch item for the AFE enables and the PPI flags if the "
        "owner wants one",
 }
+SPEC_MD, FIG_FSM, FIG_SYNC = "doc/spec.md", "doc/figures/ftel_dphy_rx_cl_fsm.drawio", \
+    "doc/figures/ftel_dphy_rx_sync_cells.drawio"
+FIG_INIT = "doc/figures/ftel_dphy_rx_wave_init.json5"
+LANDED = {
+    1: ("Figure 4-4 (§4.4, l.517): the settle counter ('count + 1 >= clk_settle_cyc', the count stops at settle "
+        "done), the arc 'en Low (No.6) or core_rst_n' from every state to CL_INIT, the byte-clock enable in CL_HS_CLK, "
+        "and the note that only the aborted HS request is a status event and the aborted ULPS entry is not",
+        {FIG_FSM: ["count + 1 >= clk_settle_cyc", "the count stops at settle done",
+                   "en Low (No.6) or core_rst_n sends every state to CL_INIT", "byte-clock enable = 1",
+                   "Only the aborted HS request (LP-10 in CL_HS_RQST) is a status event"]}),
+    2: ("§4.4 (l.499-501): 'Each exit takes effect at the next core_clk edge after its condition is sampled', LP-11 "
+        "takes precedence over every other exit except in CL_INIT, and 'The hold of a disabled lane in CL_INIT takes "
+        "precedence over LP-11'",
+        {SPEC_MD: ["Each exit takes effect at the next `core_clk` edge after its condition is sampled.",
+                   "LP-11 takes precedence over every other exit",
+                   "The hold of a disabled lane in CL_INIT takes precedence over LP-11"]}),
+    3: ("Table 4-3 (§4.2, l.350, row cl_enable) and Table 5-6 (§5.4, l.1170, row en): the FSM is held in CL_INIT from "
+        "the next core_clk edge, a hold and not a reset; core_rst_n is the only reset of the block and the status "
+        "toggle keeps its value",
+        {SPEC_MD: ["the clock lane from the next `core_clk` edge, a hold and not a reset, so its status toggle keeps "
+                   "its value",
+                   "Low holds the FSM in CL_INIT from the next `core_clk` edge, before every exit of Table 4-4. A hold, "
+                   "not a reset: `core_rst_n` is the only reset of the block"]}),
+    4: ("§5.1 (l.1010-1012, Initialization) and Figure 5-8: init_done rises at the same core_clk edge as the Stop "
+        "state of the lanes or later",
+        {SPEC_MD: ["it rises at the same `core_clk` edge as the Stop state of the lanes or later"],
+         FIG_INIT: ["init_done rises with the Stop state or later"]}),
+    5: ("§4.7 (l.828-832), Table 5-9 (§5.4, l.1235-1236, rows cl_init_done and dl_init_done) and the new item K9 of "
+        "Table 9-1 (l.1718): Block No. 6 lowers cl_init_done (dl_init_done) by the first core_clk edge where the "
+        "synchronized enable is sampled High after a disable (and after force_rise)",
+        {SPEC_MD: ["is Low again by the first `core_clk` edge where the synchronized enable is sampled High",
+                   "Low again by the first edge where `cl_en` is High after a disable", "| K9 |"]}),
+    6: ("§4.10 (l.896), Table 5-4 (§5.3, l.1111), Table 5-6 (l.1176), Table 6-1 (l.1298) and Table 6-2 (l.1320, "
+        "l.1327): the aborted HS requests of the clock lane, CL_HS_RQST left on LP-10; §4.4 (l.505-507): only that "
+        "request is aborted, and an HS request that ends on LP-11 and an aborted ULPS entry are not counted; Table "
+        "4-4 (l.488, l.493): 'status event' on the CL_HS_RQST row and 'no status event' on the CL_ULPS_RQST row",
+        {SPEC_MD: ["aborted HS requests of the clock lane (CL_HS_RQST left on LP-10, §4.4)",
+                   "only an HS request that leaves CL_HS_RQST on LP-10 is aborted",
+                   "An HS request that ends on LP-11, and an aborted ULPS entry (CL_ULPS_RQST left on LP-01), are not "
+                   "counted", "no status event"]}),
+    7: ("§4.4 (l.503-504): 'The outputs of Table 4-4 are registers, so the AFE controls are glitch-free'; Figure 4-1 "
+        "(§4.1, l.341): its labels no longer name the lane FSM states",
+        {SPEC_MD: ["The outputs of Table 4-4 are registers, so the AFE controls are glitch-free."]}),
+    8: ("chapter 8 (l.1691-1693): the item 'Re-initialization at the PPI' (after cl_enable rises again, also after a "
+        "disable of a few core_clk cycles, cl_stopstate stays 0 until the clock lane has seen LP-11 for TINIT); the "
+        "optional structural or glitch item for the AFE enables and the PPI flags was not added",
+        {SPEC_MD: ["Re-initialization at the PPI: after `cl_enable` rises again, also after a disable of a few "
+                   "`core_clk` cycles, `cl_stopstate` stays 0 until the clock lane has seen LP-11 for TINIT"]}),
+}
+LANDED_ABSENT = {7: {FIG_SYNC: ["fsm"]}}   # Figure 4-1: the FSM states are gone from its labels (case ignored)
+# E10: the rows Phase 1 now flags as decided at Gate 3a, and the rows HAS v0.23 now states (a phrase of each)
+E10_ROWS = ["REQ-446", "REQ-086", "REQ-088", "REQ-090", "REQ-091", "REQ-093", "REQ-094"]
+E10_STATED = {"REQ-092": "no status event", "REQ-477": "CL_HS_RQST left on LP-10", "REQ-098": "shall be registers"}
+
+
+def made(e):
+    return f"erratum {e}, made in HAS {HAS_REV}: {LANDED[e][0]} (asked at Gate 3a: {ERRATA[e]})"
 
 
 def opt(rule, pro, con, impact):
@@ -871,6 +962,12 @@ DECISIONS = {
                        "is then regenerated and diffed, its records refreshed and its full regression rerun, and "
                        "Gate 3a is reopened if a recorded oracle changes.",
         "has_v0_23": [1, 2, 3, 4, 5, 6, 7, 8],
+        "carried_out": "2026-12-07, after the Gate 5 sign-off of cl_ctrl of the same day: HAS DRAFT v0.23 carries the "
+                       "errata 1 to 8 (errata_made_in); the unit specification was regenerated from it and Phase 1 "
+                       "rebuilt (44 requirements with the new REQ-549 to REQ-552, Gate 1 delta approved 2026-12-07, "
+                       "Gate 2 kept); this record is refreshed to it as contract revision 0.3 with no change of a "
+                       "recorded oracle, and Gate 3a asks the hardware owner to approve the delta; the rerun of "
+                       "L1-cl_ctrl-full follows",
     },
 }
 CHOSEN = {"D1": "A", "D2": "A", "D3": "A", "D4": "NEW-2", "D5": "A", "D6": "A", "D7": "NEW-1", "D8": "NEW-2",
@@ -897,10 +994,13 @@ COMMON_PRE = [
     "TC-002 drives init_done directly in the cases of user decision D4",
     "cfg_clk_settle_cyc changes only while en is Low (quasi-static, Table 4-2, REQ-057)",
     "in the regular sequences each value of lp_state is held at least 3 cycles, as the glitch filter of Block No. 1 "
-    "gives (PARA_LP_FILTER_CYC + 1 = 3, §4.3); the stress parts of TC-007, TC-009, TC-010, TC-011 and TC-013 change "
-    "it at any edge, since the block follows Table 4-4 at every edge",
+    "gives (PARA_LP_FILTER_CYC + 1 = 3, §4.3); the stress parts of TC-007, TC-009, TC-010, TC-011 and TC-013, and "
+    "the CL_HS_PRPR case of the REQ-550 part of TC-003, change it at any edge, since the block follows Table 4-4 at "
+    "every edge",
 ]
 ASSUMED = "the HAS marks this rule as a proposal (warning sign); it is verified as written"
+ASSUMED_P1 = ("Phase 1 records this rule as assumed: the warning sign stands in its bullet of §4.4, on a neighbouring "
+              "sentence; it is verified as written")
 INSPECT = "inspection: verification/flow/inspect_rtl.py, the checks of unit.json for this requirement"
 INSPECT_PORTS = (INSPECT + "; outputs_registered on the ports that inspection.registered_ports names for it (user "
                  "decision D8)")
@@ -913,7 +1013,9 @@ TGL_EN = ("sts_abort_tgl is not part of the hold of en: a disabled lane clears o
           "No. 4, and Block No. 8 keeps counting the clock-lane toggle while cl_enable is Low (§4.10), so en Low "
           "neither causes nor cancels a change: a change owed to an abort arc sampled before en is sampled Low is "
           "still made in its window, and no other change is made")
-HAS = f"{HAS_DOC} DRAFT v0.22"
+HAS = f"{HAS_DOC} {HAS_REV}"
+D10_DONE = ("; carried out on 2026-12-07: HAS v0.23 carries the errata, and this record is refreshed to it "
+            "(decisions.D10.carried_out)")
 
 
 def row(tests, props, cov, obs, timing, pre=(), assume=(), disp=None, dec=(), rec=(), src=()):
@@ -945,10 +1047,10 @@ ROWS = {
                    assume=[ASSUMED, "at this block the rule is a guarantee of the FSM: an abort needs CL_STOP and "
                            "CL_HS_RQST again before the next one; Block No. 8, the destination, runs on core_clk "
                            "too (§4.10)",
-                           "§5.4 (Part 3 of the unit specification, l.1125: a status toggle is the source half of a "
+                           "§5.4 (Part 3 of the unit specification, l.1134: a status toggle is the source half of a "
                            "toggle synchronizer) brings in the toggle synchronizer of §4.1 by reference, so the rule "
                            "binds this block although §4.1 is informative in the unit specification"],
-                   dec=["D6", "D7"], src=[f"{HAS}, §5.4 l.1125", f"{HAS}, §4.1 toggle synchronizer"]),
+                   dec=["D6", "D7"], src=[f"{HAS}, §5.4 l.1134", f"{HAS}, §4.1 toggle synchronizer"]),
     "REQ-063": row(["TC-002", "TC-003", "TC-013"], ["SVA-007", "SVA-003", "SVA-010"],
                    ["COVBIN en Low in each of the 11 states", "COVBIN en Low for one cycle and for 10 to 100 cycles",
                     "COVBIN en Low with sts_abort_tgl at 1",
@@ -999,14 +1101,14 @@ ROWS = {
                     "COVBIN LP-01 and LP-10 sampled in CL_HS_PRPR"],
                    "term_en rises at the edge where sts_state becomes 3; code 3 lasts exactly one cycle, then 4, "
                    "whatever lp_state is except LP-11 (code 1, user decision D3)",
-                   "CL_HS_PRPR lasts one core_clk cycle: Appendix B (l.1762-1763: each FSM state adds 5 ns, a lane "
+                   "CL_HS_PRPR lasts one core_clk cycle: Appendix B (l.1777-1778: each FSM state adds 5 ns, a lane "
                    "enters its HS_PRPR state 25-30 ns and its HS_TERM state 30-35 ns after the start of LP-00) and "
                    "the design note of §4.3 (the termination enable is issued by the register of the state entered "
                    "on LP-00)",
                    assume=["'termination enable issued' read as the one cycle in which the register of CL_HS_PRPR "
                            "drives term_en (Appendix B)",
                            "LP-01 or LP-10 sampled in CL_HS_PRPR is no listed exit: CL_HS_TERM follows as for LP-00"],
-                   dec=["D3", "D9"], src=[f"{HAS}, Appendix B l.1762-1763, §4.3 design note"]),
+                   dec=["D3", "D9"], src=[f"{HAS}, Appendix B l.1777-1778, §4.3 design note"]),
     "REQ-089": row(["TC-004", "TC-005", "TC-010", "TC-011", "TC-013"], ["SVA-003", "SVA-006", "SVA-011"],
                    ["COVBIN CL_HS_TERM to CL_HS_CLK at each of the four run-time values",
                     "COVBIN lp_state LP-01 and LP-10 sampled in CL_HS_TERM",
@@ -1066,6 +1168,17 @@ ROWS = {
                     "entry"],
                    "code 10 with every output inactive; LP-10, LP-01 and LP-00 for any duration keep it; LP-11 gives "
                    "code 1", ONE_CYCLE, rec=["the only way out of CL_WAIT is LP-11 (or en Low, reset)"]),
+    # REQ-549 to REQ-552: sentences of HAS v0.23 (errata 2 and 6) that the decisions D1, D4, D5, D6 and D7 already
+    # verify; each row names the tests, properties and coverage points that check it, none new
+    "REQ-549": row(["TC-002", "TC-004", "TC-005", "TC-006", "TC-007", "TC-008", "TC-009", "TC-010", "TC-011",
+                    "TC-013"], ["SVA-005", "SVA-006", "SVA-011"],
+                   ["COVBIN every arc of reference_model.legal_arcs"],
+                   "for every exit of Table 4-4 (a line state, init_done in CL_INIT, clk_active in CL_HS_TERM after "
+                   "the settle count and in CL_HS_CLK), the code of the new state and its outputs are sampled at edge "
+                   "k + 1 when the condition is sampled at edge k: the one-edge model of SVA-005 at every edge, with "
+                   "the settle rule of SVA-006 in CL_HS_TERM and the clock indication of SVA-011",
+                   "one edge: the condition sampled at edge k, the new code at edge k + 1 (user decision D1)",
+                   dec=["D1", "D10"], src=[f"{HAS}, §4.4 l.499"]),
     "REQ-096": row(["TC-010", "TC-011", "TC-013"], ["SVA-004", "SVA-005"],
                    ["COVBIN LP-11 in each of the 10 states other than CL_INIT",
                     "COVBIN LP-11 at the edge that ends CL_HS_PRPR, at the settle end with the clock active, and "
@@ -1073,6 +1186,16 @@ ROWS = {
                    "LP-11 sampled in any state but CL_INIT gives code 1 and stopstate 1 at the next edge, before "
                    "every other exit of that edge (user decision D3)", ONE_CYCLE, assume=[ASSUMED],
                    dec=["D3", "D10"]),
+    "REQ-550": row(["TC-002", "TC-003", "TC-013"], ["SVA-005", "SVA-007"],
+                   ["COVBIN en Low in each of the 11 states",
+                    "COVBIN a one-cycle en Low from CL_STOP, CL_HS_CLK, CL_ULPS and CL_WAIT with init_done held "
+                    "High", COV_550],
+                   "en sampled Low at edge k (core_rst_n High) gives code 0 (CL_INIT) and the inactive values at "
+                   "edge k + 1 also when lp_state LP-11 is sampled at edge k, where LP-11 alone would give code 1 "
+                   "(reference_model.priority: en sampled Low above LP-11); while en stays Low, LP-11 never gives "
+                   "code 1",
+                   "from the edge after the first edge that samples en Low (user decision D5)",
+                   assume=[ASSUMED_P1], dec=["D4", "D5", "D10"], src=[f"{HAS}, §4.4 l.500-501, Table 5-6 l.1170"]),
     "REQ-097": row(FUNC, ["SVA-003", "SVA-001", "SVA-007"], ["COVBIN every state code with all seven outputs sampled"],
                    "each output has the value of reference_model.outputs_per_state for the code at sts_state: the "
                    "values of Table 4-4, term_en 1 in codes 3 to 6, hs_en 1 in codes 4 and 5, every other output at "
@@ -1087,7 +1210,23 @@ ROWS = {
                    "of Table 4-4 are driven by registers (inspection outputs_registered on those ports, user "
                    "decision D8)",
                    "outputs change in the time step of a rising edge of core_clk or of a fall of core_rst_n",
-                   disp=INSPECT_PORTS, dec=["D5", "D8", "D10"], src=[f"{HAS}, §4.4 l.499-501"]),
+                   disp=INSPECT_PORTS, dec=["D5", "D8", "D10"], src=[f"{HAS}, §4.4 l.503-504"]),
+    "REQ-551": row(["TC-007", "TC-009", "TC-013"], ["SVA-005", "SVA-003", "SVA-008"],
+                   ["COVBIN CL_HS_RQST to CL_WAIT", "COVBIN sts_abort_tgl from 0 to 1 and from 1 to 0"],
+                   "an abort arc (code 2 and LP-10 sampled at edge j, en and core_rst_n High) gives code 10 at j + 1 "
+                   "and exactly one change of sts_abort_tgl, at j + 1 or j + 2 (the status event, SVA-008 (a)); no "
+                   "other output changes, every output inactive in CL_HS_RQST and in CL_WAIT (no PPI error, SVA-003); "
+                   "no other exit changes the toggle (SVA-008 (b))",
+                   "the first or the second edge after the abort arc (user decision D7)",
+                   assume=[ASSUMED_P1], dec=["D6", "D7", "D10"], src=[f"{HAS}, §4.4 l.505-506, Table 4-4 l.488"]),
+    "REQ-552": row(["TC-007", "TC-009", "TC-013"], ["SVA-005", "SVA-008"],
+                   ["COVBIN CL_HS_RQST to CL_STOP", "COVBIN CL_ULPS_RQST to CL_WAIT",
+                    "COVBIN aborted ULPS entry with sts_abort_tgl at 0 and at 1"],
+                   "sts_abort_tgl does not change when CL_HS_RQST ends on LP-11 (code 1 at the next edge) nor when "
+                   "CL_ULPS_RQST is left on LP-01 (code 10 at the next edge, the aborted ULPS entry): SVA-008 (b), "
+                   "no change outside the window of an abort arc",
+                   "at no edge (SVA-008 (b))",
+                   assume=[ASSUMED], dec=["D6", "D7", "D10"], src=[f"{HAS}, §4.4 l.506-507, Table 4-4 l.493"]),
     "REQ-099": row(["TC-002", "TC-003", "TC-013"], ["SVA-005"],
                    ["COVBIN init_done rising after en with lp_state LP-11",
                     "COVBIN init_done High across the rise of en (stale rise)",
@@ -1131,7 +1270,7 @@ ROWS = {
                    "which clk_active is sampled Low", "one core_clk cycle (5 ns) of the 60 ns of TCLK-MISS (§4.3)",
                    assume=[ASSUMED, "clk_active sampled Low at a single edge in CL_HS_CLK gives CL_HS_END: the block "
                            "has no filter of its own (the activity window of 8 core_clk cycles is in Block No. 1, "
-                           "§4.3 l.409-417)"],
+                           "§4.3 l.410-418)"],
                    dec=["D9"], src=[f"{HAS}, §4.3, Appendix B TCLK-MISS"]),
     "REQ-442": row(FUNC, [], [], "the 16 ports of Part 3 with the prefixes i_ and o_ and the names of Table 5-6, in "
                    "one module file with no foreign instance; the bench connects each port by name", None,
@@ -1156,7 +1295,7 @@ ROWS = {
                    "the first or the second edge after the abort arc (user decision D7)",
                    assume=["reset value 0: §4.10, phy_core_rst clears every source toggle to 0", TGL_EN],
                    disp=INSPECT_PORTS, dec=["D6", "D7", "D8", "D10"],
-                   src=[f"{HAS}, §4.1, §4.10, §5.4 l.1125"]),
+                   src=[f"{HAS}, §4.1, §4.10, §5.4 l.1134"]),
     "REQ-469": row(FUNC, ["SVA-010"], [], "the input i_core_clk, 1 bit, the clock of every flip-flop of the block",
                    "rising edges", disp=INSPECT, dec=["D5"]),
     "REQ-470": row(["TC-001", "TC-013"], ["SVA-001"],
@@ -1346,6 +1485,41 @@ def build():
     if not all(c in cited for c in ("verification_contract.md l.7 ", "verification_contract.md l.10 ",
                                     "verification_contract.md l.27 ", "verification.md l.7 ")):
         fail("D10 must cite verification_contract.md l.7, l.10, l.27 and verification.md l.7")
+    # the delta of decision D10: each erratum is in HAS v0.23 where LANDED says (text and figures)
+    if sorted(LANDED) != sorted(ERRATA) or not DECISIONS["D10"].get("carried_out"):
+        fail("every erratum needs its place in HAS v0.23 (LANDED), and D10 its carried_out")
+    norm = {}
+    for e, (_, found) in sorted(LANDED.items()):
+        absent = LANDED_ABSENT.get(e, {})
+        for f in list(found) + list(absent):
+            if f not in norm:
+                norm[f] = " ".join(html.unescape(open(os.path.join(IP, f), encoding="utf-8").read()).split())
+        miss = [p for f, ps in found.items() for p in ps if " ".join(p.split()) not in norm[f]]
+        if miss:
+            fail(f"erratum {e} is not in HAS {HAS_REV}: {miss}")
+        if any(p.lower() in norm[f].lower() for f, ps in absent.items() for p in ps):
+            fail(f"erratum {e}: {sorted(absent)} still names {sorted(absent.values())}")
+    if f"**{HAS_REV}**" not in norm[SPEC_MD]:
+        fail(f"{HAS_DOC} is not {HAS_REV}")
+    # E10 closed: Phase 1 flags the rows of Gate 3a decisions, and HAS v0.23 states REQ-092, REQ-477 and REQ-098
+    decided = ss["metadata"].get("decided_at_gate_3a") or {}
+    if sorted(decided) != sorted(E10_ROWS) or any(
+            (re.match(r"decision (D\d+):", decided[r]) or [None, None])[1] not in ROWS[r]["dec"] for r in decided):
+        fail(f"E10: metadata.decided_at_gate_3a of Phase 1 names {sorted(decided)}, expected {sorted(E10_ROWS)}, "
+             f"each with a decision of its row")
+    req_text = {r["req_id"]: r["text"] for r in ss["requirements"]}
+    if any(p not in req_text.get(r, "") for r, p in E10_STATED.items()):
+        fail(f"E10: {sorted(E10_STATED)} must carry the wording of HAS {HAS_REV} (errata 6 and 7)")
+    # second delta of 2026-12-07: REQ-550 stimulated and covered in each of the 10 states other than CL_INIT, with
+    # the expected values of reference_model (en sampled Low above LP-11)
+    pri = REF["priority"]
+    if COV_550 not in ROWS["REQ-550"]["cov"] or "TC-003" not in ROWS["REQ-550"]["tests"] \
+            or not TESTS["TC-003"][2].endswith(TC003_EN_LP11) \
+            or any(f"{s} (" not in TC003_EN_LP11 for s in STATES[1:]) \
+            or "the CL_HS_PRPR case of the REQ-550 part of TC-003" not in " ".join(COMMON_PRE) \
+            or not pri.index("en sampled Low") < pri.index("LP-11"):
+        fail("REQ-550: TC-003 must reach each of the 10 states other than CL_INIT with en Low and LP-11 at one edge, "
+             "the row must carry its coverage point, and reference_model must put en sampled Low above LP-11")
     rt = fc["runtime_values"]["cfg_clk_settle_cyc"]
     rt_values = [v["value"] for v in rt["values"]]
     used_values = {v for t in TESTS.values() for v in t[3]}
@@ -1355,7 +1529,8 @@ def build():
     reqs = []
     for r in ss["requirements"]:
         rw = ROWS[r["req_id"]]
-        note = [f"user decision {d}, {DATE}: {DECISIONS[d]['summary']}" for d in rw["dec"]]
+        note = [f"user decision {d}, {DATE}: {DECISIONS[d]['summary']}" + (D10_DONE if d == "D10" else "")
+                for d in rw["dec"]]
         reqs.append({"req_id": r["req_id"], "sources": [f"{spec['file']}, {r['source_section']}"] + rw["src"],
                      "preconditions": COMMON_PRE + rw["pre"],
                      "stimulus": [f"{t}: {TESTS[t][2]}" for t in rw["tests"]],
@@ -1389,30 +1564,43 @@ def build():
     decision_sources = [
         {"kind": "user_decision", "document": f"Gate 3a of cl_ctrl, decision {d} (decisions.{d} of this contract)",
          "revision": f"Gate 3a, {DATE}", "clauses": v["rests_on"],
-         "errata": [f"planned HAS v0.23 erratum {e}: {ERRATA[e]}" for e in v["has_v0_23"]],
+         "errata": [made(e) for e in v["has_v0_23"]],
          "profile": None, "sha256": None, "item": d, "decision": v["decision"], "date": DATE, "taken_by": TAKEN,
          "basis": v["basis"]}
         for d, v in DECISIONS.items()]
-    e10 = ("E10, not fixed now: the Phase 1 record (structured_spec.json) does not flag REQ-092, REQ-446, REQ-477 "
-           "and REQ-098, nor the rows of decision D9 (REQ-086, REQ-088, REQ-090, REQ-091, REQ-093, REQ-094), as "
-           "ambiguous, while Gate 3a resolved them by user decisions; fixing an approved Phase 1 record reopens "
-           "Gate 1, so they are corrected at the Phase 1 rebuild after HAS v0.23 (decision D10); structured_spec.json "
-           "and final_config.json are unchanged")
+    e10 = ("E10, closed on 2026-12-07: Phase 1, rebuilt from HAS v0.23 (Gate 1 delta approved 2026-12-07), flags "
+           "REQ-446 (decision D7) and the rows of decision D9 (REQ-086, REQ-088, REQ-090, REQ-091, REQ-093, REQ-094) "
+           "in metadata.decided_at_gate_3a, and REQ-092, REQ-477 and REQ-098 are now stated by HAS v0.23 (errata 6 "
+           "and 7), so no row rests on a reading that Phase 1 does not record; final_config.json keeps its Gate 2 "
+           "approval of 2026-12-05 and the configurations and run-time values this contract uses, at spec revision "
+           "0.23")
+    delta = (f"Delta of contract revision {REVISION} ({DELTA_DATE}, decision D10): HAS {HAS_REV} carries the errata "
+             f"1 to 8 (errata_made_in), and Phase 1 was rebuilt from it ({len(ids)} requirements, Gate 1 delta "
+             f"approved {DELTA_DATE}, Gate 2 kept); rows are added for REQ-549 to REQ-552, each mapped to tests, "
+             f"properties and coverage points that already exist; the decisions D1 to D10 of {DATE} are unchanged, "
+             f"the rows cite lines of HAS {HAS_REV} (decision_line_citations), and no expected value, property, "
+             f"test stimulus or inspection check changes. "
+             f"Second delta of {DELTA_DATE}, decided by the hardware owner after approving the first one that day "
+             f"with the condition that REQ-550 be measured in Phase 5, where a probe on the ports found en sampled Low "
+             f"at the same edge as LP-11 only in CL_STOP: TC-003 gains a directed part for the 10 states other than "
+             f"CL_INIT, REQ-550 gains the coverage point '{COV_550[len('COVBIN '):]}', and the hold precondition names "
+             f"the CL_HS_PRPR case of that part as a stress part; the expected values are those of reference_model, "
+             f"unchanged, and no property, decision or inspection check changes. ")
     record = {"metadata": {"ip_name": ss["metadata"]["ip_name"], "contract_revision": REVISION,
                            "spec_revision": ss["metadata"]["spec_revision"], "config_revision": "0.1",
-                           "status": "draft" if draft else "approved", "created_at": DATE},
+                           "status": "draft" if draft else "approved", "created_at": DELTA_DATE},
               "golden_sources": [
                   {"kind": "design_spec", "document": spec["file"], "revision": ss["metadata"]["spec_revision"],
                    "clauses": ["Part 2", "Part 3", "Part 4", "Part 5", "Part 6 (clock and reset of the block)",
                                "Part 7"],
                    "errata": [], "profile": None, "sha256": spec["sha256"]},
-                  {"kind": "design_spec", "document": HAS_DOC, "revision": "DRAFT v0.22",
+                  {"kind": "design_spec", "document": HAS_DOC, "revision": HAS_REV,
                    "clauses": ["2.1 (Table 2-1)", "Table 3-2", "4.1 (Table 4-2, toggle synchronizer)",
                                "4.2 (Table 4-3)", "4.3 (clock activity, design note on the termination enable)",
-                               "4.4 (Table 4-4)", "4.5 (Table 4-5)", "4.7", "4.9", "4.10",
-                               "5.1 (Table 5-1, LP outputs, clock lane)", "5.3 (Table 5-4)",
-                               "5.4 (Tables 5-5, 5-6 and 5-9, conventions l.1118-1125)", "Table 6-1", "Table 6-2",
-                               "Table 6-3", "Chapter 8", "Table 9-1 (K6)", "Appendix A", "Appendix B (Table B-1)",
+                               "4.4 (Table 4-4 and the bullets after it, l.499-507)", "4.5 (Table 4-5)", "4.7", "4.9",
+                               "4.10", "5.1 (Table 5-1, LP outputs, clock lane)", "5.3 (Table 5-4)",
+                               "5.4 (Tables 5-5, 5-6 and 5-9, conventions l.1127-1134)", "Table 6-1", "Table 6-2",
+                               "Table 6-3", "Chapter 8", "Table 9-1 (K6, K9)", "Appendix A", "Appendix B (Table B-1)",
                                "Figure 2-2", "Figure 4-4", "Figure 5-7", "Figure 5-8"],
                    "errata": [], "profile": None, "sha256": hashlib.sha256(has_raw).hexdigest()},
                   {"kind": "approved_config", "document": "schemas/final_config.json", "revision": "Gate 2",
@@ -1436,14 +1624,15 @@ def build():
                   "parameters": []},
               "requirements": reqs,
               "reference_model": REF,
+              "decision_line_citations": DEC_LINES,
               "decisions": {d: {**v, "option": CHOSEN[d], "date": DATE, "taken_by": TAKEN,
-                                "has_v0_23": [f"erratum {e}: {ERRATA[e]}" for e in v["has_v0_23"]],
+                                "has_v0_23": [made(e) for e in v["has_v0_23"]],
                                 "affects": [r for r in ids if d in ROWS[r]["dec"]]}
                             for d, v in DECISIONS.items()},
+              "errata_made_in": {str(e): f"HAS {HAS_REV}, {LANDED[e][0]}" for e in sorted(LANDED)},
               "approval": {"status": GATE[0], "approved_at": GATE[1],
-                           "decision_note": (f"Gate 3a asked of the user: the decisions D1 to D10 of {DATE} are "
-                                             "encoded (golden_sources, decisions), every row reviewed. " if draft
-                                             else f"Gate 3a, approved {GATE[1]}: decisions = consensus of the round-2 review, taken by the hardware owner; every row reviewed, the encoding checked by the four critics (0 mismatches left). ") + e10}}
+                           "decision_note": ("Gate 3a asked of the hardware owner. " if draft
+                                             else f"Gate 3a, approved {GATE[1]}. ") + delta + GATE_HISTORY + e10}}
     jsonschema.validate(record, json.load(open(SCH)))
     gs = [g for g in record["golden_sources"] if g["kind"] == "user_decision" and g.get("item")]
     if sorted(g["item"] for g in gs) != sorted(DECISIONS) or any(
@@ -1498,8 +1687,8 @@ def build():
                     "values of its outputs while en is Low",
                     "the AFE enables at the AFE ports pass through Block No. 1 (§4.3): no chapter 8 item checks them "
                     "while the lane is disabled, so that part of the shutdown is not verified by the flow; HAS v0.23 "
-                    "erratum 8 proposes a structural or glitch item for the AFE enables, not a check of them while the "
-                    "lane is disabled: no erratum proposes such a check yet; it could be added to erratum 8"],
+                    "added to chapter 8 only the re-initialization at the PPI (erratum 8), and no item for the AFE "
+                    "enables"],
         "REQ-084": ["conformance of Table 4-4 to the CIL-SCNN of D-PHY [1] is a review of the HAS, not a check of the "
                     "RTL: this unit is checked against Table 4-4"],
         "REQ-085": ["the count of tinit_cyc cycles of LP-11 is made by Block No. 6 (§4.7) and checked with that "
@@ -1507,10 +1696,10 @@ def build():
         "REQ-098": ["Block No. 1 passes cl_hs_en and cl_term_en to the AFE pins without a further register (§4.3, "
                     "Table 5-5), and Block No. 7 gates the PPI flags combinationally (§4.9): glitch-freedom at the "
                     "AFE pins and at the PPI is outside this unit and no chapter 8 item checks it, so it is not "
-                    "verified by the flow; it is to be checked with afe_adapter and ppi_out, and an IP-level item is "
-                    "proposed for HAS v0.23",
-                    "o_sts_state: the HAS demands no register (§5.4 l.1118-1121; Block No. 8 reads it without a "
-                    "synchronizer, §4.10 l.915); its driver is not inspected (user decision D8, 2026-12-05); its "
+                    "verified by the flow; it is to be checked with afe_adapter and ppi_out; HAS v0.23 added no "
+                    "IP-level item for it (erratum 8 was made without the optional structural or glitch item)",
+                    "o_sts_state: the HAS demands no register (§5.4 l.1127-1130; Block No. 8 reads it without a "
+                    "synchronizer, §4.10 l.923); its driver is not inspected (user decision D8, 2026-12-05); its "
                     "value is checked at every edge by SVA-002, SVA-003 and SVA-005",
                     "zero-delay simulation cannot tell a register from a decode of registers: the structure of the "
                     "seven outputs rests on the per-port inspection (outputs_registered on the ports of "
@@ -1527,6 +1716,13 @@ def build():
         "REQ-446": ["the turning of each change of sts_abort_tgl into one event is made by Block No. 8 (§4.10), "
                     "checked with that block; this unit checks the source half, exactly one inversion per aborted HS "
                     "request, and that its driver is a flip-flop (user decision D8)"],
+        "REQ-551": ["the status event itself, a change of sts_abort_tgl turned into the sticky bit cl_abort and the "
+                    "counter CNT_CL_ABORT (Table 6-2), is made by Block No. 8 (§4.10), checked with that block; this "
+                    "unit checks the source half: exactly one change of sts_abort_tgl per aborted HS request and none "
+                    "on any other exit (SVA-008), with no other output change (SVA-003)"],
+        "REQ-552": ["that Block No. 8 counts nothing while sts_abort_tgl does not change is checked with that block "
+                    "(§4.10); this unit checks that the toggle does not change when CL_HS_RQST ends on LP-11 or "
+                    "CL_ULPS_RQST is left on LP-01 (SVA-008 (b))"],
         "ports": ["the other end of each port (column From / to of Table 5-6) is a connection of the receiver core: "
                   "not verified by the flow (no chapter 8 item checks the connections of the core); this unit "
                   "checks the name, the direction and the width (ports_match_spec) and the behaviour at the port"],
@@ -1559,6 +1755,7 @@ def build():
                 fail(f"not_verified {k} claims the level of the IP without a chapter 8 item")
 
     out = {}
+    recorded = {v["decision"] for v in DECISIONS.values()}
     for name, data in zip(OUT_FILES, (record, plan, unit_draft)):
         txt = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
         if chr(0x2014) in txt or chr(0x2013) in txt:
@@ -1574,6 +1771,12 @@ def build():
                 fail(f"a definition of a without 'until code 5 is shown' in {name}: {s[:80]}")
             if "is provisional" in s:
                 fail(f"a stale 'is provisional' in {name}: {s[:80]}")
+            # the delta of HAS v0.23: no erratum left as planned, the v0.22 lines named only by the one statement;
+            # the decision texts are kept as recorded on 2026-12-05
+            if s not in recorded and (any(w in s for w in ("planned HAS v0.23", "proposed for HAS v0.23",
+                                                           "erratum 8 proposes", "not fixed now"))
+                                      or ("DRAFT v0.22" in s and s != DEC_LINES)):
+                fail(f"a stale reference to HAS v0.22 or to a planned v0.23 in {name}: {s[:80]}")
         out[name] = txt
     summary = (f"schemas/verification_contract.json: {len(reqs)} requirements, "
                f"{sum(1 for r in reqs if r['status'] == 'reviewed')} reviewed, {len(ncl)} needs_clarification, "

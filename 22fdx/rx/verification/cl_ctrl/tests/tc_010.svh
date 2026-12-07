@@ -1,5 +1,5 @@
 // TC-010 REQ-047, REQ-084, REQ-086, REQ-087, REQ-088, REQ-089, REQ-091, REQ-092, REQ-093, REQ-094,
-// REQ-095, REQ-096, REQ-097, REQ-098, REQ-442, REQ-445, REQ-469, REQ-476
+// REQ-095, REQ-549, REQ-096, REQ-097, REQ-098, REQ-442, REQ-445, REQ-469, REQ-476
 // LP-11 from every state, LP-11 together with another exit (user decision D3: LP-11 first in every
 // state but CL_INIT). At cfg_clk_settle_cyc 33 and 1: for each state of codes 1 to 10, reached by its
 // regular sequence, lp_state LP-11 for 1 to 10 cycles: CL_STOP at the next edge with stopstate 1 and

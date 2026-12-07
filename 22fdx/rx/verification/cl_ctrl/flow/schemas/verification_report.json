@@ -1,12 +1,12 @@
 {
   "metadata": {
     "ip_name": "ftel_dphy_rx_cl_ctrl",
-    "spec_revision": "0.22",
-    "verification_contract_revision": "0.2",
+    "spec_revision": "0.23",
+    "verification_contract_revision": "0.3",
     "golden_baseline_hashes": {
-      "spec/ftel_dphy_rx_cl_ctrl_spec.md": "c0ee2eb32aaccbc637407ecad4547f4c5b75636b63648cae626a841715439158",
-      "digital/doc/spec.md": "57bbd817b88867462464ef10727ea66f4d4697b349852ccb35f6bdc65c3dab4b",
-      "schemas/final_config.json": "a855beaed021687d664932f40f8d78e561a3dffeb610aa8a43d85682e44b7fe3"
+      "spec/ftel_dphy_rx_cl_ctrl_spec.md": "5a0a34e8325e34d7e5df24ac1f9be9d35550a2d5cdfd577eaf98edf941117391",
+      "digital/doc/spec.md": "d4cdf6037b1e692a6a152cd39f1e2db4aa67080ff66718e209acbc4df3744062",
+      "schemas/final_config.json": "a1ca3699938d32a76e9fb29a0ed9af008137ffce606b296d6ae54885b898b4f8"
     },
     "dut_sha256": "250f6e2eb3af75f1495564b12d8da7b468d9ee24a3ae1e030ecf00479ed4da1c",
     "phase": 5,
@@ -160,10 +160,10 @@
   },
   "mutation_summary": {
     "threshold": 0.85,
-    "total_req_ids": 40,
+    "total_req_ids": 44,
     "above_threshold": 20,
     "below_threshold": 0,
-    "na": 20,
+    "na": 24,
     "total_mutations": 78,
     "total_killed": 78,
     "global_score": 1.0,
@@ -281,10 +281,24 @@
         "pass": true
       },
       {
+        "req_id": "REQ-549",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
         "req_id": "REQ-096",
         "total": 20,
         "killed": 20,
         "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-550",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
         "pass": true
       },
       {
@@ -299,6 +313,20 @@
         "total": 45,
         "killed": 45,
         "score": 1.0,
+        "pass": true
+      },
+      {
+        "req_id": "REQ-551",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
+        "pass": true
+      },
+      {
+        "req_id": "REQ-552",
+        "total": 0,
+        "killed": 0,
+        "score": "N/A",
         "pass": true
       },
       {
@@ -457,8 +485,8 @@
     "equivalence_file": "src/verification/mutation_equivalent.json"
   },
   "rtm_summary": {
-    "total_req_ids": 40,
-    "signed_off": 40,
+    "total_req_ids": 44,
+    "signed_off": 44,
     "pending": 0,
     "locked": 0,
     "sign_off_pct": 100.0,
@@ -483,17 +511,17 @@
   },
   "sva_hits": {
     "SVA-001": 718,
-    "SVA-002": 412720,
-    "SVA-003": 412720,
-    "SVA-004": 412046,
-    "SVA-005": 412046,
-    "SVA-006": 42347,
-    "SVA-007": 8699,
+    "SVA-002": 414216,
+    "SVA-003": 414216,
+    "SVA-004": 413542,
+    "SVA-005": 413542,
+    "SVA-006": 42722,
+    "SVA-007": 9029,
     "SVA-008": 558,
     "SVA-009": 272,
-    "SVA-010": 6326,
-    "SVA-011": 413548,
-    "SVA-012": 412159
+    "SVA-010": 6412,
+    "SVA-011": 415050,
+    "SVA-012": 413655
   },
   "functional_coverage_bins": [
     "CL_HS_CLK to CL_HS_END",
@@ -561,6 +589,7 @@
     "en falling between two edges in every state",
     "en sampled Low at n(k) = M - 1, then a new entry",
     "en sampled Low at the first and at the second edge after an HS abort arc, with sts_abort_tgl at 0 and at 1",
+    "en sampled Low at the same edge as LP-11 in each of the 10 states other than CL_INIT",
     "every arc of reference_model.legal_arcs",
     "every lp_state value in CL_INIT with init_done Low",
     "every state code 0 to 10",

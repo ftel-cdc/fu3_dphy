@@ -1,6 +1,6 @@
-// TC-013 REQ-047, REQ-057, REQ-061, REQ-063, REQ-084, REQ-089, REQ-090, REQ-093, REQ-096, REQ-097,
-// REQ-098, REQ-099, REQ-100, REQ-101, REQ-103, REQ-442, REQ-445, REQ-446, REQ-469, REQ-470, REQ-471,
-// REQ-472, REQ-476, REQ-477
+// TC-013 REQ-047, REQ-057, REQ-061, REQ-063, REQ-084, REQ-089, REQ-090, REQ-093, REQ-549, REQ-096,
+// REQ-550, REQ-097, REQ-098, REQ-551, REQ-552, REQ-099, REQ-100, REQ-101, REQ-103, REQ-442, REQ-445,
+// REQ-446, REQ-469, REQ-470, REQ-471, REQ-472, REQ-476, REQ-477
 // Random sequences against the reference model, 200000 cycles: line-state sequences drawn from the
 // regular HS entry and exit, the ULPS entry and exit, the two aborts, LP-11 from any state and random
 // values (20 percent), each value held 1 to 300 cycles (3 or more in 80 percent); clk_active following

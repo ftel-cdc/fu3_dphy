@@ -12,6 +12,8 @@ The record holds:
      core_clk, the quasi-static timer value, the spacing of the events of the status toggle and the shutdown of a
      lane by its enable.
 Every other requirement whose quote is in parts 2 to 4 is listed in NOT_PICKED with its reason, or the build stops.
+A requirement whose reading Gate 3a settled by a decision that the HAS does not state (DECIDED) is flagged as
+ambiguous with that decision (E10 of Gate 3a, done at the rebuild on HAS v0.23).
 The module has no parameter: the width of cfg_clk_settle_cyc is a constant of the package of the IP.
 Every quote is checked against the specification of the unit (spec/, written by verification/flow/flow_spec.py),
 and the IP record against the HAS it was built from, so a stale record stops the build.
@@ -29,7 +31,7 @@ UNIT = "cl_ctrl"
 BLOCK = "No.2"
 SPEC = f"spec/ftel_dphy_rx_{UNIT}_spec.md"
 SCH = os.path.join(ROOT, ".claude", "skills", "rtl-flow-maintainer", "schemas", "structured_spec_schema.json")
-GATE = ("approved", "2026-12-05")  # Gate 1: approved by the user on 2026-12-05
+GATE = ("approved", "2026-12-07")  # Gate 1: approved 2026-12-05 on HAS v0.22, its delta of HAS v0.23 on 2026-12-07
 
 OUT_OF_UNIT = {
     "REQ-015": "section 1.4, outside the specification of the unit: the features of the clock lane, which this block "
@@ -54,8 +56,14 @@ NOT_PICKED = {
     "REQ-448": "row core_rst_n of Table 5-5 (Block No. 1), the same text as the row of Table 5-6, which is REQ-470",
     "REQ-481": "row core_clk of Table 5-7 (Block No. 3), the same text as the row of Table 5-6, which is REQ-469",
     "REQ-482": "row core_rst_n of Table 5-7 (Block No. 3), the same text as the row of Table 5-6, which is REQ-470",
-    "REQ-129": "the same sentence for the data-lane FSM of Block No. 3 (section 4.5); the one of this block is REQ-098",
     "REQ-415": "Block No. 8 reading the codes in STS_STATE; the rule at the port of this block is REQ-445 with REQ-476",
+}
+DECIDED = {  # E10: readings that Gate 3a (2026-12-05) settled by a decision; HAS v0.23 does not state them
+    "REQ-446": "decision D7: one inversion of the status toggle per abort arc, at the edge after the arc or the next "
+               "one; en neither causes nor cancels it, a reset cancels it (HAS v0.23 gives no cycle)",
+    **{rid: "decision D9: a line state that the row of Table 4-4 does not list keeps the state (no exit); only "
+            "LP-11, en Low or a reset end a visit early" for rid in ("REQ-086", "REQ-088", "REQ-090", "REQ-091",
+                                                                    "REQ-093", "REQ-094")},
 }
 CATEGORY = {"functional": "functional", "reset": "functional", "interface": "interface", "timing": "timing",
             "clocking": "timing", "constraint": "constraint", "parameter": "constraint", "decision": "constraint",
@@ -120,6 +128,9 @@ for rid, rule, want in [(x, "rule 2", {3}) for x in CONVENTIONS] + [(x, "rule 3"
 for rid in OUT_OF_UNIT:
     if rid not in by_id or by_id[rid]["block"] != BLOCK:
         stop(f"{rid} of OUT_OF_UNIT is no longer a requirement of block {BLOCK}: review the list")
+for rid in DECIDED:
+    if rid not in picked:
+        stop(f"{rid} of DECIDED is not a requirement of the unit: review the list")
 for rid in NOT_PICKED:
     if rid not in by_id or part_of(by_id[rid]["source_quote"]) not in (2, 3, 4):
         stop(f"{rid} of NOT_PICKED no longer has its quote in parts 2 to 4: review the list")
@@ -140,11 +151,12 @@ record = {"metadata": {"ip_name": f"ftel_dphy_rx_{UNIT}", "spec_revision": has_r
                        "gate_status": GATE[0], "approved_at": GATE[1], "block_file_version": block_ver,
                        "req_source": "digital/req/structured_spec.json", "req_source_sha256": ipj["metadata"]["spec_sha256"],
                        "rtl_in_place": True, "out_of_unit": OUT_OF_UNIT, "not_picked": NOT_PICKED,
+                       "decided_at_gate_3a": DECIDED,
                        "parameters_note": "the module has no parameter; the width of cfg_clk_settle_cyc, 8 bits "
                                           "(Table 5-6), is a constant of the package of the IP"},
           "source_spec": {"file": SPEC, "sha256": sha(text), "sha256_body": sha(body)},
           "requirements": reqs, "parameters": [],
-          "ambiguity_flags": [x["req_id"] for x in reqs if x["ambiguity_score"] > 0.3]}
+          "ambiguity_flags": [x["req_id"] for x in reqs if x["ambiguity_score"] > 0.3 or x["req_id"] in DECIDED]}
 jsonschema.validate(record, json.load(open(SCH)))
 os.makedirs(os.path.join(ROOT, "schemas"), exist_ok=True)
 with open(os.path.join(ROOT, "schemas", "structured_spec.json"), "w", encoding="utf-8") as fh:

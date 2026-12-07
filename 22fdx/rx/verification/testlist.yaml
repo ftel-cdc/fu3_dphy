@@ -336,7 +336,8 @@ tests:
     reqs: [REQ-047, REQ-057, REQ-061, REQ-063, REQ-084, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090,
           REQ-091, REQ-092, REQ-093, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-099, REQ-100, REQ-101,
           REQ-102, REQ-103, REQ-442, REQ-444, REQ-445, REQ-446, REQ-469, REQ-470, REQ-471, REQ-472, REQ-473,
-          REQ-474, REQ-475, REQ-476, REQ-477, REQ-478, REQ-479, REQ-480]
+          REQ-474, REQ-475, REQ-476, REQ-477, REQ-478, REQ-479, REQ-480, REQ-549, REQ-550, REQ-551,
+          REQ-552]
 
   - id: L1-cl_ctrl-full
     level: L1
@@ -350,7 +351,8 @@ tests:
     reqs: [REQ-047, REQ-057, REQ-061, REQ-063, REQ-084, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090,
           REQ-091, REQ-092, REQ-093, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-099, REQ-100, REQ-101,
           REQ-102, REQ-103, REQ-442, REQ-444, REQ-445, REQ-446, REQ-469, REQ-470, REQ-471, REQ-472, REQ-473,
-          REQ-474, REQ-475, REQ-476, REQ-477, REQ-478, REQ-479, REQ-480]
+          REQ-474, REQ-475, REQ-476, REQ-477, REQ-478, REQ-479, REQ-480, REQ-549, REQ-550, REQ-551,
+          REQ-552]
 
   # ------------------------------------------------------------------- L2: receiver core at the PPI
   - id: L2-checkers-selftest

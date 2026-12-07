@@ -1,5 +1,5 @@
-// TC-002 REQ-047, REQ-063, REQ-084, REQ-085, REQ-086, REQ-097, REQ-098, REQ-099, REQ-442, REQ-445,
-// REQ-469, REQ-471, REQ-472, REQ-476
+// TC-002 REQ-047, REQ-063, REQ-084, REQ-085, REQ-086, REQ-549, REQ-550, REQ-097, REQ-098, REQ-099,
+// REQ-442, REQ-445, REQ-469, REQ-471, REQ-472, REQ-476
 // Initialization: CL_INIT and init_done, en and init_done together (user decisions D1, D4: init_done is
 // a level, en sampled Low always wins). (1) en High, init_done held Low for 1 to 200 cycles while
 // lp_state takes all four values for random spans (LP-11 included, once longer than the bench tinit)

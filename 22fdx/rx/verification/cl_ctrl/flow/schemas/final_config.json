@@ -1,7 +1,7 @@
 {
   "metadata": {
     "ip_name": "ftel_dphy_rx_cl_ctrl",
-    "spec_revision": "0.22",
+    "spec_revision": "0.23",
     "phase": 2,
     "gate_status": "approved",
     "gate_2_approved": true,
@@ -62,9 +62,13 @@
         "REQ-093",
         "REQ-094",
         "REQ-095",
+        "REQ-549",
         "REQ-096",
+        "REQ-550",
         "REQ-097",
         "REQ-098",
+        "REQ-551",
+        "REQ-552",
         "REQ-099",
         "REQ-100",
         "REQ-101",

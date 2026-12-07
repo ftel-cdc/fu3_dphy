@@ -116,10 +116,54 @@ Anomalies met in Phase 5 of cl_ctrl (Block No. 2, RTL verified in place, RULE_DE
 
 ### E6. Left for the next revision of the HAS and for Phase 6
 
-- **HAS v0.23** (step F of P5.4, after this Gate 5 and before Gate 1 of the next core unit): the errata recorded
-  in the `has_v0_23` fields of the decisions of `schemas/verification_contract.json`, the ambiguity flags of
-  Phase 1 (E10 of Gate 3a), and the rule of E1 (only the aborted HS request is a status event). The
-  specification of the unit is then made again and compared; the oracle must not change.
+- **HAS v0.23** (step F of P5.4, `verification/PLAN_HAS_V023.md`): done on 2026-12-07. The HAS carries the
+  errata recorded in the `has_v0_23` fields of the decisions and the rule of E1 (only the aborted HS request is a
+  status event: §4.4, §4.10, Tables 5-4, 5-6, 6-1 and 6-2). The specification of the unit was made again and
+  Phase 1 rebuilt: 44 requirements, REQ-549 to REQ-552 new, the E10 flags on REQ-446 (D7) and on the D9 rows.
+  Gate 1 delta approved 2026-12-07, Gate 2 kept. Contract revision 0.3, first delta (Gate 3a approved
+  2026-12-07): the 40 rows of revision 0.2 keep their expected values, and the reference model, the checker, the
+  bench and the 13 tests are unchanged; only sources, assumptions and one timing text of the rows change.
 - **Phase 6** (synthesis) is not run in the flow: the RTL is synthesized by the syn/ and PD flows of the IP, run
-  in the full tier at P5.10 with the fix of E1.
-- **Conclusion.** 🔍 Open, outside this gate; neither changes a verdict of Phase 5.
+  in the full tier at P5.10 with the fix of E1. The L0 run of step F (`20261207-140544-full-has-v023-l0`)
+  passed `L0-pd-dc` and `L0-pd-lec` on the RTL of this gate.
+- **Conclusion.** ✅ HAS v0.23 done, the oracle unchanged by it (E7 adds stimulus and a coverage point, no
+  expected value). 🔍 Phase 6 open, outside this gate. Confidence HIGH.
+
+### E7. REQ-550 reached only in CL_STOP; a directed part added to TC-003 (2026-12-07)
+
+- **What happened.** The HW owner approved the first delta of Gate 3a with one condition: measure REQ-550 (the
+  hold of a disabled lane in CL_INIT takes precedence over LP-11) in Phase 5. A probe outside the flow
+  (`work/explore/req550_probe.sh`, with a counter bound to the adapter that reads its ports only) counted the edges that
+  sample en Low together with LP-11, per state, over the 13 tests at seeds 1, 2 and 3: 385 in CL_STOP and 0 in
+  each of the other 9 states, although each condition alone occurs in all 10.
+- **Why it matters.** A precedence defect (LP-11 above en Low) in one of those 9 states passed every test.
+- **What changed, no RTL change.** Second delta of contract revision 0.3: TC-003 gains a directed part (each of
+  the 10 states other than CL_INIT, en Low for 1 and for 10 cycles, LP-11 from the same edge), REQ-550 gains the
+  coverage point "en sampled Low at the same edge as LP-11 in each of the 10 states other than CL_INIT", and the
+  hold precondition names the CL_HS_PRPR case of that part. The expected values come from the reference model,
+  unchanged. Gate 3a delta approved 2026-12-07 (revision kept at 0.3); Gate 3b delta approved 2026-12-07, with
+  the reading that the part runs at `cfg_clk_settle_cyc` 33 (CL_HS_TERM is held by clk_active Low, so the value
+  does not matter). The REQ labels of the bench were then refreshed to the contract: labels only, 29 lines in 11
+  files, equal to the previous files once the REQ tokens are removed, and Phase 5 byte for byte equal before and
+  after (report, regression, mutation, coverage, every SVA count).
+- **Positive control** (self-check of Phase 3b on the behavioural model, no RTL): faults 30 to 38, LP-11 above en
+  Low in one state each, pass every test of the old bench and fail TC-003 of the new one (SVA-005, SVA-007);
+  fault 29 (CL_STOP) fails both.
+- **Result on the RTL.** Probe: 6 edges in each of the 10 states (2 cases x 3 seeds), 39 of 39 runs pass.
+  Phase 5: 13 of 13 tests, 0 SVA failures, mutation 78 of 78, inspection pass, 84 of 84 coverage points.
+- **Reproduce.** `bash work/explore/req550_probe.sh > work/explore/req550_probe_after.log 2>&1`.
+- **Left as is.** The comments above the property blocks of the checker keep the REQ lists of revision 0.2;
+  they are not read by any tool.
+- **Conclusion.** ✅ Closed. Confidence HIGH.
+
+### E8. The record of the Gate 5 signature holds no list of requirements
+
+- **What happened.** `work/gate5_signoff.json` records the words of the HW owner, the date and the excluded
+  requirements; `build_report.py` marks every eligible requirement that is not excluded as signed off. After the
+  rebuild on HAS v0.23 the report gave 44 signed off, while the signature of 2026-12-07 was given on 40.
+- **Why it matters.** A requirement added after a signature reads as signed.
+- **Handling.** Nothing was imported until the HW owner signed Gate 5 again on the 44 requirements (decision of
+  the HW owner, 2026-12-07): signed on 2026-12-07 ("tôi ký Gate 5 này"). The record holds the new words, the
+  list of the 44 requirements (field `requirements`, not read by the kit yet) and the signature on 40 as
+  `previous`. The kit change (the report signs only the requirements of the record) has its own plan, later.
+- **Conclusion.** 🔍 Open in the kit; ✅ handled here by the new signature.

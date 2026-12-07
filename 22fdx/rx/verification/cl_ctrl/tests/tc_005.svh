@@ -1,5 +1,5 @@
-// TC-005 REQ-047, REQ-057, REQ-084, REQ-088, REQ-089, REQ-097, REQ-098, REQ-100, REQ-101, REQ-102,
-// REQ-442, REQ-445, REQ-469, REQ-474, REQ-476, REQ-478, REQ-480
+// TC-005 REQ-047, REQ-057, REQ-084, REQ-088, REQ-089, REQ-549, REQ-097, REQ-098, REQ-100, REQ-101,
+// REQ-102, REQ-442, REQ-445, REQ-469, REQ-474, REQ-476, REQ-478, REQ-480
 // Settle counter at the four run-time values 33, 1, 255, 0 of cfg_clk_settle_cyc (each written while en
 // is Low). M = max(N, 1), f the first edge of a visit with code 4 sampled, a the offset of the first
 // edge f + a from which clk_active is sampled High and stays High until code 5 is shown

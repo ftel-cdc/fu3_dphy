@@ -1,5 +1,6 @@
-// TC-004 REQ-047, REQ-084, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-097, REQ-098,
-// REQ-101, REQ-102, REQ-442, REQ-444, REQ-445, REQ-469, REQ-473, REQ-475, REQ-476, REQ-478, REQ-479
+// TC-004 REQ-047, REQ-084, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-549, REQ-097,
+// REQ-098, REQ-101, REQ-102, REQ-442, REQ-444, REQ-445, REQ-469, REQ-473, REQ-475, REQ-476, REQ-478,
+// REQ-479
 // Regular HS clock entry and exit, 50 times: LP-11 (CL_STOP), LP-01 for 3 to 20 cycles (CL_HS_RQST),
 // LP-00 (CL_HS_PRPR for one cycle, then CL_HS_TERM); clk_active first High 55 to 120 edges after the
 // first edge that samples LP-00 (the late rise of the field at 33), High until 1 to 2000 cycles after

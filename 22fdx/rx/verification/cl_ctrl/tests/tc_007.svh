@@ -1,5 +1,5 @@
-// TC-007 REQ-047, REQ-061, REQ-084, REQ-087, REQ-095, REQ-097, REQ-098, REQ-442, REQ-445, REQ-446,
-// REQ-469, REQ-476, REQ-477
+// TC-007 REQ-047, REQ-061, REQ-084, REQ-087, REQ-095, REQ-549, REQ-097, REQ-098, REQ-551, REQ-552,
+// REQ-442, REQ-445, REQ-446, REQ-469, REQ-476, REQ-477
 // Aborted HS request and the abort toggle (user decisions D6, D7). LP-11, LP-01 (CL_HS_RQST) for 3 to
 // 20 cycles, LP-10: CL_WAIT and exactly one change of sts_abort_tgl at the first or the second edge
 // after the abort arc, no other output change; in CL_WAIT lp_state LP-10, LP-00 and LP-01 for 1 to 200

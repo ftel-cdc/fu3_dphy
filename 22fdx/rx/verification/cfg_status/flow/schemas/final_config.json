@@ -1,7 +1,7 @@
 {
   "metadata": {
     "ip_name": "ftel_dphy_rx_cfg_status",
-    "spec_revision": "0.22",
+    "spec_revision": "0.23",
     "phase": 2,
     "gate_status": "approved",
     "gate_2_approved": true,
