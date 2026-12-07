@@ -164,6 +164,12 @@ $PY verification/flow/probe/csr_probe.py   # measure the generated file on VCS a
 - The schema of the flow fixes the mutation threshold at 0.85: `unit.json` `mutation.threshold` is 0.85.
 - Every mechanical check gets a positive control, a defect planted on purpose that must be caught; a test of a
   parameter at the ports gets a control with the parameter forced back that must fail.
+- A control is caught only by the row of what it planted: other rows that already fail prove nothing. A control
+  that cannot be planted is a row not caught, never a silent pass. Before P5.4, `outputs_registered` planted only
+  when some output had the form `assign port = reg_x`, and `assign port = reg_x` passed on the name `reg_` alone,
+  even for a `reg_` written in `always_comb`. In a unit verified in place, scope the check with
+  `inspection.registered_ports` to the ports the HAS demands a register for, and name every other output, with
+  its reason, in `not_verified` (RD-20 0.8).
 - A change of the HAS can make the specification of a unit stale: make the root again (`make_root.py --update`),
   parse it again and refresh the sha256 of the spec in every record.
 - Coverage is a baseline only. Bits held constant by the specification are exclusions with a reason, never removed

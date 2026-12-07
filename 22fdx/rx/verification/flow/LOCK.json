@@ -61,12 +61,16 @@
         "lp_values reads parameters and localparams typed int, int unsigned, integer or bit as well as logic: the core of the IP, verified in place, types them int (R7 of the IP; the flow writes logic [31:0], RD-8); probe P5.1 measured a NameError on all six units without it (RD-20, P5.2, 2026-12-01)",
         "package_values and const: the localparams of the packages that src/rtl/filelist.f names in src/reuse/ start the constants of every module, and a scope pkg::NAME reads as NAME: the core takes its constants from two packages (RD-20, P5.2, 2026-12-01)",
         "the sensitivity 'posedge c or negedge r' (the IP) reads as 'posedge c, negedge r' (the flow) in clock_edges and one_clock_domain (RD-20, P5.2, 2026-12-01)",
-        "control() plants defects only for the families of checks the unit uses, as the docstring of plant() said; before, a family the unit does not use (instances on the core) made the control fail and the inspection exit 1; plant() takes the root for the constants of the packages (RD-20, P5.2, 2026-12-01)"
+        "control() plants defects only for the families of checks the unit uses, as the docstring of plant() said; before, a family the unit does not use (instances on the core) made the control fail and the inspection exit 1; plant() takes the root for the constants of the packages (RD-20, P5.2, 2026-12-01)",
+        "Design.ports reads the ports typed by a typedef of the packages in src/reuse/ (enum logic [..], struct packed, with packed dimensions) and names a type it cannot size in unresolved; before, a typed port was not read: 4 of the 6 tops of the core type ports (cl_ctrl 2, timing_init 4, dl_ctrl 2, afe_adapter 2) (RD-20 0.8, P5.4, 2026-12-05)",
+        "driver() of outputs_registered: a port passes when it is written by a non-blocking assignment in an always_ff (labelled or not), or assigned from a bare name, with constant selects only, written that way, or connected to such an output of a child; before, assign port = reg_x passed on the declared name alone (a reg_ written in always_comb passed) and a constant select or an always_ff without a label failed (review of Gate 3a of cl_ctrl; RD-20 0.8, P5.4, 2026-12-05)",
+        "optional key inspection.registered_ports {REQ: [ports]}: the check of a requirement covers the ports a sentence of the HAS demands a register for, every output left out is named with its reason in not_verified, a malformed key exits 2; the positive control drives the first such port (else the first output with a register) through logic in the top, is caught only by the row of that port, and is a row not caught when no port can be planted (before: no row, exit 0); command selftest (RD-20 0.8, P5.4, 2026-12-05)",
+        "const and package_values: the conditional operator ?: (nested, right associative) and the constant functions of the packages whose body is one return statement, callable in the ranges of ports and in localparams; before, the port i_cfg_lane_map of afe_adapter, sized by f_lane_sel_w of the package, was unresolved (V3 of P5.4: 5 of 6 tops; now the 154 ports of the 6 tops equal the HAS) (RD-20 0.8, P5.4, 2026-12-07)"
       ],
-      "sha256": "c7c3a3e456d762a415f82fbfd242bba7ddde06dbe6dd00a7e00af2dcab54049c",
+      "sha256": "02dca6518564eec02d8036ba0498a7b7da82b17e15266387b98b4785f69686b1",
       "source_sha256": "1337ce335ec4e853adc836d31b8deef31c1a93bca6ef762792f498724ba890a0",
-      "diff_sha256": "68d24568d0ffed9acd21b1d8eb15a688c19808589fa40cd820df65685bf23cbf",
-      "diff_lines": 54
+      "diff_sha256": "654ef31c19a69cec87a21b19913a61fb65db6e6965b7c5652bf024e5f06da659",
+      "diff_lines": 384
     },
     "rule_check.py": {
       "source": "{kit}/sim/flow/rule_check.py",
@@ -185,11 +189,11 @@
     },
     "RUNBOOK.md": {
       "kind": "new",
-      "sha256": "87facc89b1f6cd5495512c5ad9d8c126ef00880cf21662f6093bb8c68a483f0d"
+      "sha256": "ae8fe08715ab69bb79f31fb1410a1860aed844fe517117c2ec96174933bd871a"
     },
     "RULE_DELTA.md": {
       "kind": "new",
-      "sha256": "03f8f63d1ebae7a61a82c0909baca2364d3f0868557683e74358864924420f0b"
+      "sha256": "77118fdad91aa0e5c93067a476786d4011acdd5609c3aa209ac28f2e80bcaf1c"
     },
     "RTL_PROMPT.md": {
       "kind": "new",

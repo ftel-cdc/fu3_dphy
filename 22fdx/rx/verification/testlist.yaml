@@ -244,11 +244,11 @@ tests:
   - id: L0-flow-selftest
     level: L0
     tiers: [smoke, full]
-    what: the selftests of the flow kit with their planted cases, and the index of both HAS by flow_spec.py
+    what: the selftests of the flow kit with their planted cases (inspect_rtl since P5.4), and the index of both HAS by flow_spec.py
     cwd: verification
     cmd: |
       set -o pipefail
-      for t in lock flow_spec flow_import make_root csr_gen ; do
+      for t in lock flow_spec flow_import make_root csr_gen inspect_rtl ; do
         echo "== flow/$t.py selftest" ; python3 flow/$t.py selftest || exit 1
       done
       python3 flow/flow_spec.py --index | tail -n 3 || exit 1
