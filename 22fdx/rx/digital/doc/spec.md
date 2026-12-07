@@ -1,6 +1,6 @@
 # ftel_dphy_rx - MIPI D-PHY Receiver High-Level Architecture Specification
 
-**DRAFT v0.22** - architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.23** - architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -29,6 +29,7 @@ default assumption used by this draft; they are tracked in chapter 9.
 | v0.20 (draft) | 2026-11-27 | Ho Khanh Linh | Module names take the FX1 prefix again, which the SoC physical-design flow now also uses: wrapper `m_ftel_dphy_rx_wrap` (K6 in Table 9-1), Block No. 8 `m_ftel_dphy_rx_cfg_status` (section 4.10); no technical change |
 | v0.21 (draft) | 2026-11-28 | Ho Khanh Linh | The registers of Block No. 8 are generated from the register map of chapter 6, and the HAS follows the access of the generated register file: every access takes three `pclk` cycles, with `pready` Low in the first access cycle (§5.3, Table 5-3, Figure 4-13). New Table 5-4: the ports of Block No. 8 besides the APB. Chapter 6: rows of Table 6-2 for the counters, lane fields and their reset by the lane count, no field for the deskew bypass in R1. Table 3-1: range of `PARA_CNT_WIDTH` (1 to 8), new derived parameter `PARA_LANE_SEL_W`. §4.10: the cycle of the clear of a flag, and the count of a source toggle at the release of `presetn` |
 | v0.22 (draft) | 2026-12-04 | Ho Khanh Linh | New §5.4 with Tables 5-5 to 5-10: the ports of Blocks No. 1, 2, 3, 4, 6 and 7 (name, direction, width, clock, other end), so that each block can be verified on its own, with the encoding of a line state, the one-cycle rise of `forcerxmode_x` and the bit fields of the timing values at Block No. 6 as proposals of this draft. §4.7: Block No. 6 also gives `eot_skip_bytes` to Block No. 4. No change of function |
+| v0.23 (draft) | 2026-12-07 | Ho Khanh Linh | Clarifications from the verification of Block No. 2. §4.4 and Table 4-4: each exit takes effect at the next `core_clk` edge; LP-11, and before it the hold of a disabled lane, take precedence over the other exits; the outputs of Table 4-4 are registers; only an HS request that leaves CL_HS_RQST on LP-10 is an aborted HS request and a status event, an HS request ended by LP-11 and an aborted ULPS entry are not. §4.10 and Tables 5-4, 5-6, 6-1 and 6-2 name the event so: the abort flag and counter of the clock lane count aborted HS requests only. Table 4-3 and Table 5-6: a disabled clock lane is held in CL_INIT from the next `core_clk` edge, which is not a reset and keeps its status toggle. §4.7, Table 5-9 and new open item K9 (this IP): Block No. 6 lowers the `init_done` of a lane after a disable. §5.1 and Figure 5-8: `init_done` rises with the Stop state or later. Figure 4-4 shows the settle counter as Table 3-2 states it, the enable and the reset, and the byte-clock enable; the note of Figure 4-1 no longer lists the FSM states among the synchronized signals, nor a configuration clock. Chapter 8: re-initialization at the PPI. §7 and Table 9-1: the difference between the LP-RX and HS-RX delays is listed under ADR-001 |
 
 ## Conventions
 
@@ -346,7 +347,7 @@ The crossings use three cells (Figure 4-1):
 | Control | Type | Scope | Behaviour |
 |---|---|---|---|
 | `phy_core_rst` | Input, asynchronous assert, synchronous release per domain | Whole IP | Asserted ≥ 40 `core_clk` cycles by the CSI-2 controller **[CSI]** C14. On release every lane restarts initialization (§4.7). Polarity and synchronicity OPEN K6; draft assumes active High, asynchronous |
-| `cl_enable`, `dl_enable_x` | Input, level | One lane | Low: the lane is shut down - AFE enables off, lane FSM held in reset, PPI outputs of the lane at their inactive values (Enable of the PPI, D-PHY [1] ✅). Block No. 4 of a data lane is cleared while its `dl_enable_x` or `cl_enable` is Low, so a burst cut by a disable is not delivered later ⚠️ |
+| `cl_enable`, `dl_enable_x` | Input, level | One lane | Low: the lane is shut down - AFE enables off, lane FSM held in its INIT state (§4.7; the clock lane from the next `core_clk` edge, a hold and not a reset, so its status toggle keeps its value, Table 5-6), PPI outputs of the lane at their inactive values (Enable of the PPI, D-PHY [1] ✅). Block No. 4 of a data lane is cleared while its `dl_enable_x` or `cl_enable` is Low, so a burst cut by a disable is not delivered later ⚠️ |
 | `forcerxmode_x` | Input, level | One data lane | Rising edge: the lane FSM returns to DL_INIT immediately and re-initializes; it reaches DL_STOP after LP-11 held for `tinit_cyc`, also while `forcerxmode_x` stays High, so the controller can observe Stop state for TINIT before it releases the signal (D-PHY [1] ✅: the lane waits for a Stop state) ⚠️. Asserted only while the lane is in Stop state **[CSI]**; exact semantics OPEN K6 |
 
 Each clock domain has a reset synchronizer in Block No. 6 (Figure 4-1): `phy_core_rst` clears its two
@@ -484,21 +485,26 @@ inputs to the samplers: the HS-RX of the AFE, the wiring and the clock buffers o
 |---|---|---|---|
 | CL_INIT | any | LP-11 held for `tinit_cyc` → CL_STOP | - |
 | CL_STOP | LP-11 | LP-01 → CL_HS_RQST; LP-10 → CL_ULPS_RQST | `cl_stopstate` = 1 |
-| CL_HS_RQST | LP-01 | LP-00 → CL_HS_PRPR; LP-11 → CL_STOP; LP-10 → CL_WAIT (aborted request: status flag, no PPI error) ⚠️ | - |
+| CL_HS_RQST | LP-01 | LP-00 → CL_HS_PRPR; LP-11 → CL_STOP; LP-10 → CL_WAIT (aborted HS request: status event, no PPI error) ⚠️ | - |
 | CL_HS_PRPR | LP-00 | termination enable issued → CL_HS_TERM | `cl_term_en` = 1 |
 | CL_HS_TERM | LP-00 → HS | `clk_settle_cyc` elapsed and clock active → CL_HS_CLK ⚠️ | `cl_hs_en` = 1 |
 | CL_HS_CLK | HS clock | clock activity lost (TCLK-MISS) → CL_HS_END | `cl_rxclkactivehs` = 1, byte-clock enable = 1 |
 | CL_HS_END | HS-0 / trail | LP-11 → CL_STOP | HS-RX disabled |
-| CL_ULPS_RQST | LP-10 | LP-00 → CL_ULPS; LP-11 → CL_STOP; LP-01 → CL_WAIT (aborted entry, D-PHY [1] ✅) | - |
+| CL_ULPS_RQST | LP-10 | LP-00 → CL_ULPS; LP-11 → CL_STOP; LP-01 → CL_WAIT (aborted entry, D-PHY [1] ✅; no status event) | - |
 | CL_ULPS | LP-00 | LP-10 (Mark-1) → CL_ULPS_EXIT | `cl_ulpsclknot` = 0, `cl_ulpsactivenot` = 0 |
 | CL_ULPS_EXIT | LP-10 | LP-11 → CL_STOP | `cl_ulpsclknot` = 0, `cl_ulpsactivenot` = 1 **[CSI]** |
 | CL_WAIT | any | LP-11 → CL_STOP | - |
 
 Figure 4-4 shows the FSM and its settle counter.
-- Every state except CL_INIT goes to CL_STOP on LP-11 ⚠️.
+- Each exit takes effect at the next `core_clk` edge after its condition is sampled.
+- Every state except CL_INIT goes to CL_STOP on LP-11, and LP-11 takes precedence over every other
+  exit ⚠️. The hold of a disabled lane in CL_INIT takes precedence over LP-11 (Table 5-6).
 - Outputs not listed keep their inactive value (§5.1), except that `cl_term_en` stays 1 from
-  CL_HS_PRPR to CL_HS_END and `cl_hs_en` stays 1 in CL_HS_TERM and CL_HS_CLK ⚠️. The outputs are
-  registers, so the AFE controls are glitch-free.
+  CL_HS_PRPR to CL_HS_END and `cl_hs_en` stays 1 in CL_HS_TERM and CL_HS_CLK ⚠️. The outputs of
+  Table 4-4 are registers, so the AFE controls are glitch-free.
+- Aborted HS request: only an HS request that leaves CL_HS_RQST on LP-10 is aborted. It is a status
+  event of Block No. 8 (§4.10) and no PPI error. An HS request that ends on LP-11, and an aborted ULPS
+  entry (CL_ULPS_RQST left on LP-01), are not counted ⚠️.
 - CL_INIT ends when Block No. 6 reports that the lane has seen LP-11 for `tinit_cyc` (§4.7).
 - The settle counter counts `core_clk` cycles in CL_HS_TERM and restarts outside it. CL_HS_TERM lasts
   at least `clk_settle_cyc` cycles and ends once the clock is active ⚠️ (Figure 5-7): TCLK-ZERO,
@@ -821,7 +827,9 @@ about 18 byte clocks after LP-11 at 1500 Mb/s and 7 at 80 Mb/s, while Bn reaches
   No. 4 of each data lane (§4.2), and the level synchronizers
   of `cl_enable`, `dl_enable_x` and `forcerxmode_x` (§4.1). The synchronized enables go to Block No. 7.
   A lane whose enable is Low is held in its INIT state; a data lane returns to DL_INIT when its
-  synchronized `forcerxmode_x` rises ⚠️.
+  synchronized `forcerxmode_x` rises ⚠️. After a disable, `cl_init_done` (`dl_init_done` of the lane)
+  is Low again by the first `core_clk` edge where the synchronized enable is sampled High; the same
+  holds for `dl_init_done` after the rise of the synchronized `forcerxmode_x` ⚠️ (OPEN K9).
 - Initialization (D-PHY [1] ✅): after `phy_core_rst` release, enable, or a rising `forcerxmode_x`,
   a lane ignores all line states until it has observed LP-11 for `tinit_cyc`. `init_done` rises when the
   clock lane and every enabled data lane have completed initialization **[CSI]** C14, C16.
@@ -885,7 +893,7 @@ chapter 6.
 Status: the lane FSM states, and a sticky flag with a counter for each of seven events ⚠️:
 - per data lane: SoT errors (`errsoths_x`), SoT sync errors (`errsotsynchs_x`), EoT sync errors, HS RX
   timeouts, escape errors and escape timeouts;
-- for the clock lane: aborted clock-lane requests.
+- for the clock lane: aborted HS requests of the clock lane (CL_HS_RQST left on LP-10, §4.4).
 
 Figure 4-13 shows the block.
 - The configuration fields are registers of `core_clk`, used quasi-statically by the other blocks
@@ -1000,7 +1008,8 @@ some bursts have.
     `rxbyteclkhs` starts within about one byte clock after it. `cl_rxclkactivehs` falls at most
     60 ns after the last clock edge, within TCLK-MISS (§4.3, §4.4) ⚠️.
 - Initialization (Figure 5-8): after `phy_core_rst` and the enables, each lane leaves its INIT state
-  after `tinit_cyc` cycles of LP-11, and `init_done` follows (§4.7; exact semantics OPEN K6)
+  after `tinit_cyc` cycles of LP-11, and `init_done` follows: it rises at the same `core_clk` edge as the
+  Stop state of the lanes or later (§4.7; exact semantics OPEN K6)
   **[CSI]** C14, C16.
 
 ![Figure 5-1: HS receive at the PPI](figures/ftel_dphy_rx_wave_hs_rx.svg)
@@ -1099,7 +1108,7 @@ second. Its address space is 128 bytes of 32-bit registers (chapter 6).
 | `sts_errsoths_tgl`, `sts_errsotsynchs_tgl`, `sts_erreotsync_tgl` | In | `PARA_NUM_LANES` each | Status toggles of Block No. 4: SoT error, SoT sync error, EoT sync error |
 | `sts_hs_rx_timeout_tgl` | In | `PARA_NUM_LANES` | Status toggle of the HS receive timeout |
 | `sts_erresc_tgl`, `sts_esc_timeout_tgl` | In | `PARA_NUM_LANES` each | Status toggles: escape error, escape timeout |
-| `sts_cl_abort_tgl` | In | 1 | Status toggle: aborted clock-lane request |
+| `sts_cl_abort_tgl` | In | 1 | Status toggle: aborted HS request of the clock lane (CL_HS_RQST left on LP-10, §4.4) |
 | `phy_core_rst` | In | 1 | `phy_core_rst` of the PPI (asynchronous, active High) |
 | `cl_enable` | In | 1 | `cl_enable` of the PPI |
 | `dl_enable` | In | `PARA_NUM_LANES` | `dl_enable_x` of the PPI |
@@ -1158,13 +1167,13 @@ on its own. Block No. 5 is not in R1 (§4.8) and the ports of Block No. 8 are in
 |---|---|---|---|---|---|
 | `core_clk` | In | 1 | - | PPI `core_clk` | Clock of the block (Table 4-1) |
 | `core_rst_n` | In | 1 | `core_clk` | No.6 `core_rst_n` | Reset of the `core_clk` domain, active Low (§4.2) |
-| `en` | In | 1 | `core_clk` | No.6 `cl_en` | `cl_enable` synchronized into `core_clk`: Low holds the FSM in CL_INIT (§4.2, §4.7) |
+| `en` | In | 1 | `core_clk` | No.6 `cl_en` | `cl_enable` synchronized into `core_clk`: Low holds the FSM in CL_INIT from the next `core_clk` edge, before every exit of Table 4-4. A hold, not a reset: `core_rst_n` is the only reset of the block, and `sts_abort_tgl` keeps its value (§4.2, §4.7) |
 | `init_done` | In | 1 | `core_clk` | No.6 `cl_init_done` | The clock lane has seen LP-11 for `tinit_cyc`: ends CL_INIT (§4.4, §4.7) |
 | `lp_state` | In | 2 | `core_clk` | No.1 `cl_lp_state` | Line state of the clock lane (§4.3) |
 | `clk_active` | In | 1 | `core_clk` | No.1 `cl_clk_active` | Clock active (§4.3, §4.4) |
 | `stopstate`, `ulpsactivenot`, `ulpsclknot`, `rxclkactivehs` | Out | 1 each | `core_clk` | No.7 `cl_stopstate`, `cl_ulpsactivenot`, `cl_ulpsclknot`, `cl_rxclkactivehs` | `cl_stopstate`, `cl_ulpsactivenot`, `cl_ulpsclknot` and `cl_rxclkactivehs` of Table 4-4 |
 | `sts_state` | Out | 4 | `core_clk` | No.8 `sts_cl_state` | State of the clock-lane FSM (Table 4-4, Table 6-3) |
-| `sts_abort_tgl` | Out | 1 | `core_clk` | No.8 `sts_cl_abort_tgl` | Status toggle of the aborted clock-lane requests (Table 4-4, §4.10) |
+| `sts_abort_tgl` | Out | 1 | `core_clk` | No.8 `sts_cl_abort_tgl` | Status toggle of the aborted HS requests of the clock lane, CL_HS_RQST left on LP-10 (Table 4-4, §4.10) |
 | `hs_en`, `term_en` | Out | 1 each | `core_clk` | No.1 `cl_hs_en`, `cl_term_en` | `cl_hs_en` and `cl_term_en` of Table 4-4 |
 | `byteclk_en` | Out | 1 | `core_clk` | No.1 `byteclk_en` | Byte-clock enable of Table 4-4 |
 | `cfg_clk_settle_cyc` | In | 8 | `core_clk` | No.6 `cfg_clk_settle_cyc` | `clk_settle_cyc` (Table 3-2), quasi-static (Table 4-2) |
@@ -1223,8 +1232,8 @@ on its own. Block No. 5 is not in R1 (§4.8) and the ports of Block No. 8 are in
 | `cl_en` | Out | 1 | `core_clk` | No.2 `en`, No.7 `cl_en` | `cl_enable` synchronized (§4.7) |
 | `dl_en` | Out | `PARA_NUM_LANES` | `core_clk` | No.3 `en`, No.7 `dl_en` | Bit x: `dl_enable_x` synchronized (§4.7) |
 | `force_rise` | Out | `PARA_NUM_LANES` | `core_clk` | No.3 `force_rise` | Bit x: High for one cycle at the rise of the synchronized `forcerxmode_x` ⚠️ (§4.7) |
-| `cl_init_done` | Out | 1 | `core_clk` | No.2 `init_done` | The clock lane is initialized (§4.7) |
-| `dl_init_done` | Out | `PARA_NUM_LANES` | `core_clk` | No.3 `init_done` | Bit x: data lane x is initialized (§4.7) |
+| `cl_init_done` | Out | 1 | `core_clk` | No.2 `init_done` | The clock lane is initialized (§4.7); Low again by the first edge where `cl_en` is High after a disable ⚠️ (OPEN K9) |
+| `dl_init_done` | Out | `PARA_NUM_LANES` | `core_clk` | No.3 `init_done` | Bit x: data lane x is initialized (§4.7); Low again by the first edge where bit x of `dl_en` is High after a disable, and likewise after a pulse of `force_rise` ⚠️ (OPEN K9) |
 | `init_done` | Out | 1 | `core_clk` | No.7 `init_done` | `init_done` (§4.7) |
 | `hs_rx_timeout`, `esc_timeout` | Out | `PARA_NUM_LANES` each | `core_clk` | No.3 `hs_rx_timeout`, `esc_timeout` | Bit x: HS RX timeout and escape watchdog of data lane x expired (§4.7) |
 | `cfg_hs_settle_cyc`, `cfg_clk_settle_cyc` | Out | 8 each | `core_clk` | No.3 `cfg_hs_settle_cyc`, No.2 `cfg_clk_settle_cyc` | `hs_settle_cyc` and `clk_settle_cyc` (Table 3-2) |
@@ -1286,7 +1295,7 @@ deskew bypass `deskew_bypass` (R2, §4.10).
 | 0x30 | `CNT_HS_RX_TIMEOUT` | RO | 0x0000_0000 | HS receive timeout counters, as above |
 | 0x34 | `CNT_ERRESC` | RO | 0x0000_0000 | Escape error counters, as above |
 | 0x38 | `CNT_ESC_TIMEOUT` | RO | 0x0000_0000 | Escape timeout counters, as above |
-| 0x3C | `CNT_CL_ABORT` | RO | 0x0000_0000 | Aborted clock-lane request counter, bits 7:0 |
+| 0x3C | `CNT_CL_ABORT` | RO | 0x0000_0000 | Counter of the aborted HS requests of the clock lane, bits 7:0 |
 
 **Table 6-2: Fields of the registers of Block No. 8**
 
@@ -1308,14 +1317,14 @@ deskew bypass `deskew_bypass` (R2, §4.10).
 | `STS_STICKY` | 15:12 | `hs_rx_timeout` | Bit x: HS receive timeout |
 | `STS_STICKY` | 19:16 | `erresc` | Bit x: escape error |
 | `STS_STICKY` | 23:20 | `esc_timeout` | Bit x: escape timeout |
-| `STS_STICKY` | 24 | `cl_abort` | Aborted clock-lane request |
+| `STS_STICKY` | 24 | `cl_abort` | Aborted HS request of the clock lane (CL_HS_RQST left on LP-10, §4.4) |
 | `CNT_ERRSOTHS` | 8x+7 to 8x | `cnt_x` | SoT error counter of lane x: its low `PARA_CNT_WIDTH` bits count and saturate, the other bits read 0 |
 | `CNT_ERRSOTSYNCHS` | 8x+7 to 8x | `cnt_x` | SoT sync error counter of lane x, as above |
 | `CNT_ERREOTSYNC` | 8x+7 to 8x | `cnt_x` | EoT sync error counter of lane x, as above |
 | `CNT_HS_RX_TIMEOUT` | 8x+7 to 8x | `cnt_x` | HS receive timeout counter of lane x, as above |
 | `CNT_ERRESC` | 8x+7 to 8x | `cnt_x` | Escape error counter of lane x, as above |
 | `CNT_ESC_TIMEOUT` | 8x+7 to 8x | `cnt_x` | Escape timeout counter of lane x, as above |
-| `CNT_CL_ABORT` | 7:0 | `cnt` | Aborted clock-lane request counter, as above |
+| `CNT_CL_ABORT` | 7:0 | `cnt` | Counter of the aborted HS requests of the clock lane, as above |
 
 **Table 6-3: Codes of the lane FSM states in `STS_STATE`**
 
@@ -1380,6 +1389,8 @@ is lower, and the choice is unchanged.
 
 Still OPEN with the AFE team: the maximum line rate of the HS-RX; the clock-to-data delay difference
 and the duty cycle of the DDR clock at the AFE outputs, which share the sampler window with this IP;
+the difference between the LP-RX and HS-RX delays, which adds to the margin of `eot_skip_bytes`
+(Table 3-2);
 the HS-RX outputs while disabled and while starting; one enable or two per lane for the HS-RX and the
 termination; termination timing; the maximum LP glitch width; a delay line for deskew (R2). OPEN with
 physical design: the cell library and its body bias, the sign-off corners, and the hand placement of
@@ -1677,6 +1688,9 @@ pair of their lane (OPEN ADR-001 for the hand placement).
   - P/N-swapped and remapped lanes, in both HS and LP; the reset map; a map that is not a permutation.
   - Enables, also changed during a burst; `forcerxmode_x` held High until Stop has lasted TINIT, as the
     CSI-2 Rx controller does; `phy_core_rst`, TINIT and `init_done`.
+  - Re-initialization at the PPI: after `cl_enable` rises again, also after a disable of a few
+    `core_clk` cycles, `cl_stopstate` stays 0 until the clock lane has seen LP-11 for TINIT
+    (`tinit_cyc`, §4.7).
   - Deskew burst detection (R1) and calibration (R2).
 - **PPI monitor.** Checks the relations of Figures 5-1 to 5-8 on every burst and LP sequence.
 - **Integration.** Co-simulation with the CSI-2 Rx controller RTL, checking the expectations of its
@@ -1701,7 +1715,8 @@ pair of their lane (OPEN ADR-001 for the hand placement).
 | K5 | Register map of the CSI-2 Rx controller (PHY_CONFIG, PHY_STATUS, LANE_STATUS) | - | CSI team |
 | K6 | `phy_core_rst` polarity and synchronicity; whether it is a reset-type port under the wrapper convention of the SoC (active-low `_n` at the wrapper); exact `init_done` and `forcerxmode_x` semantics | Active High, asynchronous; wrapper port active-low with the inverter inside `m_ftel_dphy_rx_wrap`; `forcerxmode_x` restarts initialization on its rising edge (§4.2) | CSI team |
 | K8 | Longest HS burst per lane over all sensor modes and lane/rate combinations (sizes `hs_rx_timeout_cyc`) | 5802-byte line at 80 Mb/s on one lane | CSI team |
-| ADR-001 | AFE interface details: maximum line rate of the HS-RX, clock-to-data delay difference and duty cycle of the DDR clock at the AFE outputs, HS-RX outputs while disabled or starting, one or two enables per lane, termination timing, maximum LP glitch width, delay line (R2); the cell library and its body bias, the sign-off corners, and the hand placement of the samplers and of the half-period path of the deserializer | Boundary: option A, announced by the AFE team (the AFE has the line receivers and the termination only; this IP samples, deserializes and aligns); details as assumed in §4.3 and §5.2 | AFE team; physical design |
+| K9 | Re-initialization inside the IP: after a disable, Block No. 6 lowers the `init_done` of the lane (`cl_init_done`, bit x of `dl_init_done`) by the first `core_clk` edge where the synchronized enable is sampled High, and lowers bit x of `dl_init_done` after a pulse of `force_rise` (§4.7, Table 5-9) | As in §4.7; checked with the verification of Block No. 6 | This IP |
+| ADR-001 | AFE interface details: maximum line rate of the HS-RX, clock-to-data delay difference and duty cycle of the DDR clock at the AFE outputs, difference between the LP-RX and HS-RX delays (Table 3-2, `eot_skip_bytes`), HS-RX outputs while disabled or starting, one or two enables per lane, termination timing, maximum LP glitch width, delay line (R2); the cell library and its body bias, the sign-off corners, and the hand placement of the samplers and of the half-period path of the deserializer | Boundary: option A, announced by the AFE team (the AFE has the line receivers and the termination only; this IP samples, deserializes and aligns); details as assumed in §4.3 and §5.2 | AFE team; physical design |
 | ADR-004 | Deskew algorithm, tap resolution and periodic calibration (R2) | Centre of the passing window; initial calibration only; needs a delay line, which the AFE does not have (§4.8) | This IP, after ADR-001 and S4 |
 | S4 | Tx deskew behaviour (initial / periodic, exact pattern) | D-PHY v1.2 pattern [3] 🌐 | Tx side |
 | S5 | Tx timing table, in particular the maximum THS-TRAIL (sizes `PARA_EOT_DELAY_BYTES`) | Specification minimums | Tx side |

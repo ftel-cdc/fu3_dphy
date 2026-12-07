@@ -3,15 +3,15 @@ block: dl_ctrl
 block_no: 3
 title: Data Lane Control
 top_module: m_ftel_dphy_rx_dl_ctrl
-version: "0.2"
-date: "2026-12-05"
+version: "0.3"
+date: "2026-12-07"
 has:
   function: ["4.5", "4.7"]
   tables: ["Table 6-3"]
   links_section: "5.4"
   pins: ["Table 5-7"]
   requirements: [Q2, Q4, Q7, Q8, Q9, C9, C11, C12, C13, C14, C16]
-  decisions: [ADR-006, ADR-007, T1, K2, K6, S12]
+  decisions: [ADR-006, ADR-007, T1, K2, K6, K9, S12]
   parameters: [PARA_STOP_DRAIN_EN]
   context: ["4.1", "4.2"]
   external:

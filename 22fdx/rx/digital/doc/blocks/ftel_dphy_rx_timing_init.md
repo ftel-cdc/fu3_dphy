@@ -3,15 +3,15 @@ block: timing_init
 block_no: 6
 title: Timing and Init Control
 top_module: m_ftel_dphy_rx_timing_init
-version: "0.2"
-date: "2026-12-05"
+version: "0.3"
+date: "2026-12-07"
 has:
   function: ["4.7", "4.2"]
   tables: []
   links_section: "5.4"
   pins: ["Table 5-9"]
   requirements: [Q6, C14, C15, C16]
-  decisions: [K6, K8]
+  decisions: [K6, K8, K9]
   parameters: [PARA_NUM_LANES]
   context: ["4.1"]
   external:
@@ -19,6 +19,7 @@ has:
     Table 5-1: "the PPI signals, the interface to the CSI-2 Rx controller, with the domain of each as the controller sees it; this block takes `core_clk`, `phy_core_rst`, `cl_enable`, `dl_enable_x` and `forcerxmode_x` from it"
     Table 5-2: "the AFE interface signals; this block takes the DDR clock `afe_cl_hs_clk` from it, for the reset synchronizer of the DDR-clock domain"
     Table 5-4: "the ports of Block No. 8 besides the APB; this block takes the six timing fields, `cfg_hs_settle_cyc` to `cfg_eot_skip_bytes`, from it and drives `sts_hs_rx_timeout_tgl` and `sts_esc_timeout_tgl` there"
+    Table 5-6: "the ports of Block No. 2, Clock Lane Control; its `en` input is `cl_en` of this block, and a Low `en` holds the clock lane in CL_INIT from the next `core_clk` edge"
     Table 6-3: "the codes of the lane FSM states; this block reads the states of the data lanes at `dl_state` in these codes"
     "4.8": "the Deskew Controller, Block No. 5, of release R2; no part of this block"
     "5.3": "the configuration and status interface: the ports of Block No. 8, Tables 5-3 and 5-4"

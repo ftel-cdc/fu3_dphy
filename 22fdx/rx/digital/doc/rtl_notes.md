@@ -234,7 +234,9 @@ on LP-10): Table 4-4 gives the status flag to that row alone, and calls the othe
 not a flag). Until 2026-12-07 the RTL counted any entry into CL_WAIT, the ULPS one too (N-5); the
 verification of Block No. 2 in place found it (Phase 5 of P5.4: 6 of 13 tests failed on the toggle
 alone, all 13 pass with the one-line fix). Only the status toggle and the counter of Block No. 8
-change; the PPI and the AFE outputs do not.
+change; the PPI and the AFE outputs do not. HAS v0.23 states the rule (§4.4, Table 4-4, §4.10, Tables
+5-4, 5-6, 6-1 and 6-2: aborted HS requests of the clock lane; an HS request ended by LP-11 and an
+aborted ULPS entry are not counted).
 
 **D-15 Priority encoders without loops** (HIGH). The lowest set bit is isolated as a one-hot vector
 (`v & (~v + 1)`) and encoded by OR-reduction in generate blocks. Loops that assign a variable several
@@ -537,7 +539,7 @@ writing the RTL these points were read literally; the HAS could state them to re
 | N-2 | Escape watchdog expiry and a line-state transition in the same cycle | The line-state transition wins (D-8) |
 | N-3 | Line states not named in Tables 4-4 and 4-5 (e.g. LP-01 in DL_LP_RQST, LP-00 in DL_STOP) | The state is kept (D-8) |
 | N-4 | `rxclkesc_x` is the XOR of the synchronized Dp and Dn, combinational | Cannot glitch in escape mode (one line changes at a time); a direct LP-01 ↔ LP-10 change could |
-| N-5 | Status of aborted clock-lane requests | Closed 2026-12-07: aborted HS requests only (D-14); before, both HS and ULPS aborts. The HAS states it at its next revision |
+| N-5 | Status of aborted clock-lane requests | Closed 2026-12-07: aborted HS requests only (D-14); before, both HS and ULPS aborts. Stated by HAS v0.23 (§4.4, §4.10) |
 | N-6 | Loss of the clock, HAS v0.13: `cl_rxclkactivehs` falls 50-60 ns after the last clock edge | The toggles change on rising edges only. The trail ends on a falling edge, and near 800 and 1600 Mb/s the edge toggle aliases. Simulation (§8): 38.5-42.2 ns after the last edge at 80 Mb/s, at most 54.7 ns at every rate. HAS v0.14 states the upper bound, at most 60 ns, which is TCLK-MISS |
 
 ## 6. Timing constraints and trial synthesis (Stage D)

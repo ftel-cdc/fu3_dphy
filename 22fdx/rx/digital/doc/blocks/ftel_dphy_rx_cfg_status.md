@@ -3,8 +3,8 @@ block: cfg_status
 block_no: 8
 title: Configuration and Status
 top_module: m_ftel_dphy_rx_cfg_status
-version: "0.1"
-date: "2026-11-28"
+version: "0.2"
+date: "2026-12-07"
 has:
   function: ["4.10", "5.3", "6"]
   pins: ["Table 5-3", "Table 5-4"]
@@ -15,6 +15,7 @@ has:
   external:
     ADR-005: "the decision on the configuration path, option B (decided): Block No. 8 is an APB subordinate of this IP outside the wrapper; the row K3 / ADR-005 of Table 9-1 in Part 5"
     R1: "the first release of the IP, the one this block is made for"
+    "4.4": "Clock Lane Control, Block No. 2: it defines the aborted HS request of the clock lane (CL_HS_RQST left on LP-10), the event that `sts_cl_abort_tgl` reports; an HS request ended by LP-11 and an aborted ULPS entry are not counted"
     R2: "the second release of the IP, which adds the deskew calibration; no part of this block"
     Table 3-2: "the run-time timing fields of the receiver core with the basis of their defaults; their offsets, widths and reset values in this block are those of Table 6-1 and Table 6-2"
     Table 4-4: "the states of the clock-lane FSM of the receiver core; this block only reads their codes (Table 6-3)"

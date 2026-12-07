@@ -1,6 +1,6 @@
 # ftel_dphy_rx_top - MIPI D-PHY Receiver Macro High-Level Architecture Specification
 
-**DRAFT v0.3**: architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.4**: architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -10,6 +10,7 @@ default assumption used by this draft; they are tracked in chapter 9.
 | v0.1 (draft) | 2026-11-26 | Ho Khanh Linh | First draft: the receiver macro with its high-speed pads, the receiver core, the configuration and status registers behind an SPI subordinate, and the debug output of the PPI on GPIO pins; macro pins, register map, decisions and open items |
 | v0.2 (draft) | 2026-11-27 | Ho Khanh Linh | Module names take the FX1 prefix of the SoC physical-design flow (`m_ftel_dphy_rx_top_wrap` and its blocks) and the sign-off define is `FTEL_SIGNOFF`; no technical change |
 | v0.3 (draft) | 2026-11-28 | Ho Khanh Linh | Block No. 3 takes the access of its generated register file: every APB access takes three `core_clk` cycles, with `pready` Low in the first access cycle; the SPI subordinate waits for `pready` (§4.5, §4.6). Chapter 6 as the receiver core: lane-map fields by the lane count, counter fields `cnt_x` with their low `PARA_CNT_WIDTH` bits; `PARA_CNT_WIDTH` 1 to 8 (Table 3-1) |
+| v0.4 (draft) | 2026-12-07 | Ho Khanh Linh | The status event of the clock lane is the aborted HS request only: an HS request ended by LP-11 and an aborted ULPS entry are not counted (§4.5, Tables 6-1 and 6-4) |
 
 ## Conventions
 
@@ -225,7 +226,8 @@ APB subordinate at base address 0x080 (Table 6-1), clocked by `core_clk`.
   - six per lane: SoT error (`sts_errsoths_tgl`), SoT sync error (`sts_errsotsynchs_tgl`), EoT sync
     error (`sts_erreotsync_tgl`), HS receive timeout (`sts_hs_rx_timeout_tgl`), escape error
     (`sts_erresc_tgl`) and escape timeout (`sts_esc_timeout_tgl`);
-  - one for the clock lane: aborted clock-lane request (`sts_cl_abort_tgl`).
+  - one for the clock lane: aborted HS request of the clock lane, LP-10 after the LP-01 of an HS request
+    (`sts_cl_abort_tgl`); an HS request ended by LP-11 and an aborted ULPS entry are not counted.
 - **Clear:** writing 1 to a bit of `STS_STICKY` clears that flag and its counter. An event in the same
   cycle as the clear wins: the flag stays set and the counter becomes 1 ⚠️.
 - **Clear of the toggles:** the core clears its status toggles on a PHY reset, and those of the SoT, SoT
@@ -418,7 +420,7 @@ not listed reads 0 and ignores writes.
 | 0x0B0 | `CNT_HS_RX_TIMEOUT` | RO | 0x0000_0000 | 3 | HS receive timeout counters |
 | 0x0B4 | `CNT_ERRESC` | RO | 0x0000_0000 | 3 | Escape error counters |
 | 0x0B8 | `CNT_ESC_TIMEOUT` | RO | 0x0000_0000 | 3 | Escape timeout counters |
-| 0x0BC | `CNT_CL_ABORT` | RO | 0x0000_0000 | 3 | Aborted clock-lane request counter |
+| 0x0BC | `CNT_CL_ABORT` | RO | 0x0000_0000 | 3 | Counter of the aborted HS requests of the clock lane |
 
 **Table 6-2: Fields of the top registers**
 
@@ -470,9 +472,9 @@ The values for a line rate come with the receiver core; the bring-up sequence is
 | `STS_STICKY` | 15:12 | `hs_rx_timeout` | Bit x: HS receive timeout |
 | `STS_STICKY` | 19:16 | `erresc` | Bit x: escape error |
 | `STS_STICKY` | 23:20 | `esc_timeout` | Bit x: escape timeout |
-| `STS_STICKY` | 24 | `cl_abort` | Aborted clock-lane request |
+| `STS_STICKY` | 24 | `cl_abort` | Aborted HS request of the clock lane |
 | `CNT_*` (per lane) | 8x+7 to 8x | `cnt_x` | Events of lane x since the last clear: the low `PARA_CNT_WIDTH` bits count and saturate, the other bits read 0 |
-| `CNT_CL_ABORT` | 7:0 | `cnt` | Aborted clock-lane requests since the last clear, as above |
+| `CNT_CL_ABORT` | 7:0 | `cnt` | Aborted HS requests of the clock lane since the last clear, as above |
 
 **Table 6-5: Codes of the lane FSM states**
 

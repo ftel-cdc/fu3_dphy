@@ -1,7 +1,8 @@
 // Figure 5-8 - initialization (spec.md 5.1; 4.2, 4.7; bring-up sequence of the CSI-2 Rx controller).
 // phy_core_rst is asserted for at least 40 core_clk cycles; after its release and the enables, each
 // lane counts consecutive LP-11 cycles and leaves its INIT state at tinit_cyc; init_done is the
-// registered AND of the clock lane and every enabled data lane (exact semantics OPEN K6).
+// registered AND of the clock lane and every enabled data lane, so it rises at the same core_clk edge as
+// the Stop state of the lanes or later (exact semantics OPEN K6).
 { signal: [
   { name: 'phy_core_rst',          wave: '1.0..|...' },
   {                                                   node: 'A.B......' },
@@ -18,6 +19,6 @@
 ],
   edge: ['A<->B >= 40 core_clk', 'C<->D TINIT (tinit_cyc)'],
   head: { text: 'Initialization of the lanes' },
-  foot: { text: 'counting restarts on any line state other than LP-11; init_done semantics OPEN K6' },
+  foot: { text: 'counting restarts on any line state other than LP-11; init_done rises with the Stop state or later (OPEN K6)' },
   config: { hscale: 2, arcFontSize: 12 }
 }

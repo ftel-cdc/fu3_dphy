@@ -40,6 +40,12 @@
         <mxCell id="uex" value="CL_ULPS_EXIT" style="ellipse;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;spacing=2;" vertex="1" parent="1">
           <mxGeometry x="1055.0" y="585.0" width="210" height="70" as="geometry" />
         </mxCell>
+        <mxCell id="any_st" value="any state" style="text;html=1;whiteSpace=wrap;fontSize=18;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="330" width="140" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_en" value="en Low (No.6)&lt;br&gt;or core_rst_n" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="any_st" target="init">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
         <mxCell id="t_init" value="init done&lt;br&gt;(No.6)" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="init" target="stop">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="0" y="-24" as="offset" />
@@ -135,8 +141,8 @@
         <mxCell id="o_hte" value="cl_term_en = 1,&lt;br&gt;cl_hs_en = 1" style="text;html=1;whiteSpace=wrap;fontSize=18;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
           <mxGeometry x="1250" y="45" width="260" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="o_hck" value="cl_term_en = 1,&lt;br&gt;cl_hs_en = 1,&lt;br&gt;cl_rxclkactivehs = 1" style="text;html=1;whiteSpace=wrap;fontSize=18;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
-          <mxGeometry x="1250" y="420" width="260" height="76" as="geometry" />
+        <mxCell id="o_hck" value="cl_term_en = 1,&lt;br&gt;cl_hs_en = 1,&lt;br&gt;cl_rxclkactivehs = 1,&lt;br&gt;byte-clock enable = 1" style="text;html=1;whiteSpace=wrap;fontSize=18;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="420" width="260" height="100" as="geometry" />
         </mxCell>
         <mxCell id="o_hen" value="cl_term_en = 1" style="text;html=1;whiteSpace=wrap;fontSize=18;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
           <mxGeometry x="960" y="420" width="220" height="30" as="geometry" />
@@ -147,8 +153,8 @@
         <mxCell id="o_uex" value="cl_ulpsclknot = 0" style="text;html=1;whiteSpace=wrap;fontSize=18;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
           <mxGeometry x="1050" y="540" width="230" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="n_any" value="Every state except CL_INIT goes to CL_STOP on LP-11; only the regular LP-11 exits are drawn.&lt;br&gt;Outputs not written beside a state keep their inactive value. The aborted request sets a status flag (No.8)." style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
-          <mxGeometry x="20" y="770" width="1480" height="60" as="geometry" />
+        <mxCell id="n_any" value="Every state except CL_INIT goes to CL_STOP on LP-11; only the regular LP-11 exits are drawn. en Low (No.6) or core_rst_n sends every state to CL_INIT.&lt;br&gt;Outputs not written beside a state keep their inactive value. Only the aborted HS request (LP-10 in CL_HS_RQST) is a status event (No.8); the aborted ULPS entry (LP-01 in CL_ULPS_RQST) is not." style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="20" y="770" width="1480" height="90" as="geometry" />
         </mxCell>
         <mxCell id="g_set" value="&lt;b&gt;settle counter&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;dashed=1;dashPattern=8 4;" vertex="1" parent="1">
           <mxGeometry x="1540" y="60" width="430" height="400" as="geometry" />
@@ -217,8 +223,8 @@
             <mxPoint x="1620" y="136" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="cmp" value="= clk_settle_cyc" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
-          <mxGeometry x="1690" y="360" width="260" height="44" as="geometry" />
+        <mxCell id="cmp" value="count + 1 &gt;= clk_settle_cyc" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="360" width="310" height="44" as="geometry" />
         </mxCell>
         <mxCell id="w_cmp" value="" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;edgeStyle=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
@@ -228,14 +234,14 @@
         </mxCell>
         <mxCell id="w_done" value="" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;edgeStyle=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1690" y="382" as="sourcePoint" />
+            <mxPoint x="1640" y="382" as="sourcePoint" />
             <mxPoint x="1560" y="382" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t_done" value="settle done (to the FSM)" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
-          <mxGeometry x="1548" y="400" width="400" height="50" as="geometry" />
+        <mxCell id="t_done" value="settle done (to the FSM); the count stops at settle done" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
+          <mxGeometry x="1548" y="408" width="420" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="n_io" value="&lt;b&gt;Inputs&lt;/b&gt;: LP state, clock active (No.1); init done, clk_settle_cyc (No.6).&lt;br&gt;&lt;b&gt;Outputs&lt;/b&gt;: cl_stopstate, cl_rxclkactivehs, cl_ulpsclknot, cl_ulpsactivenot (No.7); cl_hs_en, cl_term_en (No.1); state, aborted request (No.8)." style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=top;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
+        <mxCell id="n_io" value="&lt;b&gt;Inputs&lt;/b&gt;: LP state, clock active (No.1); en, init done, clk_settle_cyc, core_rst_n (No.6).&lt;br&gt;&lt;b&gt;Outputs&lt;/b&gt;: cl_stopstate, cl_rxclkactivehs, cl_ulpsclknot, cl_ulpsactivenot (No.7); cl_hs_en, cl_term_en, byte-clock enable (No.1); state, status toggle of the aborted HS requests (No.8)." style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=top;strokeColor=none;fillColor=none;spacing=2;" vertex="1" parent="1">
           <mxGeometry x="1540" y="480" width="440" height="280" as="geometry" />
         </mxCell>
         <mxCell id="leg_frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=none;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1">

@@ -1,8 +1,8 @@
 {
  "ip": "ftel_dphy_rx",
  "generated_by": "flow_check.py --phase P3a",
- "spec_sha256": "57bbd817b88867462464ef10727ea66f4d4697b349852ccb35f6bdc65c3dab4b",
- "structured_spec_sha256": "6c91148ad67efa2e13edcf78c0a69045216691e808db98db820d79d63f556987",
+ "spec_sha256": "d4cdf6037b1e692a6a152cd39f1e2db4aa67080ff66718e209acbc4df3744062",
+ "structured_spec_sha256": "14ca5f3b5e3e32b2502703d0a51a05b3ce6de02c0cf04b14e21b801a3cbe475f",
  "rtl": {
   "logical/ftel_dphy_rx_config_pkg.sv": "47db4b2642fa1f80ab641415eff82f214b81adebad5ca7cf34ecf43da475435a",
   "logical/ftel_dphy_rx_pkg.sv": "5a04754e2101c5be228fb78823410a16ea20d2b5bcaaf32e6f2adf7609b8100e",
@@ -13,7 +13,7 @@
   "logical/m_ftel_dphy_rx_cfg_status_clr.sv": "e85cf8db750a617a6a8f0382d648f4e845be89cc952d6296b6527470e91e229e",
   "logical/m_ftel_dphy_rx_cfg_status_evt.sv": "c69509e939f06e5aa13eb053d7f9d4977a2cca6a70bf4441b3d75f1ed7fe8a3c",
   "logical/m_ftel_dphy_rx_cg.sv": "7b85bfd5e7e097ba8b843a0a614243d811b8cde1de6c9a50ef4d90776996a7dd",
-  "logical/m_ftel_dphy_rx_cl_ctrl.sv": "31dec311965cd3a88da1a1ba4ff975f904ab3c40292fbce76dabbb938d75d2da",
+  "logical/m_ftel_dphy_rx_cl_ctrl.sv": "250f6e2eb3af75f1495564b12d8da7b468d9ee24a3ae1e030ecf00479ed4da1c",
   "logical/m_ftel_dphy_rx_clk_act.sv": "a12386f8f3956c1e2cecd3069a2ea1a9ae7d17422e96f936ae62a0c2eccacbb5",
   "logical/m_ftel_dphy_rx_clk_inv.sv": "23a282fc45b4493a07bb45178d9075eba0d3901130aad056ccb9cac23a7673ed",
   "logical/m_ftel_dphy_rx_csr.sv": "80ec4a70cd1d3fe561959d1cff5f48ddd295a6fd6304d20d001d39be8ac60abb",
@@ -7631,8 +7631,10 @@
    "excluded_reason": "row of Table 5-9 (§5.4): restates the port cl_init_done of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag",
    "rtl_traced": false,
    "rtl_files": [],
-   "provisional": false,
-   "open_item_ref": [],
+   "provisional": true,
+   "open_item_ref": [
+    "K9"
+   ],
    "open_tags": []
   },
   {
@@ -7644,8 +7646,10 @@
    "excluded_reason": "row of Table 5-9 (§5.4): restates the port dl_init_done of Block No. 6; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag",
    "rtl_traced": false,
    "rtl_files": [],
-   "provisional": false,
-   "open_item_ref": [],
+   "provisional": true,
+   "open_item_ref": [
+    "K9"
+   ],
    "open_tags": []
   },
   {
@@ -7987,6 +7991,116 @@
    "provisional": true,
    "open_item_ref": [
     "K2"
+   ],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-549",
+   "block": "No.2",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "§4.4: each exit of the clock-lane FSM takes effect at the next core_clk edge; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 2 (verification/cl_ctrl), not by a tag",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-550",
+   "block": "No.2",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "§4.4: the hold of a disabled clock lane takes precedence over LP-11; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 2 (verification/cl_ctrl), not by a tag",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-551",
+   "block": "No.2",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "§4.4: only an HS request left on LP-10 is an aborted HS request and a status event; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 2 (verification/cl_ctrl), not by a tag",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-552",
+   "block": "No.2",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "§4.4: an HS request ended by LP-11 and an aborted ULPS entry are not counted; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 2 (verification/cl_ctrl), not by a tag",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-553",
+   "block": "No.6",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "§4.7, OPEN K9 (owned by this IP): Block No. 6 lowers the init_done of a lane after a disable; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 6 (timing_init), not by a tag or an OPEN tag",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": true,
+   "open_item_ref": [
+    "K9"
+   ],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-554",
+   "block": "No.6",
+   "category": "functional",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "§5.1, OPEN K6: init_done rises with the Stop state of the lanes or later; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 6 (timing_init) and at the PPI, not by a tag or an OPEN tag",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": true,
+   "open_item_ref": [
+    "K6"
+   ],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-555",
+   "block": "all",
+   "category": "verification",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "category verification",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": false,
+   "open_item_ref": [],
+   "open_tags": []
+  },
+  {
+   "req_id": "REQ-556",
+   "block": "No.6",
+   "category": "decision",
+   "release": "both",
+   "in_rtl_scope": false,
+   "excluded_reason": "category decision",
+   "rtl_traced": false,
+   "rtl_files": [],
+   "provisional": true,
+   "open_item_ref": [
+    "K9"
    ],
    "open_tags": []
   }

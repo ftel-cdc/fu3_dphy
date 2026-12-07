@@ -1,14 +1,14 @@
 {
  "phase": "P1",
  "mode": "review",
- "at": "2026-12-04T17:09:25+07:00",
- "spec_sha256": "57bbd817b88867462464ef10727ea66f4d4697b349852ccb35f6bdc65c3dab4b",
- "structured_spec_sha256": "6c91148ad67efa2e13edcf78c0a69045216691e808db98db820d79d63f556987",
+ "at": "2026-12-07T11:44:52+07:00",
+ "spec_sha256": "d4cdf6037b1e692a6a152cd39f1e2db4aa67080ff66718e209acbc4df3744062",
+ "structured_spec_sha256": "14ca5f3b5e3e32b2502703d0a51a05b3ce6de02c0cf04b14e21b801a3cbe475f",
  "conflicts": [],
  "waived": [],
  "rejected_waivers": [],
  "info": {
   "warnings": 0,
-  "needs_human_decision": 77
+  "needs_human_decision": 82
  }
 }

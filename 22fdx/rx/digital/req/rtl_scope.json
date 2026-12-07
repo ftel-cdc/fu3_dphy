@@ -3,7 +3,7 @@
   "purpose": "REQs that must carry a tag in logical/*.sv (rtl_rule.md T2); checked by flow_check.py --phase P3a (CF-COVER, CF-TAG)",
   "registered": "2026-10-07",
   "registered_before_rtl": true,
-  "structured_spec_sha256": "6c91148ad67efa2e13edcf78c0a69045216691e808db98db820d79d63f556987",
+  "structured_spec_sha256": "14ca5f3b5e3e32b2502703d0a51a05b3ce6de02c0cf04b14e21b801a3cbe475f",
   "rule": {
     "blocks": [
       "No.1",
@@ -452,6 +452,30 @@
     {
       "req_id": "REQ-548",
       "reason": "row of Table 5-10 (§5.4): restates the port rxdataesc of Block No. 7; checked against the RTL ports by verification/flow/probe/has_ports.py (name, direction, width at 1, 2 and 4 lanes, other end) and by the bench of the unit at Gate 5 (verification/PLAN_P5_CORE.md P5.3), not by a tag"
+    },
+    {
+      "req_id": "REQ-549",
+      "reason": "§4.4: each exit of the clock-lane FSM takes effect at the next core_clk edge; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 2 (verification/cl_ctrl), not by a tag"
+    },
+    {
+      "req_id": "REQ-550",
+      "reason": "§4.4: the hold of a disabled clock lane takes precedence over LP-11; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 2 (verification/cl_ctrl), not by a tag"
+    },
+    {
+      "req_id": "REQ-551",
+      "reason": "§4.4: only an HS request left on LP-10 is an aborted HS request and a status event; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 2 (verification/cl_ctrl), not by a tag"
+    },
+    {
+      "req_id": "REQ-552",
+      "reason": "§4.4: an HS request ended by LP-11 and an aborted ULPS entry are not counted; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 2 (verification/cl_ctrl), not by a tag"
+    },
+    {
+      "req_id": "REQ-553",
+      "reason": "§4.7, OPEN K9 (owned by this IP): Block No. 6 lowers the init_done of a lane after a disable; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 6 (timing_init), not by a tag or an OPEN tag"
+    },
+    {
+      "req_id": "REQ-554",
+      "reason": "§5.1, OPEN K6: init_done rises with the Stop state of the lanes or later; added by HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md) after the RTL, which is verified in place and not edited for a tag (RULE_DELTA RD-20; user decision of 2026-12-07); checked by the unit verification of Block No. 6 (timing_init) and at the PPI, not by a tag or an OPEN tag"
     }
   ],
   "history": [
@@ -465,6 +489,7 @@
     "2026-11-26: re-registered for HAS v0.19 before the RTL of Block No. 8 (22fdx/rx/top/PLAN_RX_TOP.md S2): No.8 joins the rule; the exclusions REQ-054 and REQ-055 are dropped, Block No. 8 now holds the destination halves of the status crossings; REQ-049, REQ-213, REQ-267 and REQ-268 retired (configuration clock, open bus and register map); REQ-211 (deskew bypass) stays out by its release R2",
     "2026-11-27: No.8 leaves the rule until the flow import of Block No. 8 (22fdx/rx/verification/PLAN_VERIF_FLOW.md P0): the hand-written RTL of 2026-11-26 is withdrawn; REQs of the core that need Block No. 8 are excluded with that reason",
     "2026-12-01: Block No. 8 imported from the in-house flow with Gate 5 signed (22fdx/rx/verification/PLAN_CFG_STATUS.md S4); the exclusions REQ-054, REQ-055 and REQ-394 are dropped, the imported RTL tags them in its body; No.8 stays out of the rule, traced by the RTM of the unit; structured_spec sha updated for HAS v0.21 (REQ-441)",
-    "2026-12-04: structured_spec sha updated for HAS v0.22 (verification/PLAN_P5_CORE.md P5.3: the new §5.4, Tables 5-5 to 5-10, lists the ports of Blocks No. 1, 2, 3, 4, 6 and 7 for the verification of each block on its own; §4.7 adds eot_skip_bytes to Block No. 4, REQ-189 reworded, same id). The RTL of these blocks is verified in place and not edited (RULE_DELTA RD-20), and the tables restate its ports: the 107 REQs of §5.4, REQ-442 to REQ-548, are excluded with that reason, each checked by has_ports.py and by the bench of its unit instead of a tag (user decision of 2026-12-04); rule unchanged"
+    "2026-12-04: structured_spec sha updated for HAS v0.22 (verification/PLAN_P5_CORE.md P5.3: the new §5.4, Tables 5-5 to 5-10, lists the ports of Blocks No. 1, 2, 3, 4, 6 and 7 for the verification of each block on its own; §4.7 adds eot_skip_bytes to Block No. 4, REQ-189 reworded, same id). The RTL of these blocks is verified in place and not edited (RULE_DELTA RD-20), and the tables restate its ports: the 107 REQs of §5.4, REQ-442 to REQ-548, are excluded with that reason, each checked by has_ports.py and by the bench of its unit instead of a tag (user decision of 2026-12-04); rule unchanged",
+    "2026-12-07: structured_spec sha updated for HAS v0.23 (step F of P5.4, verification/PLAN_P5_CORE.md: clarifications from the verification of Block No. 2, 17 REQs written again with their ids, REQ-212 reworded, 8 new REQs REQ-549 to REQ-556). The six new REQs the rule takes in, REQ-549 to REQ-554, are excluded with their reasons: the RTL is verified in place and not edited for a tag (user decision of 2026-12-07); REQ-555 (verification) and REQ-556 (decision) are outside the rule; rule unchanged"
   ]
 }

@@ -194,6 +194,11 @@ EXPECTED = {
     # No. 4). Registered after the spec edit, from the edit itself (no graded table touched)
     "v0.22": dict(_V03, param=13, runtime=6, clock=3, cdc=12, fsm_cl=11, fsm_dl=17, afe=7, open=16,
                   timing=11, c_ids=16),
+    # v0.23: + one row of Table 9-1 (K9, owned by this IP: Block No. 6 lowers init_done after a disable);
+    # the other errata change text, figures and the ADR-001 row only, no graded row added or removed.
+    # Registered before the spec edit (step F of P5.4, verification/PLAN_P5_CORE.md)
+    "v0.23": dict(_V03, param=13, runtime=6, clock=3, cdc=12, fsm_cl=11, fsm_dl=17, afe=7, open=17,
+                  timing=11, c_ids=16),
 }
 REVISION_RE = re.compile(r"\*\*DRAFT (v[0-9]+\.[0-9]+)\*\*")
 
