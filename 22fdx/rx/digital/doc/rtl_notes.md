@@ -228,8 +228,13 @@ word must be ones: 16 bits in total (`C_DESKEW_RUN`), detected 1 or 2 words afte
 
 **D-14 Status events** (MEDIUM). SoT and SoT sync errors are counted when their flags leave the delay
 line (as the PPI sees them, after a possible deskew cancellation); the EoT sync error when the cut is
-decided. "Aborted clock-lane requests" counts both aborted HS and aborted ULPS entries (any entry into
-CL_WAIT).
+decided. "Aborted clock-lane requests" counts the aborted HS requests only (CL_HS_RQST left for CL_WAIT
+on LP-10): Table 4-4 gives the status flag to that row alone, and calls the other one an aborted ULPS
+"entry" (HAS v0.4 flagged only the HS abort; v0.6 added CL_WAIT to the ULPS row for the wait for LP-11,
+not a flag). Until 2026-12-07 the RTL counted any entry into CL_WAIT, the ULPS one too (N-5); the
+verification of Block No. 2 in place found it (Phase 5 of P5.4: 6 of 13 tests failed on the toggle
+alone, all 13 pass with the one-line fix). Only the status toggle and the counter of Block No. 8
+change; the PPI and the AFE outputs do not.
 
 **D-15 Priority encoders without loops** (HIGH). The lowest set bit is isolated as a one-hot vector
 (`v & (~v + 1)`) and encoded by OR-reduction in generate blocks. Loops that assign a variable several
@@ -532,7 +537,7 @@ writing the RTL these points were read literally; the HAS could state them to re
 | N-2 | Escape watchdog expiry and a line-state transition in the same cycle | The line-state transition wins (D-8) |
 | N-3 | Line states not named in Tables 4-4 and 4-5 (e.g. LP-01 in DL_LP_RQST, LP-00 in DL_STOP) | The state is kept (D-8) |
 | N-4 | `rxclkesc_x` is the XOR of the synchronized Dp and Dn, combinational | Cannot glitch in escape mode (one line changes at a time); a direct LP-01 ↔ LP-10 change could |
-| N-5 | Status of aborted clock-lane requests | Both HS and ULPS aborts (D-14) |
+| N-5 | Status of aborted clock-lane requests | Closed 2026-12-07: aborted HS requests only (D-14); before, both HS and ULPS aborts. The HAS states it at its next revision |
 | N-6 | Loss of the clock, HAS v0.13: `cl_rxclkactivehs` falls 50-60 ns after the last clock edge | The toggles change on rising edges only. The trail ends on a falling edge, and near 800 and 1600 Mb/s the edge toggle aliases. Simulation (§8): 38.5-42.2 ns after the last edge at 80 Mb/s, at most 54.7 ns at every rate. HAS v0.14 states the upper bound, at most 60 ns, which is TCLK-MISS |
 
 ## 6. Timing constraints and trial synthesis (Stage D)

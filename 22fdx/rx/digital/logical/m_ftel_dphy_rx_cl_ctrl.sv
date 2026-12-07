@@ -129,9 +129,10 @@ module m_ftel_dphy_rx_cl_ctrl
     end
   end
 
-  // An aborted HS or ULPS request (entry into CL_WAIT) is a status event, not a PPI error.
+  // An aborted HS request (CL_HS_RQST left for CL_WAIT) is a status event, not a PPI error; an
+  // aborted ULPS entry (CL_ULPS_RQST left for CL_WAIT) is not (Table 4-4, rtl_notes D-14).
   // REQ-087, REQ-092
-  assign w_abort = (w_state_nxt == CL_WAIT) && (reg_state != CL_WAIT);
+  assign w_abort = (w_state_nxt == CL_WAIT) && (reg_state == CL_HS_RQST);
 
   // State and outputs are registered together, the outputs from the next state, so the PPI
   // outputs, the AFE requests and the byte-clock enable change with the state and cannot glitch
