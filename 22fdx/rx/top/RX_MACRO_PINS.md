@@ -4,6 +4,7 @@
 |---|---|---|
 | 0.1 | 2026-11-26 | Bản đầu, để lên floorplan MIPI-TOP trước khi có netlist và sdc |
 | 0.2 | 2026-11-27 | Tên macro và tên module theo tiền tố `m_ftel_` mà flow PD hiện dùng (wrapper `m_ftel_dphy_rx_top_wrap`); chân không đổi |
+| 0.3 | 2026-12-09 | MIPI-TOP không có clock 200 MHz: chân clock là `i_dphy_rx_top_pll_clk`, nhận clock PLL khoảng 400 MHz, macro tự chia đôi thành `core_clk` |
 
 Em gửi anh bảng chân bản đầu của macro DPHY-RX để anh lên floorplan MIPI-TOP trước; netlist và sdc
 em gửi sau.
@@ -39,8 +40,8 @@ pad MISO (pad bidir), mức cao khi CS_N thấp.
 
 ## 3. Clock
 
-`i_dphy_rx_top_core_clk` là clock 200 MHz chạy liên tục. Pad GPIO của thư viện IO SoC chỉ chạy tối
-đa 100 MHz, nên clock này không đi qua GPIO được. Cần chốt nguồn 200 MHz ở MIPI-TOP.
+`i_dphy_rx_top_pll_clk` nhận clock PLL khoảng 400 MHz chạy liên tục; macro chia đôi thành `core_clk` 200 MHz
+bên trong (một flop chia, reset qua bộ đồng bộ reset trên `pll_clk`). Cần chốt tần số chính xác của PLL.
 
 ## 4. Timing, để anh biết trước khi có sdc
 
@@ -55,5 +56,5 @@ pad MISO (pad bidir), mức cao khi CS_N thấp.
 
 ## 5. Cần chốt cùng mọi người
 
-1. Nguồn `core_clk` 200 MHz ở MIPI-TOP.
+1. Tần số chính xác và dung sai của clock PLL (mặc định 400 MHz; macro chia đôi thành `core_clk`).
 2. Vị trí macro ở mép die và thứ tự 10 pad HS (cùng team AFE).

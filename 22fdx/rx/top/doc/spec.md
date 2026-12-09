@@ -1,6 +1,6 @@
 # ftel_dphy_rx_top - MIPI D-PHY Receiver Macro High-Level Architecture Specification
 
-**DRAFT v0.4**: architecture level. Items that are not yet agreed are marked **OPEN** with the
+**DRAFT v0.6**: architecture level. Items that are not yet agreed are marked **OPEN** with the
 default assumption used by this draft; they are tracked in chapter 9.
 
 ## Revision and History
@@ -11,6 +11,8 @@ default assumption used by this draft; they are tracked in chapter 9.
 | v0.2 (draft) | 2026-11-27 | Ho Khanh Linh | Module names take the FX1 prefix of the SoC physical-design flow (`m_ftel_dphy_rx_top_wrap` and its blocks) and the sign-off define is `FTEL_SIGNOFF`; no technical change |
 | v0.3 (draft) | 2026-11-28 | Ho Khanh Linh | Block No. 3 takes the access of its generated register file: every APB access takes three `core_clk` cycles, with `pready` Low in the first access cycle; the SPI subordinate waits for `pready` (§4.5, §4.6). Chapter 6 as the receiver core: lane-map fields by the lane count, counter fields `cnt_x` with their low `PARA_CNT_WIDTH` bits; `PARA_CNT_WIDTH` 1 to 8 (Table 3-1) |
 | v0.4 (draft) | 2026-12-07 | Ho Khanh Linh | The status event of the clock lane is the aborted HS request only: an HS request ended by LP-11 and an aborted ULPS entry are not counted (§4.5, Tables 6-1 and 6-4) |
+| v0.5 (draft) | 2026-12-09 | Ho Khanh Linh | MIPI-TOP has no 200 MHz clock: the macro takes the PLL clock of about 400 MHz on pin `i_dphy_rx_top_pll_clk` and divides it by two into `core_clk` (§4.1, §4.2, Table 5-1, Appendix B); OPEN T1 becomes the exact PLL frequency |
+| v0.6 (draft) | 2026-12-09 | Ho Khanh Linh | Errata from the review of the first RTL of the macro: the codes of a deskew burst on the GPIO pins (§4.7, §5.2); the last High phase of the forwarded clock before it stops, and `gpio_out_en` cleared before a PHY reset (§4.7, §5.2); an SoT sync error or an HS receive timeout also counts as an EoT sync error (§4.5); instance names fixed for physical design (Table A-1, P7); software writes `PPI_CTRL` only while `gpio_out_en` = 0, and Table 4-2 lists the two crossings of the receiver core into Block No. 6 that this rule covers (§4.6, §4.7, Table 4-2). No change of function |
 
 ## Conventions
 
@@ -51,7 +53,7 @@ receives the D-PHY lines on its own ten high-speed pads, recovers the bytes with
 MIPI-TOP for an FPGA, which does the rest of the receive chain **G1**, **G2**. Software reads and writes
 the configuration and status of the receiver over a four-wire SPI on the same GPIO pins.
 
-Outside this macro: the GPIO pads, the clock source of `core_clk` and the chip reset (MIPI-TOP); the
+Outside this macro: the GPIO pads, the PLL that delivers `pll_clk` and the chip reset (MIPI-TOP); the
 D-PHY transmitter macro (a separate macro of MIPI-TOP, **G4**); the CSI-2 receive chain (on the FPGA).
 
 The macro is placed and routed as one block **P6**: its high-speed pads, the analog front-end (AFE) of
@@ -68,7 +70,7 @@ each pad pair and the hand-placed samplers of the receiver core are in the same 
 | PPI debug output: 8 data, 3 code and 1 Stop pin per lane, byte clock | This macro | GPIO pads of MIPI-TOP, then the FPGA | 49 |
 | SPI: SCK, CS_N, MOSI, MISO | FPGA (SPI controller) | GPIO pads of MIPI-TOP, then this macro | 4 |
 | Reset `rst_n` | FPGA or board | GPIO pad of MIPI-TOP, then this macro | 1 |
-| `core_clk`, 200 MHz | Clock source of MIPI-TOP (OPEN T1) | This macro | - |
+| `pll_clk`, 400 MHz | PLL of MIPI-TOP (OPEN T1) | This macro, divided by two into `core_clk` | - |
 
 ### 1.2 Baselines and release plan
 
@@ -113,8 +115,8 @@ MIPI-TOP leave on the right and at the bottom (Figure 2-1).
 | 5 | Top Registers | `m_ftel_dphy_rx_top_regs` | R1 | APB subordinate: PPI enables, PHY reset request, GPIO output enable, PPI status |
 | 6 | GPIO Output | `m_ftel_dphy_rx_top_gpio_out` | R1 | Per lane: code of the HS flags, multiplexer of the data pins, Stop pin; output registers and the forwarded byte clock |
 
-The wrapper `m_ftel_dphy_rx_top_wrap` instantiates the six blocks, the reset synchronizers of section 4.2
-and nothing else **P1**.
+The wrapper `m_ftel_dphy_rx_top_wrap` instantiates the six blocks, the clock divider of section 4.1, the
+reset synchronizers of section 4.2 and nothing else **P1**.
 
 ---
 
@@ -142,9 +144,17 @@ The receiver core keeps its own parameters at their defaults, except `PARA_NUM_L
 
 | Clock | Source | Frequency | Used by |
 |---|---|---|---|
-| `core_clk` | Pin `i_dphy_rx_top_core_clk` | 200 MHz, free-running (OPEN T1) | Receiver core (LP path, lane control, timers); Blocks No. 3, 4, 5; the sampling of the SPI pins |
+| `pll_clk` | Pin `i_dphy_rx_top_pll_clk` | 400 MHz, free-running (OPEN T1) | The clock divider only |
+| `core_clk` | Clock divider of the macro: `pll_clk` divided by two | 200 MHz, 50 % duty cycle | Receiver core (LP path, lane control, timers); Blocks No. 3, 4, 5; the sampling of the SPI pins |
 | DDR clock | Clock-lane HS-RX of Block No. 1 | Line rate / 2, at most 896 MHz | Samplers and deserializer of the receiver core only |
 | `rxbyteclkhs` | Receiver core | Line rate / 8, at most 224 MHz; at most 50 MHz while the GPIO output is used | HS outputs of the receiver core; Block No. 6; forwarded to pin `o_dphy_rx_top_rxbyteclkhs` |
+
+**Clock divider** `m_ftel_dphy_rx_top_clk_div` (instance `u_clk_div` of the wrapper): one flip-flop on `pll_clk`
+that inverts at every rising edge; its output is `core_clk`. Its reset is `rst_n` through a reset synchronizer
+of `PARA_SYNC_STAGES` flip-flops on `pll_clk`: `core_clk` is Low while `rst_n` is Low and starts with its first
+rising edge two `pll_clk` periods after the release of that synchronizer. The receiver core is built for a
+`core_clk` of 200 MHz: a PLL frequency other than 400 MHz needs a review of the timing fields of chapter 6 ⚠️
+(OPEN T1).
 
 SCK is not a clock of the macro: Block No. 4 samples it with `core_clk` (ADR-002). `rxbyteclkhs` runs
 only while the clock lane is in HS mode; the receiver supports continuous clock only.
@@ -154,16 +164,18 @@ only while the clock lane is in HS mode; the receiver supports continuous clock 
 | From → to | Signals | Method |
 |---|---|---|
 | Pins → `core_clk` | `spi_sck`, `spi_cs_n`, `spi_mosi` | `PARA_SYNC_STAGES` flip-flops each, equal for the three, so their relative timing is kept to one `core_clk` cycle |
-| `core_clk` / level → `rxbyteclkhs` | LP flags and `stopstate_x` of the PPI; `gpio_out_en` | `PARA_SYNC_STAGES` flip-flops each; levels |
+| `core_clk` / level → `rxbyteclkhs` | LP flags and `stopstate_x` of the PPI; `gpio_out_en` | `PARA_SYNC_STAGES` flip-flops each; levels. The receiver core gates each LP flag and `stopstate_x` with its synchronized `dl_enable_x`, so a flag can glitch on the `core_clk` edge where `dl_enable_x` falls; the rule of section 4.7 holds the pins at 0 then |
 | `core_clk` / level → `core_clk` | PPI status of register `PPI_STATUS`, `PPI_ESC_STATUS` | `PARA_SYNC_STAGES` flip-flops each; levels |
 | `rxbyteclkhs` or `core_clk` → `core_clk` | Status toggles `sts_*_tgl` of the receiver core | Toggle synchronizer: `PARA_SYNC_STAGES` flip-flops and an edge detector, one event per toggle |
 | `core_clk` → receiver core | Timing fields, lane map, lane polarity | Quasi-static: software changes them only while the lanes they affect are disabled |
 | `core_clk` → receiver core | `cl_enable`, `dl_enable_x`, `forcerxmode_x` | Levels; synchronized inside the receiver core |
+| Receiver core → `rxbyteclkhs` registers of Block No. 6 | HS flags and `rxdatahs_x`: gated inside the receiver core with its `core_clk` copy of `dl_enable_x`, and cleared when `cl_enable` or `dl_enable_x` falls | None: they change apart from `rxbyteclkhs` only after a write of `PPI_CTRL`; the rule of section 4.7 holds the pins at 0 then |
 
 ### 4.2 Reset
 
 - Pin `rst_n` resets the whole macro: asynchronous assertion, release synchronized to each clock by a
-  reset synchronizer of `PARA_SYNC_STAGES` flip-flops (one for `core_clk`, one for `rxbyteclkhs`).
+  reset synchronizer of `PARA_SYNC_STAGES` flip-flops (one for `pll_clk`, which resets the clock divider,
+  one for `core_clk`, one for `rxbyteclkhs`).
 - While `rxbyteclkhs` is stopped, the reset of Block No. 6 is asserted asynchronously and released on its
   second byte clock edge after `rst_n` rises; the GPIO outputs are Low until then.
 - The receiver core takes `phy_core_rst_n` = `rst_n` AND NOT `phy_rst_pulse`. `phy_rst_pulse` is High
@@ -228,6 +240,8 @@ APB subordinate at base address 0x080 (Table 6-1), clocked by `core_clk`.
     (`sts_erresc_tgl`) and escape timeout (`sts_esc_timeout_tgl`);
   - one for the clock lane: aborted HS request of the clock lane, LP-10 after the LP-01 of an HS request
     (`sts_cl_abort_tgl`); an HS request ended by LP-11 and an aborted ULPS entry are not counted.
+  - A burst that the receiver core ends with an SoT sync error or with an HS receive timeout also gives
+    an EoT sync error of that lane, so both events of that burst are counted.
 - **Clear:** writing 1 to a bit of `STS_STICKY` clears that flag and its counter. An event in the same
   cycle as the clear wins: the flag stays set and the counter becomes 1 ⚠️.
 - **Clear of the toggles:** the core clears its status toggles on a PHY reset, and those of the SoT, SoT
@@ -259,7 +273,7 @@ APB subordinate at base address 0x080 (Table 6-1), clocked by `core_clk`.
 
 **Top registers** (Table 6-2), clocked by `core_clk`:
 - `PPI_CTRL` drives `cl_enable`, `dl_enable_x` and `forcerxmode_x`. All are Low at reset, so the receiver
-  stays disabled until software enables it ⚠️.
+  stays disabled until software enables it ⚠️. Software writes it only while `gpio_out_en` = 0 (section 4.7).
 - `PHY_RST`: a write of 1 to `phy_rst` starts `phy_rst_pulse` for `PARA_PHY_RST_CYCLES` cycles. The bit
   reads 1 until the pulse ends; a write during the pulse restarts the count.
 - `GPIO_CTRL.gpio_out_en`, High at reset ⚠️, enables the GPIO output (section 4.7).
@@ -281,6 +295,12 @@ One slice per data lane x, clocked by `rxbyteclkhs`, and the forwarded byte cloc
     `PARA_SYNC_STAGES` + 2 for the LP flags and Stop ⚠️.
 - **Forwarded clock.** `rxbyteclkhs` goes to pin `o_dphy_rx_top_rxbyteclkhs` through the clock-gating cell of
   the receiver core, not inverted. The FPGA samples the pins on the falling edge of that pin ⚠️.
+  - When `rxbyteclkhs` stops (the clock lane leaves HS, or a PHY reset), its last High phase can be
+    shorter than half a period: the receiver core stops its byte-clock divider at any phase. The sample
+    at that last falling edge is not valid. Before it writes `PHY_RST` or `PPI_CTRL`, software clears
+    `gpio_out_en`, so the GPIO output stops without a glitch first, and it sets `gpio_out_en` again in a
+    later SPI frame. A write of `PPI_CTRL` while `gpio_out_en` = 1 can give one wrong sample on the pins
+    of a lane whose enable falls (Table 4-2).
 - **`gpio_out_en` = 0**, synchronized into `rxbyteclkhs`, does three things:
   - holds every output register at 0;
   - stops the forwarded clock Low, without a glitch, through the clock-gating cell;
@@ -301,6 +321,11 @@ One slice per data lane x, clocked by `rxbyteclkhs`, and the forwarded byte cloc
 | 110 | `rxactivehs_x`, `rxvalidhs_x`, `rxsynchs_x`, `errsoths_x` | byte |
 | 111 | any other combination | LP flags |
 
+**Deskew burst.** The receiver core raises `rxskewcalhs_x` inside the burst and lowers it after
+`rxactivehs_x` falls. A deskew burst therefore shows code 001 until the detection, then 111
+(`rxactivehs_x` and `rxskewcalhs_x` High together, LP flags on the data pins), then 010 until
+`rxskewcalhs_x` falls. It carries no byte.
+
 **Table 4-4: LP flags on the data pins of lane x (8 of the 9 LP flags; `stopstate_x` has its own pin)**
 
 | Data pin | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
@@ -319,7 +344,7 @@ One slice per data lane x, clocked by `rxbyteclkhs`, and the forwarded byte cloc
 |---|---|---|---|---|
 | `io_dphy_rx_top_pad_cl_p`, `io_dphy_rx_top_pad_cl_n` | Inout | 1 each | analog | Bond pads of the clock lane, inside the macro |
 | `io_dphy_rx_top_pad_dp`, `io_dphy_rx_top_pad_dn` | Inout | 4 each | analog | Bond pads of data lanes 0 to 3, inside the macro |
-| `i_dphy_rx_top_core_clk` | In | 1 | clock | Clock source of MIPI-TOP, 200 MHz (OPEN T1) |
+| `i_dphy_rx_top_pll_clk` | In | 1 | clock | PLL of MIPI-TOP, 400 MHz, divided by two inside the macro (OPEN T1) |
 | `i_dphy_rx_top_rst_n` | In | 1 | async | GPIO pad: reset, active Low |
 | `o_dphy_rx_top_rxbyteclkhs` | Out | 1 | clock | GPIO pad: forwarded byte clock |
 | `o_dphy_rx_top_lane_data` | Out | 4 × 8 | `rxbyteclkhs` | GPIO pads: data pins of each lane |
@@ -346,7 +371,9 @@ One slice per data lane x, clocked by `rxbyteclkhs`, and the forwarded byte cloc
   - 101 and 110 mark the first byte of a burst (`rxsynchs_x`), and 110 also an SoT error;
   - a burst lasts while the code holds `rxactivehs_x`: codes 001, 011, 100, 101 and 110. Code 001 inside a
     burst is a gap of `rxvalidhs_x`, and code 011 a burst without sync (`errsotsynchs_x`);
-  - code 010 marks a deskew burst.
+  - a deskew burst shows 001, then a run of 111, then 010 (section 4.7). The FPGA reads 111 inside a burst
+    as the deskew part of it, and 010 after the burst as its end; neither carries a byte;
+  - the sample at the last falling edge before the forwarded clock stops is not valid (section 4.7).
 - Figure 5-1 shows the pins of lane x during a short burst with one gap of `rxvalidhs_x`. The code and
   the data pins follow the PPI 2 byte clocks later; the Stop pin follows `stopstate_x`
   `PARA_SYNC_STAGES` + 2 byte clocks later (section 4.7).
@@ -617,7 +644,7 @@ Bring-up sequence that V4 follows:
 
 | Id | Item | Default of this draft | Owner | Needed by |
 |---|---|---|---|---|
-| T1 | Source of `core_clk` at 200 MHz: the GPIO pads of the SoC IO library run at 100 MHz at most | A clock input of MIPI-TOP delivers 200 MHz to pin `i_dphy_rx_top_core_clk` | MIPI-TOP integration | Floorplan of MIPI-TOP |
+| T1 | Exact frequency and tolerance of the PLL clock: MIPI-TOP has no 200 MHz clock; the PLL gives about 400 MHz (MIPI-TOP lead, 2026-12-09) | 400 MHz on pin `i_dphy_rx_top_pll_clk`, divided by two inside the macro | MIPI-TOP integration (PLL) | Floorplan of MIPI-TOP |
 | T2 | AFE pad-pair cell: name, pins, abstract, size, power and ground pads | Mockup of section 4.3 | AFE team | R2 |
 | T3 | Position of the macro on the die edge and order of the high-speed pads | Set by PD with the AFE team | Physical design | Floorplan of MIPI-TOP |
 | T4 | Design for test of the macro, including the hand-placed samplers | No scan chain in this draft | Physical design | Before sign-off |
@@ -637,6 +664,7 @@ Bring-up sequence that V4 follows:
 | P4 | Synthesis and equivalence checking define `FTEL_SIGNOFF`; the sign-off view instantiates library cells | Section 4.3; the clock cells of the receiver core |
 | P5 | Cells that synthesis must not touch are named `u_dont_touch_*` | Receiver core; samplers (OPEN T4) |
 | P6 | Each D-PHY macro is placed and routed with its own IO; MIPI-TOP places the other IO | ADR-001 |
+| P7 | Instance names that the constraint file and the placement use are fixed: `u_clk_div`; `u_afe_pair_cl`, `u_afe_pair_d0` to `u_afe_pair_d3`, each with `u_dont_touch_pad_p`, `u_dont_touch_pad_n` and `u_dont_touch_afe_core`; `u_rx_core_0`; `u_gpio_out_0/u_dont_touch_fwd_cg_0`. They do not take the index suffix of the other instances | Sections 4.1, 4.3, 4.7 |
 | G1 | No CSI-2 controller on the chip: the PPI goes out for an FPGA | Sections 1, 4.7 |
 | G2 | The PPI pins are plain GPIO of about 50 MHz, for debug; the FPGA does the rest | Sections 1.2, 4.7 |
 | G3 | Four data lanes on 54 GPIO pins | Table 5-1 |
@@ -650,7 +678,8 @@ Bring-up sequence that V4 follows:
 
 | Parameter | Min | Max | Unit | Condition |
 |---|---|---|---|---|
-| `core_clk` period | 5.0 | 5.0 | ns | 200 MHz (OPEN T1) |
+| `pll_clk` period | 2.5 | 2.5 | ns | 400 MHz (OPEN T1) |
+| `core_clk` period | 5.0 | 5.0 | ns | `pll_clk` / 2 |
 | `rxbyteclkhs` period while the GPIO output is used | 20 | - | ns | Line rate at most 400 Mb/s |
 | Skew at the macro pins between `o_dphy_rx_top_rxbyteclkhs` and each pin of `lane_data`, `lane_code`, `lane_stop` | - | 1.0 | ns | Budget of the macro ⚠️; the GPIO pads, the board and the FPGA share the rest of the 10 ns half period |
 | SCK period | 40 | - | ns | 25 MHz ⚠️ |

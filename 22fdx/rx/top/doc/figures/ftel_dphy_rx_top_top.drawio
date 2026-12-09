@@ -229,7 +229,7 @@
             <mxPoint x="0" y="-16" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="rsync" value="reset&lt;br&gt;synchronizers" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
+        <mxCell id="rsync" value="clock divider,&lt;br&gt;reset&lt;br&gt;synchronizers" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=#DAE8FC;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">
           <mxGeometry x="220" y="590" width="220" height="100" as="geometry" />
         </mxCell>
         <mxCell id="e_rst" value="resets" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;dashed=1;dashPattern=8 4;strokeColor=#666666;fontColor=#666666;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5385;entryDx=0;entryDy=0;" parent="1" edge="1" source="rsync" target="cfg">
@@ -244,14 +244,14 @@
             <mxPoint x="30" y="0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="w_clk" value="core_clk (200 MHz)" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;dashed=1;dashPattern=8 4;strokeColor=#666666;fontColor=#666666;edgeStyle=none;" parent="1" edge="1">
+        <mxCell id="w_clk" value="pll_clk (400 MHz) / 2 = core_clk" style="endArrow=block;endFill=1;html=1;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=12;labelBackgroundColor=#FFFFFF;strokeWidth=2;dashed=1;dashPattern=8 4;strokeColor=#666666;fontColor=#666666;edgeStyle=none;" parent="1" edge="1">
           <mxGeometry relative="1" as="geometry" x="-0.55">
             <mxPoint x="380" y="830" as="sourcePoint" />
             <mxPoint x="380" y="690" as="targetPoint" />
-            <mxPoint x="90" y="0" as="offset" />
+            <mxPoint x="120" y="0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="t_clk" value="core_clk and the resets reach every block" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" parent="1" vertex="1">
+        <mxCell id="t_clk" value="core_clk (clock divider) and the resets reach every block" style="text;html=1;whiteSpace=wrap;fontSize=18;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;spacing=2;" parent="1" vertex="1">
           <mxGeometry x="520" y="720" width="420" height="40" as="geometry" />
         </mxCell>
         <mxCell id="leg_frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeWidth=2;fillColor=none;align=center;verticalAlign=middle;spacing=4;" parent="1" vertex="1">

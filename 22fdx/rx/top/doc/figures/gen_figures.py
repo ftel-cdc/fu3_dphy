@@ -104,11 +104,11 @@ def fig_top():
     f.wire("w_spi_o", "spi_miso, spi_miso_oe", E_CTRL, (1180, 670), (RIGHT, 670), pos=0.3)
 
     # reset synchronizers, clock and reset pins
-    f.box("rsync", "reset<br>synchronizers", 220, 590, 220, 100, BLUE)
+    f.box("rsync", "clock divider,<br>reset<br>synchronizers", 220, 590, 220, 100, BLUE)
     f.edge("e_rst", "resets", E_CLK, "rsync", (440, 640), "cfg", (520, 640), off=(0, -30))
     f.wire("w_rst", "rst_n", E_CLK, (280, 830), (280, 690), pos=-0.55, off=(30, 0))
-    f.wire("w_clk", "core_clk (200 MHz)", E_CLK, (380, 830), (380, 690), pos=-0.55, off=(90, 0))
-    f.text("t_clk", "core_clk and the resets reach every block", 520, 720, 420, 40)
+    f.wire("w_clk", "pll_clk (400 MHz) / 2 = core_clk", E_CLK, (380, 830), (380, 690), pos=-0.55, off=(120, 0))
+    f.text("t_clk", "core_clk (clock divider) and the resets reach every block", 520, 720, 420, 40)
 
     f.legend(140, 870, [(BLUE, "core_clk domain"), (ORANGE, "rxbyteclkhs domain"), (GREY, "analog (AFE pair)"),
                         (WHITE, "several clock domains")],
