@@ -16,10 +16,10 @@
 // Parent          : m_ftel_dphy_rx_hs_datapath
 // HAS             : draft v0.17, §4.6, Figure 4-9, Table 4-7, ADR-006, Appendix B
 // Clock domains   : byte
-// REQ-IDs         : REQ-016, REQ-017, REQ-024, REQ-159, REQ-164, REQ-166, REQ-169, REQ-170,
+// REQ-IDs         : REQ-016, REQ-017, REQ-024, REQ-157, REQ-159, REQ-164, REQ-166, REQ-169, REQ-170,
 //                   REQ-171, REQ-172, REQ-173, REQ-174, REQ-175, REQ-176, REQ-177, REQ-178,
-//                   REQ-180, REQ-186, REQ-187, REQ-188, REQ-249, REQ-252, REQ-274, REQ-318, REQ-320,
-//                   REQ-369, REQ-370, REQ-371, REQ-372, REQ-373, REQ-374, REQ-375, REQ-376,
+//                   REQ-180, REQ-186, REQ-187, REQ-188, REQ-249, REQ-251, REQ-252, REQ-274, REQ-318,
+//                   REQ-320, REQ-369, REQ-370, REQ-371, REQ-372, REQ-373, REQ-374, REQ-375, REQ-376,
 //                   REQ-377, REQ-378, REQ-387
 // OPEN            : ADR-006, ADR-007, S12
 //
@@ -84,6 +84,7 @@ module m_ftel_dphy_rx_eot
   logic [C_IDX_W:0]        w_last_idx;
   logic [C_D-1:0]          w_cut;
   logic [C_D-1:0]          w_sse;
+  logic                    w_lim_cut;
   logic [C_D-1:0]          w_flag_clr;
   logic [C_D-1:0]          w_active_clr;
 
@@ -134,12 +135,17 @@ module m_ftel_dphy_rx_eot
   assign w_last_full = (reg_data[w_e][C_W-1] != w_tv);
   assign w_last_idx  = {1'b0, w_e} + (w_last_full ? '0 : (C_IDX_W+1)'(1));
 
+  // A search-limit SoT sync error flag that the cut removes goes to the last active entry, as for a
+  // burst ended before the limit: one errsotsynchs_x per burst without a lock (HAS §4.6, rtl_notes N-7).
+  // REQ-157, REQ-178, REQ-251
+  assign w_lim_cut = |(reg_sotsyncerr & w_cut);
+
   for (genvar i = 0; i < C_D; i++) begin : g_cut
     // REQ-175, REQ-176, REQ-177
     assign w_cut[i] = w_in_burst[i] && (!w_found || (C_IDX_W'(i) < w_e) || ((C_IDX_W'(i) == w_e) && !w_last_full));
     // OPEN ADR-007 REQ-159: a burst ended before a lock gets errsotsynchs_x on its last active entry
     // REQ-178
-    assign w_sse[i] = i_no_sync && w_found && w_in_burst[i] && ((C_IDX_W+1)'(i) == w_last_idx);
+    assign w_sse[i] = (i_no_sync || w_lim_cut) && w_found && w_in_burst[i] && ((C_IDX_W+1)'(i) == w_last_idx);
   end
 
   // Flags cleared at the shift: the cut on the EoT request, and the three newest entries when a

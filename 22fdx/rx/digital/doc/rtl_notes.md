@@ -219,7 +219,9 @@ cycle in which the synchronized start is first Low: the backward scan runs on th
 that cycle (combinational) and its result is applied as the line shifts. Margin: the entry of the last
 payload byte is written Λ + 2 byte clocks after its last bit at the line (No. 1 register, window,
 line), later than the depth estimate of §4.6 assumes, which covers the cycle that applies the cut.
-An `eot_skip_bytes` beyond the line is clamped to its oldest entry.
+An `eot_skip_bytes` beyond the line is clamped to its oldest entry. The cut clears the SoT sync error
+flag with the active flag; a search-limit flag that it removes is put on the last active entry, as
+the flag of a burst ended before the limit (N-7, since 2026-12-09).
 
 **D-13 Deskew detection** (HIGH). The first non-zero word gives the position f of the first 1 and
 whether bits f..7 are ones; the next word must be all ones; for f > 0 the low f bits of the third
@@ -541,6 +543,7 @@ writing the RTL these points were read literally; the HAS could state them to re
 | N-4 | `rxclkesc_x` is the XOR of the synchronized Dp and Dn, combinational | Cannot glitch in escape mode (one line changes at a time); a direct LP-01 ↔ LP-10 change could |
 | N-5 | Status of aborted clock-lane requests | Closed 2026-12-07: aborted HS requests only (D-14); before, both HS and ULPS aborts. Stated by HAS v0.23 (§4.4, §4.10) |
 | N-6 | Loss of the clock, HAS v0.13: `cl_rxclkactivehs` falls 50-60 ns after the last clock edge | The toggles change on rising edges only. The trail ends on a falling edge, and near 800 and 1600 Mb/s the edge toggle aliases. Simulation (§8): 38.5-42.2 ns after the last edge at 80 Mb/s, at most 54.7 ns at every rate. HAS v0.14 states the upper bound, at most 60 ns, which is TCLK-MISS |
+| N-7 | Search-limit `errsotsynchs_x` of a burst whose limit entry lies in the EoT cut | Closed 2026-12-09: the flag goes to the last active entry, as for a burst ended before the limit (D-12). Before, the cut cleared it and the burst had no `errsotsynchs_x`, against §4.6; the verification of Block No. 4 in place found it (Phase 5 finding HS-3, one burst of tc_008; a scratch copy with the fix changed only that burst, to one pulse). The PPI and the status of every other burst do not change. The HAS states it at its next revision |
 
 ## 6. Timing constraints and trial synthesis (Stage D)
 
