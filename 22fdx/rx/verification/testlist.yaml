@@ -244,11 +244,11 @@ tests:
   - id: L0-flow-selftest
     level: L0
     tiers: [smoke, full]
-    what: the selftests of the flow kit with their planted cases (inspect_rtl since P5.4), and the index of both HAS by flow_spec.py
+    what: the selftests of the flow kit with their planted cases (inspect_rtl since P5.4; build_report, the rules of a Gate 5 signature, and audit_agent, the audit of the agents that never read the RTL, since RD-21), and the index of both HAS by flow_spec.py
     cwd: verification
     cmd: |
       set -o pipefail
-      for t in lock flow_spec flow_import make_root csr_gen inspect_rtl ; do
+      for t in lock flow_spec flow_import make_root csr_gen inspect_rtl build_report audit_agent run_mutation ; do
         echo "== flow/$t.py selftest" ; python3 flow/$t.py selftest || exit 1
       done
       python3 flow/flow_spec.py --index | tail -n 3 || exit 1
@@ -260,15 +260,17 @@ tests:
   - id: L0-import
     level: L0
     tiers: [smoke, full]
-    what: the units imported from the in-house RTL flow (Block No. 8) equal their import record, and their RTL passes the rules of the flow (check_rtl_rules.py skips imported files, rtl_rule.md 1.8)
+    what: the units imported from the in-house RTL flow equal their import record (Block No. 8 written by the flow; Block No. 2 verified in place, RD-20, its RTL against the sha256 of its Gate 5), and the RTL of each passes the rules that apply to it (the rules of the flow for cfg_status, those of the IP for an in-place unit, rtl_rule.md 1.8)
     cwd: verification
     cmd: |
       set -o pipefail
-      python3 flow/flow_import.py cfg_status --check || exit 1
-      python3 flow/flow_import.py cfg_status --rules || exit 1
+      for u in cfg_status cl_ctrl ; do
+        python3 flow/flow_import.py $u --check || exit 1
+        python3 flow/flow_import.py $u --rules || exit 1
+      done
       echo "imports: PASS"
     minutes: 0.1
-    pass: {expect: ['^PASS \d+ files of cfg_status match', '^PASS rule_check: \d+ files, 0 findings on the imported RTL of cfg_status', '^imports: PASS']}
+    pass: {expect: ['^PASS \d+ files of cfg_status match', '^PASS rule_check: \d+ files, 0 findings on the imported RTL of cfg_status', '^PASS \d+ files of cl_ctrl match', '^PASS cl_ctrl: RTL verified in place', '^imports: PASS']}
 
   - id: L0-csr
     level: L0

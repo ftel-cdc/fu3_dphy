@@ -158,6 +158,12 @@ def main():
     if probe.returncode:
         print("unit_regress: N/A, no VCS")
         sys.exit(2)
+    try:
+        lock = make_root.flow_lock(flow)            # units run in parallel (RD-21): make_root.py waits for this run
+        env[make_root.FLOW_LOCK_HELD] = lock.__enter__()
+    except make_root.Stop as e:
+        print(f"unit_regress: FAIL {e}")
+        sys.exit(1)
     wt_before = subprocess.run(["git", "-C", flow, "worktree", "list", "--porcelain"], capture_output=True,
                                text=True).stdout
     br_before = subprocess.run(["git", "-C", flow, "branch", "--list"], capture_output=True, text=True).stdout
@@ -173,6 +179,7 @@ def main():
         br_after = subprocess.run(["git", "-C", flow, "branch", "--list"], capture_output=True, text=True).stdout
         step("the flow checkout keeps no worktree and no branch of the run", wt_after == wt_before
              and br_after == br_before)
+        lock.__exit__(None, None, None)
         if a.keep:
             print(f"unit_regress: kept {t} (the worktree itself is removed)")
         else:

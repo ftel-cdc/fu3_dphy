@@ -31,9 +31,14 @@
     },
     "verif.mk": {
       "source": "{kit}/sim/flow/verif.mk",
-      "kind": "copy",
-      "sha256": "225ae39428c4964237ca472f3f1d0ea9ccb29c4dc827c55db6a8a137cc932b1e",
-      "source_sha256": "ef62d7b2b2ca81f368501a71fb86bc4fecfe6b01a5d27b1ffb1b91d0faa41978"
+      "kind": "adapted",
+      "sha256": "b407976dc94a11cbef42425a1023d18c4ee7d693ec68e16afe2b3aa0fd3a7518",
+      "source_sha256": "ef62d7b2b2ca81f368501a71fb86bc4fecfe6b01a5d27b1ffb1b91d0faa41978",
+      "reasons": [
+        "the tc target passes +vcs+lic+wait to simv, so a test queues for its runtime license instead of failing with exit 255: the regression of hs_datapath on 2026-12-09 failed 3 and 5 tests that way while other users held every runtime license (RD-21 kit lane, 2026-12-09)"
+      ],
+      "diff_sha256": "85d4c3c8aa66a73abf5a01db546137a360106431aec750fb2fad1350e28644b5",
+      "diff_lines": 3
     },
     "mutate.py": {
       "source": "{kit}/sim/flow/mutate.py",
@@ -43,9 +48,14 @@
     },
     "run_mutation.py": {
       "source": "{kit}/sim/flow/run_mutation.py",
-      "kind": "copy",
-      "sha256": "a8e5996cc09b83df6c3b9e2109a5d783b00034f0f41cfbbf44f7f5e668df8621",
-      "source_sha256": "5dc10b24d94fdf58909c18c0deb2e5888caa777f4a65bfbb9bdf276105daab4a"
+      "kind": "adapted",
+      "sha256": "a0fdb7ca6e6a136397bb7cb2c2e5626f052b373b2bea3affc11c2d02fb67ba42",
+      "source_sha256": "5dc10b24d94fdf58909c18c0deb2e5888caa777f4a65bfbb9bdf276105daab4a",
+      "reasons": [
+        "run_test passes +vcs+lic+wait, so simv queues for its runtime license, and tries a test again when the simulator says it got no license; a run with no license after 20 tries stops with nothing scored. Before, a start that failed for want of a license was scored as a kill of the mutant: the -xprop=tmerge run of hs_datapath on 2026-12-09 had 10 such kills (exit 255, no RESULT line, \"Failed to obtain license\" on stdout); a selftest subcommand with a fake simv covers the four cases (RD-21 kit lane, 2026-12-09)"
+      ],
+      "diff_sha256": "c30666798f7ccf38137c03675e1eef92b0e6cf75853b567fd039cbc020c3411c",
+      "diff_lines": 55
     },
     "cov_summary.py": {
       "source": "{kit}/sim/flow/cov_summary.py",
@@ -66,12 +76,13 @@
         "driver() of outputs_registered: a port passes when it is written by a non-blocking assignment in an always_ff (labelled or not), or assigned from a bare name, with constant selects only, written that way, or connected to such an output of a child; before, assign port = reg_x passed on the declared name alone (a reg_ written in always_comb passed) and a constant select or an always_ff without a label failed (review of Gate 3a of cl_ctrl; RD-20 0.8, P5.4, 2026-12-05)",
         "optional key inspection.registered_ports {REQ: [ports]}: the check of a requirement covers the ports a sentence of the HAS demands a register for, every output left out is named with its reason in not_verified, a malformed key exits 2; the positive control drives the first such port (else the first output with a register) through logic in the top, is caught only by the row of that port, and is a row not caught when no port can be planted (before: no row, exit 0); command selftest (RD-20 0.8, P5.4, 2026-12-05)",
         "const and package_values: the conditional operator ?: (nested, right associative) and the constant functions of the packages whose body is one return statement, callable in the ranges of ports and in localparams; before, the port i_cfg_lane_map of afe_adapter, sized by f_lane_sel_w of the package, was unresolved (V3 of P5.4: 5 of 6 tops; now the 154 ports of the 6 tops equal the HAS) (RD-20 0.8, P5.4, 2026-12-07)",
-        "declarations reads the width of a register typed by the packages (enum, struct packed) and multiplies it by the packed dimensions; a type neither the packages nor the module define leaves the register unresolved; before, such a register counted as one bit, so the flip-flops of the Gate 5 dashboard were short (cl_ctrl 17 for 20, dl_ctrl 23 for 28) (RD-20 0.8, P5.4, 2026-12-07)"
+        "declarations reads the width of a register typed by the packages (enum, struct packed) and multiplies it by the packed dimensions; a type neither the packages nor the module define leaves the register unresolved; before, such a register counted as one bit, so the flip-flops of the Gate 5 dashboard were short (cl_ctrl 17 for 20, dl_ctrl 23 for 28) (RD-20 0.8, P5.4, 2026-12-07)",
+        "spec_ports reads the width column of the port table of the unit specification as an expression of the parameters of Table 3-1 (PARA_NUM_LANES x 2, the sign of multiplication or x), evaluated at the primary configuration of schemas/final_config.json, a width that does not evaluate None; before, a row whose width was not a number was left out, so ports_match_spec failed on every lane port of the core (ppi_out 37 rows; A-19 of the contract of timing_init); command selftest (RD-21, kit-fix lane, P5.5, 2026-12-08)"
       ],
-      "sha256": "861879117bcb263e35abf1a7a1c82546abd6fb9057af862f926cfab27ac8a2ff",
+      "sha256": "a380c355de41518a9c49609ccc406d26bbcf0bed93e861b5ae899dca42a0c031",
       "source_sha256": "1337ce335ec4e853adc836d31b8deef31c1a93bca6ef762792f498724ba890a0",
-      "diff_sha256": "f4f6f17a1311c9f24d0f013c454f3567d4c651da2197d528fda38e445e2947da",
-      "diff_lines": 405
+      "diff_sha256": "e51671f16633191d97a5e4b8e86a7bd490e5f1eb8f92558ccbe5d5874c11df51",
+      "diff_lines": 430
     },
     "rule_check.py": {
       "source": "{kit}/sim/flow/rule_check.py",
@@ -83,12 +94,13 @@
       "source": "{kit}/sim/flow/build_report.py",
       "kind": "adapted",
       "reasons": [
-        "an inspection that fails keeps the requirement from sign-off also when tests cover it; the source counted the inspection only for a requirement without tests (cfg_status REQ-395, 2026-12-01)"
+        "an inspection that fails keeps the requirement from sign-off also when tests cover it; the source counted the inspection only for a requirement without tests (cfg_status REQ-395, 2026-12-01)",
+        "RD-21 (2026-12-08): the signature of Gate 5 of format 2 (the list of the requirements and the sha256 of the evidence, the decision log, the structured specification, the contract and the RTL, made portable as the import writes them); signature_scope() signs only the listed requirements and none when a sha256 has changed; a signature without format only for the units signed before RD-21 (LEGACY); --digest prints the values to record; jsonschema imported in main() so that --digest and the selftest run without it; a selftest with planted cases"
       ],
-      "sha256": "04de00e67f8ac8263a1a00432b73d11013bde222850a7383d3c07c18b35ba12f",
+      "sha256": "f6b73e7c1d497058d2b26b30e269402d615bc17865d72bdb699485263fe24768",
       "source_sha256": "51a51e55ece915dc12527a7198cbff5990e73a0590bbd01871e8d9463ea3512c",
-      "diff_sha256": "5b884c17ffdad5f5bb15bc22e81422a7c482686048fcfb7135524278bb200ab3",
-      "diff_lines": 3
+      "diff_sha256": "e3964e22abb7c688601aa8e00c2b367321b4c314c801f3ac8caf98b77f730927",
+      "diff_lines": 108
     },
     "gate5_dashboard.py": {
       "source": "{kit}/sim/flow/gate5_dashboard.py",
@@ -143,12 +155,13 @@
         "a full import refuses, and writes nothing, while verification/<unit>/ holds files it does not write (the work in progress of an earlier --sources-only import): it lists them for git rm and never deletes; not_written() shared with --check; two planted cases in the selftest",
         "P4 (2026-11-28): generated files (GIVEN) are taken from src/reuse/, compared with a fresh generation of csr_gen.py, copied byte for byte into digital/logical/ and listed first in filelist_<unit>.f, their sha256 under given in the record; three planted cases",
         "S4 of P4 (2026-12-01): rewrite() removes a suffix \" (user)\" after the Author (RULE_DELTA RD-11); --rules runs rule_check.py of the flow on the imported RTL, generated files aside, in place of check_rtl_rules.py of the IP, which skips imported files (rtl_rule.md 1.8); imported() shared by --rules and --rewrite; two planted cases",
-        "P5.2 (2026-12-04): a unit verified in place (RULE_DELTA RD-20, rtl_in_place of the manifest): the RTL of the root compared with <target>/logical/ byte for byte, never written, its sha256 recorded under rtl_in_place and checked by --check; the two packages of the IP given in src/reuse/ to such a unit only; --rules says that the rules of the IP apply; eight planted cases"
+        "P5.2 (2026-12-04): a unit verified in place (RULE_DELTA RD-20, rtl_in_place of the manifest): the RTL of the root compared with <target>/logical/ byte for byte, never written, its sha256 recorded under rtl_in_place and checked by --check; the two packages of the IP given in src/reuse/ to such a unit only; --rules says that the rules of the IP apply; eight planted cases",
+        "RD-21 (2026-12-08): work/decisions.md, the decision log of the gates taken by delegation, among the sources of the flow that the import copies (FLOW_SRC); a selftest case"
       ],
-      "sha256": "26974fedf331ecb9ab8b7d9eb6fe71264f34f3185b53020f60cc41e095e0c211",
-      "source_sha256": "ab71b97ab2f9a990cb75bf62860d2f403ceadd491ea43c6960a434cb3a716092",
-      "diff_sha256": "b07959520eb82dd5b7c0d98a167699bddab754b1e8eb9fbc630db96460a710b8",
-      "diff_lines": 605
+      "sha256": "c1b0cac0c78c4a095d0af406577c1987b23f69a4068e56b8e2616b0c25e1221f",
+      "source_sha256": "b01ce4679d7f0efd5eea24b9bb8106f2e3db799b22215f54e851f6ea552fb619",
+      "diff_sha256": "b5ee24123e8698d2bdf873ee1c2af7d9334c1dde298eb925204845026c0fca63",
+      "diff_lines": 611
     },
     "make_root.py": {
       "source": "{kit}/sim/flow/make_root.py",
@@ -160,12 +173,13 @@
         "flow_env.sh exports DPHY_RX_ROOT and DPHY_RX_PATH; FTEL_RTL_FLOW, FTEL_RTL_WORK and FTEL_PYTHON also read from verification/.env",
         "errors raise Stop; build_root() callable in process; a selftest on a scratch repository and a scratch flow checkout",
         "P4 (2026-11-28): cells of the IP and generated files of a new unit named by the manifest keys reuse and given; generated files given read-only into src/reuse/ (fresh generation, or digital/logical/ checked against the record); four planted cases",
-        "P5.2 (2026-12-04): a unit verified in place (RULE_DELTA RD-20): its RTL from <target>/logical/, its packages and cells, byte for byte and read-only, filelist with the packages first; once imported each file checked against the sha256 of the record and the manifest against the record; the code diff taken against the recorded source (found in the history of the kit); six planted cases"
+        "P5.2 (2026-12-04): a unit verified in place (RULE_DELTA RD-20): its RTL from <target>/logical/, its packages and cells, byte for byte and read-only, filelist with the packages first; once imported each file checked against the sha256 of the record and the manifest against the record; the code diff taken against the recorded source (found in the history of the kit); six planted cases",
+        "RD-21 (2026-12-08): flow_lock(), one user at a time of the worktrees of the flow checkout for units run in parallel (a lock file in its git folder, held again without waiting by the same process or a child through FTEL_FLOW_LOCK_HELD), taken by build_root() around the former body (_build_root) and by unit_regress.py; two selftest cases"
       ],
-      "sha256": "2b469afd30a12cbf732a9d700046f6e5985ef430cbe405a74949c2848887b4cc",
-      "source_sha256": "3f31fff9971b2f752e57c171f7367c135a9cbfa672d808f6d5d60c6c36c76a77",
-      "diff_sha256": "6e46887bde4b1359d5a4e6dee5e49aa39f764c33c4de7709fe346dbd00cf1f36",
-      "diff_lines": 499
+      "sha256": "63093ed539d3741c4ad85a392e37fab1d1d4d67f89e8b528a1fa51b17f77c693",
+      "source_sha256": "2bacab51485e170606728f36357fbf105c8baf0d6e2ec17d28eebf40d3873c72",
+      "diff_sha256": "db0728832562a08d78de7bef673e9bbabfc3d763716f3a1913f62748ffac3440",
+      "diff_lines": 578
     },
     "csr_gen.py": {
       "source": "{kit}/gen/ftel_{name}_csr_gen.py",
@@ -180,9 +194,9 @@
         "P4 (2026-11-28): per_bit W1C fields (one field per lane flag, so the hardware priority is per flag), the Register Event Sideband setting and its four ports in the check, lanes_of naming the counter field, Table 6-2 rows of the form 8x+7 to 8x, three planted cases"
       ],
       "sha256": "a6e2128836d7bab7c95da69b3c58dab7f723b6776fbb810d058422c14c8e2a56",
-      "source_sha256": "986207c32510dd299582333ca06df5cb4ba62bb8dbecd1105fd312de81cf7a39",
-      "diff_sha256": "5e5c81dd27ed6b19dabda80ec36ba3f6870d6f17281d37673e9f74f25ee456e3",
-      "diff_lines": 563
+      "source_sha256": "3395cda675b6f84c8eea27b266bdbf4016be9e30df9a144004dbd274ff21aae4",
+      "diff_sha256": "d35d16a08e2b547d7e64f7bf7ebcdd2938f079bedc82c803389bc130db3fb917",
+      "diff_lines": 566
     },
     "probe/csr_probe.py": {
       "kind": "new",
@@ -190,11 +204,11 @@
     },
     "RUNBOOK.md": {
       "kind": "new",
-      "sha256": "24e9b45fc124f7ccb8b33622d670d187e743322804cf3d671f91629bfb004739"
+      "sha256": "e86a8d0380f08d5468e1e25b90fe1bf749bfec42e8dfd7f6bd4571c94a30dc6c"
     },
     "RULE_DELTA.md": {
       "kind": "new",
-      "sha256": "77118fdad91aa0e5c93067a476786d4011acdd5609c3aa209ac28f2e80bcaf1c"
+      "sha256": "004b34dafa9a1504a03e0c2c61ed0122ec4945829c041e9a5eed07363bd29d99"
     },
     "RTL_PROMPT.md": {
       "kind": "new",
@@ -202,7 +216,7 @@
     },
     "unit_regress.py": {
       "kind": "new",
-      "sha256": "beb9fec0f97235cc070b34fee51785866ba225f34dec690192b72782db47af4a"
+      "sha256": "64d294e0327be6e2ba68f266bcc413fc909dbec16c2ec0f5969eae7524f79095"
     },
     "probe/fatal_read.sh": {
       "kind": "new",
@@ -215,7 +229,15 @@
     "probe/has_ports.py": {
       "kind": "new",
       "sha256": "951468d29376fc551e2876685c1e2b1ec6c4e6d717c4347f0392b152e6627b5f"
+    },
+    "audit_agent.py": {
+      "kind": "new",
+      "sha256": "5a48acc6170ea56cc9e819994feda8f588dd769bc2db6aa9477432236b554581"
+    },
+    "AGENT_PROMPTS.md": {
+      "kind": "new",
+      "sha256": "2ad4b2162ad4efdcaebf46a7bf8db3383f634c570d33ca16f8644f2b9d071edf"
     }
   },
-  "source_commit": "7b85b0725497a2defbfdd62261f16b8a02b76e00"
+  "source_commit": "8a173501b5a8424f2b8983915695b74badd73172"
 }

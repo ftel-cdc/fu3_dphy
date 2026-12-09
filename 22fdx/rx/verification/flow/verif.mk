@@ -80,7 +80,7 @@ dut-compile:
 
 ##H tc TC=<test>       one test on the compiled DUT -> work/sim/<TC>.log; fails unless the log ends with RESULT: ALL PASS
 tc:
-	@cd $(ROOT) && { $(WORK)/sim/simv +TC=$(TC) +VEC=$(VEC_DIR) +ntb_random_seed=$(SEED) \
+	@cd $(ROOT) && { $(WORK)/sim/simv +TC=$(TC) +VEC=$(VEC_DIR) +ntb_random_seed=$(SEED) +vcs+lic+wait \
 	    $(if $(COV),-cm $(CM) -cm_dir $(WORK)/sim/cov.vdb -cm_name $(TC)_s$(SEED)) -l $(WORK)/sim/$(TC).log > /dev/null ; \
 	    echo "exit status of simv: $$?" >> $(WORK)/sim/$(TC).log ; }
 	@grep -E "^(RESULT|TIMING worst|exit status)" $(WORK)/sim/$(TC).log

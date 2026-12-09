@@ -232,8 +232,28 @@ def run(a, t, flow, env, in_place=False):
     st("planted: the import before Gate 5 is refused and writes nothing", err and "Gate 5" in err
          and not os.path.exists(imp.record_path()) and sums(logical) == logical0, (err or "")[:100])
 
-    # 5. sign-off, import
-    shutil.copyfile(os.path.join(TOY, "gate5_signoff.json"), os.path.join(root, "work", "gate5_signoff.json"))
+    # 5. sign-off of format 2 (RULE_DELTA RD-21): the words of the signer, the requirements and the sha256 of what
+    # was shown (build_report.py --digest); a change after the signature leaves every requirement unsigned
+    import build_report
+    sign = jload(os.path.join(TOY, "gate5_signoff.json"))
+    sign.update(format=2, sha256=build_report.digest(root), requirements=[
+        r["req_id"] for r in jload(os.path.join(root, "schemas", "structured_spec.json"))["requirements"]])
+    with open(os.path.join(root, "work", "gate5_signoff.json"), "w") as fh:
+        json.dump(sign, fh, indent=2)
+    ev = os.path.join(root, "work", "gate5_evidence.md")
+    ev0 = open(ev).read() if os.path.isfile(ev) else None
+    with open(ev, "a") as fh:
+        fh.write("\n### E9. planted: an item written after the signature\n")
+    rc, log = make(root, "report", logs, env)
+    rtm = jload(os.path.join(root, "schemas", "rtm.json"))
+    st("planted: the evidence changed after a signature of format 2, nothing signed", rc == 0
+         and rtm["metadata"]["gate_5_approved"] is False and not any(r["signed_off"] for r in rtm["requirements"])
+         and "stale" in tail(log, 4), tail(log, 3))
+    if ev0 is None:
+        os.remove(ev)
+    else:
+        with open(ev, "w") as fh:
+            fh.write(ev0)
     rc, log = make(root, "report", logs, env)
     rc2, log2 = make(root, "dashboard", logs, env)
     rtm = jload(os.path.join(root, "schemas", "rtm.json"))

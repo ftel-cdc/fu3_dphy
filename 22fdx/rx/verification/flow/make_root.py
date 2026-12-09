@@ -48,7 +48,9 @@ Exit status: 0 = done, 1 = a step failed, 2 = an input is missing.
 """
 import argparse
 import ast
+import contextlib
 import difflib
+import fcntl
 import glob
 import hashlib
 import json
@@ -57,6 +59,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -81,6 +84,7 @@ endif
 """
 fail = imp.fail
 Stop = imp.Stop
+FLOW_LOCK_HELD = "FTEL_FLOW_LOCK_HELD"     # the lock file of the flow checkout that this process or a parent holds
 
 
 def say(step, text):
@@ -292,7 +296,63 @@ def run_builder(py, root, rel, env):
     say("build", f"{rel}: {last[:160]}{note}")
 
 
+@contextlib.contextmanager
+def flow_lock(flow, wait_s=None):
+    """One user at a time of the worktrees of the flow checkout, for units run in parallel (RULE_DELTA RD-21):
+    make_root.py adds a worktree, and unit_regress.py checks that its run leaves the list of worktrees as it found it.
+    The lock is a file in the git folder of the checkout; a second user waits for it (FTEL_FLOW_LOCK_WAIT seconds,
+    default 3600) and then stops. Held again by the same process or by a child (FTEL_FLOW_LOCK_HELD), it does not
+    wait for itself."""
+    p = run(["git", "-C", flow, "rev-parse", "--path-format=absolute", "--git-common-dir"])
+    if p.returncode:
+        fail(f"FTEL_RTL_FLOW={flow} is not a git checkout: {p.stderr.strip()}", 2)
+    path = os.path.join(p.stdout.strip(), "ftel_flow.lock")
+    if os.environ.get(FLOW_LOCK_HELD) == path:
+        yield path
+        return
+    wait_s = float(dot_env("FTEL_FLOW_LOCK_WAIT") or 3600) if wait_s is None else wait_s
+    fh = open(path, "a+")
+    t0, told = time.time(), False
+    while True:
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except BlockingIOError:
+            fh.seek(0)
+            holder = fh.read().strip() or "a process that wrote no name"
+            if time.time() - t0 >= wait_s:
+                fh.close()
+                fail(f"the flow checkout is busy, held by {holder}, for {wait_s:.0f} s: run again when it is free", 2)
+            if not told:
+                say("lock", f"waiting for the flow checkout, held by {holder}")
+                told = True
+            time.sleep(min(2.0, max(0.1, wait_s / 10)))
+    fh.seek(0)
+    fh.truncate()
+    fh.write(f"pid {os.getpid()}: {' '.join(sys.argv)[:200]}\n")
+    fh.flush()
+    os.environ[FLOW_LOCK_HELD] = path
+    try:
+        yield path
+    finally:
+        os.environ.pop(FLOW_LOCK_HELD, None)
+        fh.seek(0)
+        fh.truncate()
+        fh.flush()
+        fcntl.flock(fh, fcntl.LOCK_UN)
+        fh.close()
+
+
 def build_root(unit, update=False, commit=None, detach=False, flow=None, work=None, py=None):
+    """The design root of a unit (the steps of the docstring), the flow checkout locked meanwhile (flow_lock)."""
+    f = flow or dot_env("FTEL_RTL_FLOW")
+    if not f or not os.path.isdir(os.path.expanduser(f)):
+        return _build_root(unit, update, commit, detach, flow, work, py)      # stops with the message of the inputs
+    with flow_lock(os.path.abspath(os.path.expanduser(f))):
+        return _build_root(unit, update, commit, detach, flow, work, py)
+
+
+def _build_root(unit, update=False, commit=None, detach=False, flow=None, work=None, py=None):
     flow = flow or dot_env("FTEL_RTL_FLOW")
     work = work or dot_env("FTEL_RTL_WORK")
     if not flow or not work:
@@ -456,6 +516,23 @@ def selftest():
             g("add", "-A")
             g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "flow")
             fc = g("rev-parse", "--short", "HEAD").stdout.strip()
+
+            # the lock of the flow checkout (RD-21): a second user waits, then stops; its holder does not wait
+            def try_lock(wait):
+                with flow_lock(flow, wait_s=wait):
+                    with flow_lock(flow, wait_s=0):
+                        return "held"
+            code = (f"import sys, time\nsys.path.insert(0, {HERE!r})\nimport make_root as m\n"
+                    f"with m.flow_lock({flow!r}, wait_s=0):\n    print('held', flush=True)\n    time.sleep(8)\n")
+            holder = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+            held = holder.stdout.readline().strip() == "held"
+            r, e = attempt(try_lock, 1)
+            expect("planted: the flow checkout held by another process, a second user waits then stops",
+                   held and e is not None and "busy" in e and f"pid {holder.pid}" in e)
+            holder.wait()
+            r, e = attempt(try_lock, 1)
+            expect("the lock free again: taken, and taken again by the same process without waiting",
+                   r == "held" and FLOW_LOCK_HELD not in os.environ)
             # scratch repository: the toy unit of flow_import (an imported unit) and the HAS of flow_spec
             repo, root0 = imp.scratch(t, gate5=True)
             imp.REPO = repo

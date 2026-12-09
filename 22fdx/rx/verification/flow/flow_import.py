@@ -87,7 +87,7 @@ COPYRIGHT = """//---------------------------------------------------------------
 """
 VERIF = {"src/tb": ["*.sv", "*.py", "tests/*.svh"], "src/sva": ["*.sv"], "src/verification": ["dut_adapter.sv"]}
 FLOW_SRC = ["Makefile", "rtl.mk", "verif.mk", "work/*.py", "work/gate5_signoff.json", "work/gate5_dashboard.md",
-            "work/gate5_evidence.md", "src/rtl/README.md", "src/verification/*", "schemas/*.json",
+            "work/gate5_evidence.md", "work/decisions.md", "src/rtl/README.md", "src/verification/*", "schemas/*.json",
             "work/explore/*.sh", "work/explore/*.log"]
 FLOW_SKIP = {"src/verification/dut_adapter.sv"}
 # Generated outside the flow by verification/flow/csr_gen.py from digital/config/ftel_dphy_rx_regmap.yaml (the
@@ -517,6 +517,7 @@ def scratch(t, gate5=True):
     w("src/verification/dut_adapter.sv", "module dut_adapter; endmodule\n")
     w("Makefile", f"ROOT := {os.path.abspath(root)}\n")
     w("work/build_contract.py", f'import json\nROOT = "{os.path.abspath(root)}"\nprint(ROOT)\n')
+    w("work/decisions.md", f"| D1 | Gate 3a | a decision under the delegation of RD-21, root {os.path.abspath(root)} |\n")
     j = lambda rel, d: json.dump(d, open(os.path.join(root, "schemas", rel), "w"))
     j("structured_spec.json", {"source_spec": {"file": "spec/x.md", "sha256": "0"}, "metadata": {"gate_status": "approved"}})
     j("verification_contract.json", {"approval": {"status": "approved"}})
@@ -572,6 +573,9 @@ def selftest():
             src = open(os.path.join(REPO, "verification", "toy", "flow", "work", "build_contract.py")).read()
             expect("the design root in a flow source becomes $FTEL_RTL_ROOT", 'os.environ["FTEL_RTL_ROOT"]' in src
                    and os.path.abspath(root) not in src)
+            dec = os.path.join(REPO, "verification", "toy", "flow", "work", "decisions.md")
+            expect("the decision log of RD-21 is imported, its design root as $FTEL_RTL_ROOT", os.path.isfile(dec)
+                   and "$FTEL_RTL_ROOT" in open(dec).read() and os.path.abspath(root) not in open(dec).read())
             expect("--check passes after the import", attempt(do_check, "toy") is None)
             p = os.path.join(REPO, "verification", "toy", "tb_toy.sv")
             open(p, "a").write("// edited\n")

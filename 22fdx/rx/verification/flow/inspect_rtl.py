@@ -221,6 +221,29 @@ def size(rng, d):
     return abs(const(a, d) - const(b, d)) + 1
 
 
+def spec_ports(spec, root):
+    """{port: (direction, bits)} of the table "Ports of the block" of the unit specification. A width written with the
+    parameters of Table 3-1 (PARA_NUM_LANES x 2) is evaluated at the primary configuration, the first of
+    verification_configurations of schemas/final_config.json, the parameters it does not name at their value there; a
+    width that does not evaluate is None, so that ports_match_spec fails and names the port (P5.5, kit fix of RD-21)."""
+    vals = {}
+    fc = os.path.join(root, "schemas", "final_config.json")
+    if os.path.isfile(fc):
+        c = json.load(open(fc, encoding="utf-8"))
+        vals = {k: int(v["value"]) for k, v in (c.get("parameters") or {}).items()
+                if re.fullmatch(r"-?\d+", str(v.get("value", "")))}
+        first = (c.get("verification_configurations") or [{}])[0]
+        vals.update({k: v for k, v in first.items() if isinstance(v, int) and not isinstance(v, bool)})
+    out = {}
+    for m in re.finditer(r"^\| `(\w+)` \| (input|output) \| ([^|]+?) \|", spec, re.M):
+        w = re.sub(r"\s+x\s+", " * ", m.group(3).strip().replace(chr(0xd7), "*"))
+        try:
+            out[m.group(1)] = (m.group(2), int(w) if w.isdigit() else const(w, vals))
+        except Exception:                         # noqa: BLE001  (a width that does not evaluate fails the check)
+            out[m.group(1)] = (m.group(2), None)
+    return out
+
+
 DECL = re.compile(r"^\s*(logic|\w+_t|t_\w+|\w+)\s*((?:\[[^\]]+\]\s*)*)(reg_\w+)\s*((?:\[[^\]]+\]\s*)*);", re.M)
 
 
@@ -872,8 +895,7 @@ def main():
     spec_path = f"{R}/spec/ftel_dphy_rx_{u['unit']}_spec.md"
     spec = open(spec_path, encoding="utf-8").read() if os.path.isfile(spec_path) else ""
     ctx = {"model_repo": a.model_repo, "rule_check": run_rule_check,
-           "spec_ports": {m.group(1): (m.group(2), int(m.group(3)))
-                          for m in re.finditer(r"^\| `(\w+)` \| (input|output) \| (\d+) \|", spec, re.M)}}
+           "spec_ports": spec_ports(spec, R)}
     unknown = sorted({n for names in ins["checks"].values() for n in names} - set(CHECKS))
     if unknown:
         print(f"FAIL unit.json names checks that do not exist: {unknown}; known: {sorted(CHECKS)}")
@@ -1197,6 +1219,19 @@ def selftest():
              lambda: const("(N > 2) ? ((N > 4) ? 3 : 2) : 1", {"N": 3}) == 2
              and [const("N == 1 ? 7 : N == 2 ? 8 : 9", {"N": n}) for n in (1, 2, 5)] == [7, 8, 9]
              and const("A + (N > 1 ? 4 : 1)", {"N": 2, "A": 1}) == 5 and bad_conditional())
+
+        # widths of the port table of the specification written with the parameters of Table 3-1 (P5.5)
+        os.makedirs(f"{root}/schemas", exist_ok=True)
+        open(f"{root}/schemas/final_config.json", "w").write(json.dumps(
+            {"parameters": {"PARA_NUM_LANES": {"value": "4"}, "PARA_DESER_RATIO": {"value": "8"}},
+             "verification_configurations": [{"PARA_NUM_LANES": 2, "role": "primary"}, {"PARA_NUM_LANES": 1}]}))
+        st_spec = ("| `i_a` | input | 1 | a |\n| `i_b` | input | PARA_NUM_LANES \u00d7 2 | b |\n"
+                   "| `o_c` | output | PARA_NUM_LANES | c |\n| `o_d` | output | PARA_DESER_RATIO x PARA_NUM_LANES | d |\n"
+                   "| `o_e` | output | PARA_UNKNOWN | e |\n")
+        case("port table of the specification: widths with the parameters of Table 3-1 evaluated at the primary "
+             "configuration of final_config.json (the parameters it does not name at their value), an unknown name None",
+             lambda: spec_ports(st_spec, root) == {"i_a": ("input", 1), "i_b": ("input", 4), "o_c": ("output", 2),
+                                                   "o_d": ("output", 16), "o_e": ("output", None)})
 
         # registers typed by the packages: their width in the count of flip-flops (P5.4)
         dff = Design(root, unit("m_st_ff", ["m_st_ff"], {}), {"m_st_ff": ST_FF})
