@@ -1,0 +1,3 @@
+// simulation and lint view; the AFE placeholder stands for the bench model
+@TOP@/logical/m_ftel_dphy_rx_top_afe_core.sv
+-f @TOP@/logical/filelist_sim.f

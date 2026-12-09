@@ -1,0 +1,4 @@
+# Waivers of the receiver core carried over to the macro, hierarchy prefixed by u_rx_core_0/.
+# Source: 22fdx/rx/digital/rdc/rdc_waiver.sgdc (v0.1, 2026-09-26). That file holds no waiver
+# ("none yet"), so nothing is carried. The core's known items stay reported and are classified (b)
+# in explore/cdc_rdc_review.md.

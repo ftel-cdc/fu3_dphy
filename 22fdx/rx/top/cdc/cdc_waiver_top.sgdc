@@ -1,0 +1,33 @@
+# Waivers of the macro top: only crossings that Table 4-2 of the HAS of the macro lists, each with its synchronizer
+# or method, and the reset synchronizers of its section 4.2. HAS of the macro = 22fdx/rx/top/doc/spec.md v0.6 (draft,
+# fu3_dphy working tree, 2026-12-09); line numbers are those of that file. W6, W7 and W8 follow the decision of
+# explore/cdc_decision.md sections 4 and 6 (no RTL change). Classes of explore/cdc_rdc_review.md.
+#
+# W1 Table 4-2 row 2 (core_clk level -> rxbyteclkhs, PARA_SYNC_STAGES flip-flops each, levels): the 8 LP flags,
+#    stopstate_x and gpio_out_en are synchronized bit by bit and meet again at the output registers of Block No. 6.
+waive -rule "Ac_conv01" -regexp -msg ".*u_gpio_out_0..*u_sync_gpio_out_en_0.* converge on flop .*u_gpio_out_0..*reg_lane_(data|stop).*" -comment "HAS of the macro Table 4-2 row 2 and 4.7: LP flags, stopstate_x and gpio_out_en are levels, each through its own PARA_SYNC_STAGES synchronizer; a one-byte-clock skew between them is accepted (debug GPIO, ADR-003)"
+# W2 Table 4-2 row 2: the 9 synchronizers of a lane all see dl_enable of the core in their fan-in (the core gates its LP
+#    flags with its synchronized dl_enable); per-bit synchronization of levels is the method the table gives.
+waive -rule "Ac_coherency06" -regexp -msg ".*is synchronized 9 times .at .*u_gpio_out_0..*g_lp_sync.*" -comment "HAS of the macro Table 4-2 row 2: LP flags and stopstate_x, PARA_SYNC_STAGES flip-flops each, levels; bits may settle one byte clock apart"
+# W3 Table 4-2 row 1 (pins -> core_clk, PARA_SYNC_STAGES flip-flops each, equal for the three, relative timing kept to
+#    one core_clk cycle; Table B-1: SCK High/Low >= 15 ns, CS_N to SCK >= 20 ns, MOSI setup/hold 10 ns).
+waive -rule "Ac_conv01" -regexp -msg ".*u_spi_0.u_sync_sck_0.*u_spi_0.u_sync_cs_0.* converge on flop .*u_spi_0.reg_bit_cnt.*" -comment "HAS of the macro Table 4-2 row 1 and Table B-1: SCK, CS_N, MOSI through equal PARA_SYNC_STAGES synchronizers; their relative timing is kept to one core_clk cycle and Table B-1 leaves at least 2 core_clk cycles between their edges"
+waive -rule "Ac_conv02" -regexp -msg ".*u_spi_0.u_sync_sck_0.*u_spi_0.u_sync_cs_0.* converge on combinational gate .*u_spi_0.w_bit_take.*" -comment "HAS of the macro Table 4-2 row 1 and Table B-1: SCK and CS_N through equal synchronizers; a frame start and a bit are at least 20 ns apart (Table B-1), so w_bit_take never sees both change in one cycle"
+# W4 Table 4-2 row 4 (status toggles -> core_clk, toggle synchronizer and edge detector) and 4.5 (STS_STATE reads
+#    core_clk state of the core directly): independent synchronized status bits meet only in the APB read mux of Block No. 3.
+waive -rule "Ac_conv01" -regexp -msg ".* converge on MUX .*u_cfg_status_0.u_ftel_dphy_rx_csr.w_rdata_nxt.*" -comment "HAS of the macro Table 4-2 row 4 and 4.5: each status event has its own toggle synchronizer; the read mux selects one register word per access, the bits are independent events"
+# W5 Table 4-2 row 5 (core_clk -> receiver core, timing fields: quasi-static, changed only while the lanes are
+#    disabled, 4.5); no synchronizer by design, the macro sdc gives the same exception (set_false_path -through cfg_*).
+waive -rule "Ac_unsync02" -regexp -msg ".*u_eot_0.reg_sotsyncerr.*source flop .*u_cfg_status_0.u_ftel_dphy_rx_csr.reg_cfg_eot_skip_eot_skip_bytes.*" -comment "HAS of the macro v0.6 Table 4-2 row 5 (line 170) and 4.5: eot_skip_bytes is a timing field, quasi-static (software changes it only while the lanes it affects are disabled); macro sdc: set_false_path -through cfg_*"
+# W5b Table 4-2 row 5 (line 170), same reason as W5: the timing fields and the lane polarity of Block No. 3 reach the
+#    byte-clock flip-flops of the receiver core (eot, hs_datapath, sync_search); data-enable sequencing check.
+waive -rule "Ac_datahold01a" -regexp -msg ".*source flop .*u_cfg_status_0.u_ftel_dphy_rx_csr.reg_cfg_.*" -comment "HAS of the macro v0.6 Table 4-2 row 5 (line 170) and 4.5: timing fields, lane map and lane polarity are quasi-static, software changes them only while the lanes they affect are disabled; macro sdc: set_false_path -through cfg_*"
+# W6 Table 4-2 row 2 (line 167), 4.6 (line 276), 4.7 (lines 300-303): the LP flag and Stop synchronizers of Block No. 6
+#    take one gate of a core_clk flag flip-flop and the synchronized dl_enable_x of the core (core ppi_out).
+waive -rule "Ac_glitch03" -regexp -msg ".*estination flop .*u_gpio_out_0..*(g_lp_sync|u_sync_stop_0).*" -comment "Source is one gate of a core_clk flag flip-flop and the synchronized dl_enable_x (core ppi_out). Both change on one edge only when dl_enable_x falls. Macro HAS v0.6 4.6 (line 276) and 4.7 (lines 300-303): PPI_CTRL is written only with gpio_out_en = 0, so the output registers hold 0. Table 4-2 row 2 (line 167)"
+# W7 Table 4-2 last row (line 172), 4.6 (line 276), 4.7 (lines 300-303): HS flags and rxdatahs_x of the core, gated with
+#    its core_clk copy of dl_enable_x, into the rxbyteclkhs registers reg_flags and reg_data of Block No. 6.
+waive -rule "Ac_unsync02" -regexp -msg ".*destination flop .*u_gpio_out_0..*reg_(flags|data).*source flop .*u_rx_core_0.u_dphy_rx_0.u_timing_init_0..*u_sync_0.*reg_sync.*" -comment "Macro HAS v0.6 4.7 rule (lines 300-303) and 4.6 (line 276): PPI_CTRL is written only with gpio_out_en = 0; Table 4-2 new last row (line 172): HS flags and rxdatahs_x change apart from rxbyteclkhs only after a write of PPI_CTRL, no synchronizer by design"
+# W8 Section 4.2 (lines 176-183): one reset synchronizer of rst_n per clock (pll_clk, core_clk, rxbyteclkhs), and the
+#    receiver core synchronizes its own release; pll_clk and core_clk share one tool domain (core_clk derived by the divider).
+waive -rule "Reset_sync04" -regexp -msg ".*Asynchronous reset signal .*i_dphy_rx_top_rst_n. is synchronized at least twice.*" -comment "Macro HAS v0.6 4.2 (lines 176-183): rst_n has one reset synchronizer per clock (pll_clk, core_clk, rxbyteclkhs) and the receiver core synchronizes its own release; pll_clk and core_clk share one tool domain because core_clk is derived by the divider flip-flop, so the tool counts two synchronizers there"

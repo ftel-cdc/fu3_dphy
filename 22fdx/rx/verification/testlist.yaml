@@ -355,6 +355,38 @@ tests:
           REQ-552]
 
   # ------------------------------------------------------------------- L2: receiver core at the PPI
+  - id: L0-rx-top-lint
+    level: L0
+    tiers: [smoke, full]
+    what: VCS lint of the DPHY-RX macro top (top/lint/vcs_lint_top.sh), each module alone, the simulation view and the sign-off view with a pad stub; the lint lines are the 8 of the empty AFE placeholder and, in the sign-off view, the unused scan input of the core clock gate
+    cwd: top
+    cmd: |
+      set -o pipefail
+      for m in modules sim signoff_stub ; do bash lint/vcs_lint_top.sh $m || exit 1 ; done
+    minutes: 1
+    needs: {tools: [vcs]}
+    pass: {expect: ['^wrap_sim rc=0 errors=0 warnings=0 lint=8$', '^wrap_signoff_stub rc=0 errors=0 warnings=0 lint=9$'], reject: ['rc=[1-9]', 'errors=[1-9]', 'warnings=[1-9]']}
+
+  - id: L1-rx-top-bench
+    level: L1
+    tiers: [smoke, full]
+    what: RTL-blind bench of the DPHY-RX macro (top/sim, HAS of the macro chapter 8 V1 to V7) on the design, seed 1, 19 tests
+    cwd: top
+    cmd: MODE=rtl bash sim/regress.sh 1
+    minutes: 1
+    needs: {tools: [vcs]}
+    pass: {expect: ['^TOTAL rtl: 19 PASS, 0 FAIL']}
+
+  - id: L1-rx-top-bench-selftest
+    level: L1
+    tiers: [full]
+    what: the checks of the macro bench catch 15 faults planted in its stand-in (top/sim/selftest.sh; never the design)
+    cwd: top
+    cmd: bash sim/selftest.sh
+    minutes: 4
+    needs: {tools: [vcs]}
+    pass: {expect: ['^SELFTEST: 15 caught, 0 missed']}
+
   - id: L2-checkers-selftest
     level: L2
     tiers: [smoke, full]

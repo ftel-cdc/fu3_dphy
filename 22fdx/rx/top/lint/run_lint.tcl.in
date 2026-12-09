@@ -1,0 +1,19 @@
+# Scratch SpyGlass lint_rtl of the macro top, in the form of the tool flow of the receiver core
+# (22fdx/rx/digital/lint/work/run_lint.tcl): GuideWare block/rtl_handoff, goal lint/lint_rtl.
+set METHODOLOGY_SCOPE {block}
+set METHODOLOGY_STAGE {rtl_handoff}
+new_project rx_top_lint_rtl -force
+set_option enableSV09 yes
+set_option language_mode mixed
+set_option top {m_ftel_dphy_rx_top_wrap}
+set METHODOLOGY_PATH "$::env(SPYGLASS_HOME)/GuideWare/latest/$METHODOLOGY_SCOPE/$METHODOLOGY_STAGE"
+current_methodology $METHODOLOGY_PATH
+read_file -type waiver {@CORE@/lint/lint_waiver.tcl}
+read_file -type waiver {@WORK@/lint_waiver_top.tcl}
+read_file -type sourcelist {@WORK@/merged_filelist.f}
+link_design
+current_goal {lint/lint_rtl}
+run_goal
+write_report moresimple > {@WORK@/lint.rpt}
+save_project
+exit -force

@@ -1,0 +1,4 @@
+// Macro RTL, simulation and lint view (no FTEL_SIGNOFF); the AFE placeholder is read for its ports
+// and stopped (black box) by the run script.
+@TOP@/logical/m_ftel_dphy_rx_top_afe_core.sv
+-f @TOP@/logical/filelist_sim.f

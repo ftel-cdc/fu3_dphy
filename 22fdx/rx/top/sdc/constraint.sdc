@@ -1,0 +1,1 @@
+m_ftel_dphy_rx_top_wrap.sdc

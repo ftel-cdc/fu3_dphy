@@ -1,0 +1,32 @@
+# Macro-level SpyGlass RDC setup of ftel_dphy_rx_top (scratch, work/rdc); top m_ftel_dphy_rx_top_wrap.
+# Built on the setup of the receiver core (22fdx/rx/digital/cdc/cdc.sgdc: current_design + sdc_data),
+# with the macro constraint file (v0.2) and the constraints the macro needs on top of it:
+#  - the AFE placeholder m_ftel_dphy_rx_top_afe_core is a black box (run script: set_option stop);
+#    its o_hs pin of u_afe_pair_cl carries ddr_clk (create_clock in the macro sdc);
+#    its o_lp_dp / o_lp_dn pins are asynchronous (HAS of the macro 4.3, Table 5-2): virtual clock lp_async;
+#    its o_hs pin of the data lanes is launched by ddr_clk (set_input_delay of the macro sdc);
+#  - the SPI pins are asynchronous to core_clk (HAS 4.6, Table 4-2): virtual clock spi_async;
+#  - rst_n is the asynchronous reset of the macro, active Low (HAS 4.2).
+current_design m_ftel_dphy_rx_top_wrap
+sdc_data -file {@TOP@/sdc/m_ftel_dphy_rx_top_wrap.sdc}
+
+# Virtual clock periods (same time unit as the macro sdc, ps): setup fix for Ac_clockperiod01 and the
+# fast-to-slow data-hold check of Ac_cdc01a, which a virtual clock without period fails; -edge (50 % duty)
+# for Ac_clockperiod01 (edge list).
+#   spi_async 40000: SCK period of at least 40 ns (HAS of the macro, Table B-1);
+#   lp_async 100000: an LP line holds a state at least 50 ns (TLPX minimum of D-PHY, assumption), 100 ns pair.
+clock -tag lp_async  -domain lp_async_dom -period 100000 -edge {0 50000}
+clock -tag spi_async -domain spi_async_dom -period 40000 -edge {0 20000}
+abstract_port -module m_ftel_dphy_rx_top_afe_core -ports o_lp_dp o_lp_dn -clock lp_async
+# The macro sdc puts ddr_clk in domain d0 and pll_clk/core_clk in domain d1 (sdc2sgdc order of
+# create_clock); an abstract_port cannot take an sdc clock tag, so the virtual clocks below are put in
+# those two domains: the data-lane HS bits are ddr_clk data (set_input_delay of the macro sdc) and the
+# HS-RX/termination enables are core_clk data (set_output_delay of the macro sdc).
+clock -tag ddr_vclk  -domain d0 -period 1116.071411 -edge {0 558.035706}
+clock -tag core_vclk -domain d1 -period 5000 -edge {0 2500}
+abstract_port -module m_ftel_dphy_rx_top_afe_core -ports o_hs -clock ddr_vclk
+abstract_port -module m_ftel_dphy_rx_top_afe_core -ports i_hs_en i_term_en -clock core_vclk
+input -name i_dphy_rx_top_spi_sck  -clock spi_async
+input -name i_dphy_rx_top_spi_cs_n -clock spi_async
+input -name i_dphy_rx_top_spi_mosi -clock spi_async
+reset -name i_dphy_rx_top_rst_n -value 0 -async
