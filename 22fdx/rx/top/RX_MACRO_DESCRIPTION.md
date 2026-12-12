@@ -43,6 +43,7 @@ PD_IP_VAR=DPHY_RX_TOP_PATH PD_IP_DIR="$DPHY_RX_TOP_PATH" bash ../verification/pd
 | `constraint_input.sdc` | sdc đầu vào (`sdc/m_ftel_dphy_rx_top_wrap.sdc`) |
 | `sampler_dont_touch.tcl` | 8 sampler, clock inverter và clock gate của lõi, 10 pad, 5 khối AFE, clock gate GPIO |
 | `reports/` | qor, area, timing, check_design, check_timing, clock, clock crossing, dont_touch, LEC |
+| `gca/`, `RX_MACRO_GCA.md` | Báo cáo kiểm tra ràng buộc (GCA) và lý do giữ từng cảnh báo (từ bản r2, 2026-12-12) |
 | `source.txt`, `MANIFEST.sha256` | Phiên bản nguồn và sha256 từng file |
 
 Gói nằm ngoài repo vì netlist chứa tên cell của thư viện.

@@ -16,6 +16,7 @@
 # Date         Version    Author        Description
 # 2026-12-09   0.1        Ho Khanh Linh Initial creation, from the constraints of m_ftel_dphy_rx_wrap.
 # 2026-12-09   0.2        Ho Khanh Linh GPIO pins and forwarded clock constrained at every rate (review).
+# 2026-12-12   0.3        Ho Khanh Linh GCA review: LP false paths on the LP input pins of the core, no exception on the delay-line input.
 #
 # This section is not intended for routine updates or minor design changes.
 # A new version is strictly reserved for major architectural shifts
@@ -115,14 +116,16 @@ set_multicycle_path 3 -setup -start -from $PAR -to $PRE
 set_multicycle_path 3 -hold  -start -from $PAR -to $PRE
 
 # ---- AFE placeholders (§4.3, Table 5-2): the LP-RX outputs are asynchronous and enter the core
-#      through its synchronizers; the HS-RX and termination enables are core_clk outputs of the
-#      core with the budget the constraints of the core gave them (40 % of core_clk left to the
-#      AFE); the delay-line setting is unused, the AFE has no delay line (the clock lane ties it Low).
-set_false_path -from [get_pins $AFE_ALL/o_lp_dp]
-set_false_path -from [get_pins $AFE_ALL/o_lp_dn]
+#      through its synchronizers, so the paths through the LP input pins of the core are false. The
+#      exception sits on the core pins, not on the AFE pins: a pin of the empty placeholder is no
+#      start-point, and the real AFE cell may model its LP outputs either way (GCA review
+#      2026-12-12). The HS-RX and termination enables are core_clk outputs of the core with the
+#      budget the constraints of the core gave them (40 % of core_clk left to the AFE). The
+#      delay-line setting is unused (the AFE has no delay line, the clock lane ties it Low) and ends
+#      in no timing check, so it has no exception.
+set_false_path -through [get_pins [list $CORE/i_dphy_rx_afe_lp_d* $CORE/i_dphy_rx_afe_cl_lp_d*]]
 set_output_delay -clock core_clk [expr {0.4 * $T_CORE}] [get_pins $AFE_ALL/i_hs_en]
 set_output_delay -clock core_clk [expr {0.4 * $T_CORE}] [get_pins $AFE_ALL/i_term_en]
-set_false_path -to [get_pins $AFE_D/i_dly_tap]
 
 # ---- receiver core inputs (§4.4, Table 4-2): as in the constraints of the core, its reset and PPI
 #      enables enter through its own synchronizers, and the configuration of Block No. 3 is

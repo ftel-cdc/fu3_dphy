@@ -5,6 +5,7 @@
 | 0.1 | 2026-12-09 | Bản đầu, theo yêu cầu của bạn ngày 2026-12-09: không chờ người duyệt; mọi quyết định cần bạn đi qua một vòng critic rồi lấy khuyến nghị sau critic |
 | 0.2 | 2026-12-09 | Sau critic một vòng (9 quyết định AGREE WITH CHANGES, báo cáo ngoài repo `$FTEL_RTL_WORK/rx_top/explore/plan_critic.md`): xem §7; §7 thắng các mục cũ khi khác nhau |
 | 0.3 | 2026-12-09 | Theo bạn (2026-12-09, sau D2-pre): đưa vào repo mọi thứ đưa được. RTL top, filelist, sdc, script cell pad, `.env.example`, `.gitignore`, `set_env.sh`, bench macro (`sim/`), setup lint/CDC/RDC (`lint/`, `cdc/`, `rdc/`, `run_spyglass.sh`), ghi chú review (`review/`) nằm ở `22fdx/rx/top/`; testlist thêm `L0-rx-top-lint`, `L1-rx-top-bench`, `L1-rx-top-bench-selftest`. Ngoài repo: netlist, gói bàn giao, run PD, `.env`, `local/*.vh`. Luật 5 của PLAN_VERIF_FLOW (khối mới vào repo qua import sau Gate 5) không áp cho top: top không đi flow P5, kiểm chứng bằng bench macro, lint, CDC/RDC, PD |
+| 0.4 | 2026-12-11 | Mốc mới đã thống nhất với bạn và báo ra ngoài: **16/12** netlist top DPHY-RX với AFE mockup (D2), **20/12** netlist + sdc MIPI-TOP (D3). Các ngày 11/12, 14/12, 15/12, 17/12 ở bản cũ không còn áp dụng. Việc theo mốc mới: §8 |
 
 ## 0. Bối cảnh
 
@@ -24,8 +25,8 @@
 | # | Sản phẩm | Nội dung | Mục tiêu ⚠️ |
 |---|---|---|---|
 | D1 | Netlist + sdc lõi DPHY-RX | Netlist DC của flow PD (RTL hiện tại), sdc đầu vào và sdc DC ghi ra, tóm tắt area/timing, bảng chân | Hôm nay, khi full tier PASS |
-| D2 | **Netlist + sdc macro DPHY-RX (bản synth đầy đủ)** | `m_ftel_dphy_rx_top_wrap`: lõi + Block No. 3 + SPI + thanh ghi top + GPIO out + 10 pad analog + 5 AFE placeholder; DC 0 cell chưa map ngoài 5 placeholder, LEC đạt; tài liệu bàn giao | **Thứ Sáu 11/12, chậm nhất Thứ Ba 15/12** |
-| D3 | Netlist MIPI-TOP sơ bộ | Macro RX + lõi TX + chỗ trống cho phần chưa chốt (driver TX analog, nguồn clock, pad); bảng giả định | Khoảng 17/12; bản cuối sau khi các team trả lời |
+| D2 | **Netlist + sdc macro DPHY-RX (bản synth đầy đủ)** | `m_ftel_dphy_rx_top_wrap`: lõi + Block No. 3 + SPI + thanh ghi top + GPIO out + 10 pad analog + 5 AFE placeholder; DC 0 cell chưa map ngoài 5 placeholder, LEC đạt; tài liệu bàn giao | **Thứ Tư 16/12** (bản pre xong 09/12) |
+| D3 | Netlist MIPI-TOP sơ bộ | Macro RX + lõi TX + chỗ trống cho phần chưa chốt (driver TX analog, nguồn clock, pad); bảng giả định | **Chủ nhật 20/12**, làm xong trước cuối Thứ Sáu 18/12 (khung xong 09/12) |
 
 Netlist có tên cell của PDK: **không bao giờ vào repo public**. Gói bàn giao nằm ngoài repo (`$FTEL_RTL_WORK/handover/<ngày>/`),
 bạn gửi PD qua kênh nội bộ. Repo chỉ nhận RTL, sdc, filelist, tài liệu (không tên PDK, tên cell pad qua `.env`).
@@ -95,3 +96,14 @@ nhiều hơn chức năng đúng từng bit; bản sửa sau là ECO logic, châ
 - **D3:** TX là black box theo port của entity, không synth TX; nguồn TX không bao giờ vào repo. Khung D3 14/12, D3 17/12.
 - **P5:** sha lõi của D2 đóng băng ở bản HS-3, sửa sau gom vào drop kế; P5 tối đa 1 agent; regression Phase 5 của
   `hs_datapath` trước D2-pre; mục §2.2 c không ủy quyền.
+
+## 8. Mốc 16/12 và 20/12 (0.4)
+
+| Ngày | Việc | Cần có |
+|---|---|---|
+| Thứ Bảy 12/12 | PD gửi kết quả GCA của lõi. Đã sửa sdc lõi 0.2 và macro 0.3, chạy lại DC + LEC + GCA: lõi 173 → 168, macro 191 → 184 cảnh báo, 0 lỗi; netlist macro không đổi. Gói D2 bản r2 và gói lõi r2 ở ngoài repo; ghi chú `RX_MACRO_GCA.md` | Team PD quyết 3 việc: buffer cách ly chân ra, giữ hierarchy `u_rx_core_0`, driving cell trong flow |
+| Thứ Hai 14/12 | Bạn gửi câu hỏi cho team TX, team PLL, team AFE và PD (tin nhắn đã soạn, ngoài repo) | |
+| Thứ Tư 16/12 | Giao D2: netlist + sdc top DPHY-RX với AFE mockup. RTL như bản pre; README sửa phần hold (bản pre chỉ nói setup) | PD trả lời về pad thì chạy lại DC và LEC; không thì giao như bản pre |
+| Thứ Tư 16/12 | Hạn nhận trả lời của team TX để kịp D3 | Ranh giới TX, clock TX, diện tích TX kèm SRAM, netlist hoặc port của TX |
+| Thứ Sáu 18/12 | D3 xong: netlist + sdc MIPI-TOP. Đã dựng thử ngày 11/12 ngoài repo, có cả phần TX: link sạch, 0 vi phạm setup | D2 và câu trả lời trên. Thiếu thì TX vẫn là hộp đen và sdc không có ràng buộc TX |
+| Chủ nhật 20/12 | Hạn D3 đã báo | |

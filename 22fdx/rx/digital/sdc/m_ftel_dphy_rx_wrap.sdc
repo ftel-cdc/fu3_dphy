@@ -15,6 +15,7 @@
 # ------------------------------------------------------------------------------
 # Date         Version    Author        Description
 # 2026-09-26   0.1        Ho Khanh Linh Initial creation.
+# 2026-12-12   0.2        Ho Khanh Linh GCA review: rxclkesc_x in the core_clk budget, the tied errsyncesc_x out of the false paths.
 #
 # This section is not intended for routine updates or minor design changes.
 # A new version is strictly reserved for major architectural shifts
@@ -94,16 +95,20 @@ set BYTE_OUT [get_ports {o_dphy_rx_rxdatahs* o_dphy_rx_rxvalidhs* o_dphy_rx_rxac
                          o_dphy_rx_errsotsynchs* o_dphy_rx_afe_dly_tap*}]
 set_output_delay -clock byte_clk [expr {0.3 * $T_BYTE}] $BYTE_OUT
 
-# ---- outputs launched by core_clk: 40 % of core_clk is left to the receiver (budget, OPEN)
+# ---- outputs launched by core_clk: 40 % of core_clk is left to the receiver (budget, OPEN).
+#      rxclkesc_x is the XOR of the synchronized LP lines (rtl_notes N-4): core_clk flip-flops and
+#      a gate, so it takes this budget too (GCA review 2026-12-12). A receiver that clocks with it
+#      needs a clock of its own on that pin.
 set CORE_OUT [get_ports {o_dphy_rx_init_done o_dphy_rx_rxlpdtesc* o_dphy_rx_rxdataesc* \
-                         o_dphy_rx_rxvalidesc* o_dphy_rx_afe_hs_en* o_dphy_rx_afe_term_en* \
-                         o_dphy_rx_afe_cl_hs_en o_dphy_rx_afe_cl_term_en}]
+                         o_dphy_rx_rxvalidesc* o_dphy_rx_rxclkesc* o_dphy_rx_afe_hs_en* \
+                         o_dphy_rx_afe_term_en* o_dphy_rx_afe_cl_hs_en o_dphy_rx_afe_cl_term_en}]
 set_output_delay -clock core_clk [expr {0.4 * $T_CORE}] $CORE_OUT
 
 # ---- asynchronous outputs, synchronized by the receiver (Table 5-1), and the status of the
-#      Block No. 8 placeholder (OPEN K3, ADR-005). rxbyteclkhs and rxclkesc_x are clocks for the
-#      receiver and have no output delay.
+#      Block No. 8 placeholder (OPEN K3, ADR-005). rxbyteclkhs is a clock for the receiver and has
+#      no output delay. errsyncesc_x is tied Low (K2) and is no timing end-point, so it is not in
+#      the list (GCA review 2026-12-12); it joins the list when LPDT exists.
 set_false_path -to [get_ports {o_dphy_rx_cl_stopstate o_dphy_rx_stopstate* o_dphy_rx_cl_ulpsactivenot \
                                o_dphy_rx_ulpsactivenot* o_dphy_rx_cl_rxclkactivehs o_dphy_rx_cl_ulpsclknot \
                                o_dphy_rx_rxulpsesc* o_dphy_rx_rxtriggeresc* o_dphy_rx_erresc* \
-                               o_dphy_rx_errsyncesc* o_dphy_rx_errcontrol* o_dphy_rx_sts_*}]
+                               o_dphy_rx_errcontrol* o_dphy_rx_sts_*}]

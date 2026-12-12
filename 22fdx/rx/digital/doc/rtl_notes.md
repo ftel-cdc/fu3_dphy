@@ -604,11 +604,14 @@ layout comes with the target technology (M7).
   configuration is static while it is used (Table 4-2). All are false paths.
 - Outputs:
   - Launched by `rxbyteclkhs`: 30 % of the byte clock is left to the receiver.
-  - Launched by `core_clk`: 40 % of `core_clk` is left to the receiver.
+  - Launched by `core_clk`: 40 % of `core_clk` is left to the receiver. `rxclkesc_x` is in this group:
+    it is core_clk flip-flops and a gate (N-4). A receiver that clocks with it needs a clock of its own
+    on that pin (GCA review 2026-12-12, sdc 0.2).
   - Both budgets are to agree with the CSI team at integration (OPEN).
-  - The asynchronous outputs and the status of the Block No. 8 placeholder are false paths.
-  - `rxbyteclkhs` and `rxclkesc_x` are clocks for the receiver and have no output delay. They are the
-    5 endpoints that `check_timing` reports as unconstrained ✅.
+  - The asynchronous outputs and the status of the Block No. 8 placeholder are false paths. The tied
+    `errsyncesc_x` (K2) is no timing end-point and is not in that list.
+  - `rxbyteclkhs` is a clock for the receiver and has no output delay. It is the one endpoint that
+    `check_timing` reports as unconstrained ✅ (PD DC run of 2026-12-12).
 - The CDC and RDC flows read the same file (`sdc_data` in `cdc/cdc.sgdc` and `rdc/rdc.sgdc`). Its
   object names follow the netlist of Design Compiler (`<signal>_reg`). Whether SpyGlass resolves
   them is seen at the first CDC run (M4) 🔍.
